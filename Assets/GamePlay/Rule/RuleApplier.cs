@@ -15,28 +15,80 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
 {
     #region 属性名->Feature类型映射
     /// <summary>
-    /// 属性名到Feature类型的映射，规则应用时根据此映射创建/移除Feature
+    /// 属性名到Feature类型的映射，运行时从所有文字/属性实体的EntityRoleConfig中自动构建
+    /// 策划在EntityRoleConfig上设置FeatureTypeName即可，无需额外配置表
     /// </summary>
-    private static readonly Dictionary<string, System.Type> PropertyFeatureMap = new Dictionary<string, System.Type>()
-    {
-        { "YOU",    typeof(Feature_You) },
-        { "STOP",   typeof(Feature_Stop) },
-        { "PUSH",   typeof(Feature_Push) },
-        { "WIN",    typeof(Feature_Win) },
-        { "DEFEAT", typeof(Feature_Defeat) },
-        { "HOT",    typeof(Feature_Hot) },
-        { "MELT",   typeof(Feature_Melt) },
-        { "SINK",   typeof(Feature_Sink) },
-        { "OPEN",   typeof(Feature_Open) },
-        { "SHUT",   typeof(Feature_Shut) },
-        { "MOVE",   typeof(Feature_Move) },
-    };
+    private Dictionary<string, System.Type> propertyFeatureMap = new Dictionary<string, System.Type>();
     #endregion
 
     #region 初始化
     public override void Initizlizairon()
     {
         RuleEngine.OnRuleChanged += OnRuleChanged;
+        BuildPropertyFeatureMap();
+    }
+
+    /// <summary>
+    /// 从所有文字/属性类型的EntityRoleConfig中自动构建属性→Feature映射
+    /// 策划在EntityRoleConfig上设置FeatureTypeName字段即可
+    /// </summary>
+    public void BuildPropertyFeatureMap()
+    {
+        propertyFeatureMap.Clear();
+
+        var allConfigs = DataDict<EntityRoleConfig>.DataList;
+        foreach (var item in allConfigs)
+        {
+            var config = item as EntityRoleConfig;
+            if (config == null) continue;
+
+            var textInfo = TextBlockParseTools.ParseFromCategory(config);
+            if (textInfo == null || textInfo.TextType != TextType.Property) continue;
+
+            if (string.IsNullOrEmpty(config.FeatureTypeName) || config.FeatureTypeName == nameof(Feature_None))
+            {
+                continue;
+            }
+
+            var featureType = FindFeatureType(config.FeatureTypeName);
+            if (featureType == null)
+            {
+                Debug.LogWarning($"[RuleApplier] 未找到Feature类: {config.FeatureTypeName}（实体 {config.CoreName}）");
+                continue;
+            }
+
+            propertyFeatureMap[textInfo.TextValue] = featureType;
+            Debug.Log($"[RuleApplier] 属性绑定: {textInfo.TextValue} → {config.FeatureTypeName}");
+        }
+
+        if (propertyFeatureMap.Count == 0)
+        {
+            Debug.LogWarning("[RuleApplier] 未找到任何属性绑定，请在文字/属性实体的EntityRoleConfig中设置FeatureTypeName");
+        }
+    }
+
+    /// <summary>
+    /// 通过类名查找Feature类型（在所有已加载程序集中搜索）
+    /// </summary>
+    private System.Type FindFeatureType(string typeName)
+    {
+        foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+        {
+            try
+            {
+                var type = assembly.GetType(typeName);
+                if (type != null && type.IsSubclassOf(typeof(EntityRulePropertyFeature)) && !type.IsAbstract)
+                    return type;
+
+                foreach (var t in assembly.GetTypes())
+                {
+                    if (t.Name == typeName && t.IsSubclassOf(typeof(EntityRulePropertyFeature)) && !t.IsAbstract)
+                        return t;
+                }
+            }
+            catch { }
+        }
+        return null;
     }
     #endregion
 
@@ -121,7 +173,7 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     /// </summary>
     private void ApplyPropertyRule(EmptyEntityBase entity, string property)
     {
-        if (!PropertyFeatureMap.TryGetValue(property, out var featureType)) return;
+        if (!propertyFeatureMap.TryGetValue(property, out var featureType)) return;
 
         var existing = entity.GetFeature(featureType) as Entity_FeatureBase;
         if (existing != null) return;
@@ -140,7 +192,7 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     /// </summary>
     private void RemovePropertyRule(EmptyEntityBase entity, string property)
     {
-        if (!PropertyFeatureMap.TryGetValue(property, out var featureType)) return;
+        if (!propertyFeatureMap.TryGetValue(property, out var featureType)) return;
 
         string noun = GetEntityNoun(entity);
         if (RuleEngine.Instance.HasProperty(noun, property)) return;

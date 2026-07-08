@@ -30,6 +30,18 @@ public class EntityRoleConfig : ISaveDataSerialization
     [HorizontalGroup("Row1"), LabelText("预制体")]
     public List<string> Category = new List<string>();
 
+    /// <summary>
+    /// 属性文字实体绑定的Feature类名
+    /// 仅当Category包含"文字/属性"时有效
+    /// 例如：文字/属性/YOU 对应 Feature_You
+    /// 运行时RuleApplier会自动从所有属性文字实体配置中构建映射
+    /// </summary>
+    [ShowIf("@IsPropertyTextBlock()")]
+    [FoldoutGroup("属性绑定"), LabelText("绑定Feature类"), PropertySpace(4)]
+    [ValueDropdown("GetAllFeatureTypeNames")]
+    [InfoBox("此属性文字生效时，会给对应名词的实体挂载选中的Feature", InfoMessageType.None, VisibleIf = "IsPropertyTextBlock")]
+    public string FeatureTypeName = nameof(Feature_None);
+
     #region 文字实体关联选取（非序列化，仅编辑器使用）
     /// <summary>
     /// 选中列表的内部存储
@@ -119,6 +131,40 @@ public class EntityRoleConfig : ISaveDataSerialization
     {
         _selectedTextBlocks = null;
         GetOrInitSelectedTextBlocks();
+    }
+    #endregion
+
+    #region 属性绑定辅助（编辑器使用）
+    /// <summary>
+    /// 判断当前配置是否为文字/属性类型
+    /// </summary>
+    private bool IsPropertyTextBlock()
+    {
+        var info = TextBlockParseTools.ParseFromCategory(this);
+        return info != null && info.TextType == TextType.Property;
+    }
+
+    /// <summary>
+    /// 反射获取所有EntityRulePropertyFeature子类的类名，供ValueDropdown使用
+    /// 只列出规则属性Feature，过滤掉TextBlockFeature等功能性Feature
+    /// </summary>
+    private static List<string> GetAllFeatureTypeNames()
+    {
+        var names = new List<string>();
+        foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+        {
+            try
+            {
+                foreach (var type in assembly.GetTypes())
+                {
+                    if (type.IsSubclassOf(typeof(EntityRulePropertyFeature)) && !type.IsAbstract)
+                        names.Add(type.Name);
+                }
+            }
+            catch { }
+        }
+        names.Sort();
+        return names;
     }
     #endregion
 

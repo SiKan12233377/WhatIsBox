@@ -5,7 +5,7 @@ using UnityEngine;
 /// 规则 "X IS MOVE" 会让X类型的实体获得此特性
 /// 由低速逻辑帧驱动，非每帧Update
 /// </summary>
-public class Feature_Move : Entity_FeatureBase
+public class Feature_Move : EntityRulePropertyFeature
 {
     #region 移动数据
     /// <summary>当前移动方向</summary>

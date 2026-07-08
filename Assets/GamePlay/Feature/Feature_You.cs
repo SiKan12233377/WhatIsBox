@@ -4,7 +4,7 @@ using UnityEngine;
 /// 玩家控制特性：拥有此特性的实体由玩家控制移动
 /// 规则 "X IS YOU" 会让X类型的实体获得此特性
 /// </summary>
-public class Feature_You : Entity_FeatureBase
+public class Feature_You : EntityRulePropertyFeature
 {
     #region 初始化
     public override void Initialize(EmptyEntityBase SelfThing)

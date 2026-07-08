@@ -90,9 +90,11 @@
     <Compile Include="Assets\GamePlay\Feature\Feature_Sink.cs" />
     <Compile Include="Assets\Tools\Event\BaseEvent.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Stop.cs" />
+    <Compile Include="Assets\GamePlay\Feature\EntityRulePropertyFeature.cs" />
     <Compile Include="Assets\Tools\Event\EventCenter.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Push.cs" />
     <Compile Include="Assets\Tools\StringTools\ListToJson_StringTools.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_None.cs" />
     <Compile Include="Assets\Tools\Serialization\FeatureBase.cs" />
     <Compile Include="Assets\Tools\Event\CoreEvent.cs" />
     <Compile Include="Assets\GamePlay\Feature\TextBlockFeature.cs" />

@@ -5,7 +5,7 @@ using UnityEngine;
 /// 规则 "X IS STOP" 会让X类型的实体获得此特性
 /// 注意：PUSH特性隐含STOP效果（推不动就挡住）
 /// </summary>
-public class Feature_Stop : Entity_FeatureBase
+public class Feature_Stop : EntityRulePropertyFeature
 {
     #region 初始化
     public override void Initialize(EmptyEntityBase SelfThing)

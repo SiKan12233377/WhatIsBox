@@ -4,7 +4,7 @@ using UnityEngine;
 /// 推动特性：拥有此特性的实体会被其他实体推动
 /// 文字块默认拥有此特性（文字块总是可以被推动的）
 /// </summary>
-public class Feature_Push : Entity_FeatureBase
+public class Feature_Push : EntityRulePropertyFeature
 {
     #region 初始化
     public override void Initialize(EmptyEntityBase SelfThing)
