@@ -14,18 +14,16 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     public MainManager_InGameCore core;
     public static MainManager_InGameCore.Data GameSetting => MainManager_InGameCore.Infos;
 
-    [Header("——————————以下是关卡配置")]
-    [LabelText("启动时自动加载的关卡ID"), Sirenix.OdinInspector.InfoBox("设为0则不自动加载，需手动调用LevelManager.LoadLevel()", Sirenix.OdinInspector.InfoMessageType.None)]
-    public int autoLoadLevelId = 0;
-
     protected override void Awake()
     {
         base.Awake();
         MainManagerCore.LevelLoadEndEventHandler += OnSceneEntered;
+        Camera.onPostRender += OnCameraPostRender;
     }
     private void OnDestroy()
     {
         MainManagerCore.LevelLoadEndEventHandler -= OnSceneEntered;
+        Camera.onPostRender -= OnCameraPostRender;
     }
     private void OnSceneEntered()
     {
@@ -53,19 +51,33 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     /// </summary>
     private void TryAutoLoadLevel()
     {
-        if (autoLoadLevelId > 0)
+        if (GameSetting.AutoLoadLevelId > 0)
         {
-            LevelManager.Instance.LoadLevel(autoLoadLevelId);
+            LevelManager.Instance.LoadLevel(GameSetting.AutoLoadLevelId);
         }
         else
         {
-            Debug.LogWarning("[MainManager_InGame] 未设置自动加载关卡ID，请在Inspector中设置autoLoadLevelId");
+            Debug.LogWarning("[MainManager_InGame] 未设置自动加载关卡ID，请在配置SO中设置AutoLoadLevelId");
         }
     }
 
     private void Update()
     {
         HandlePlayerInput();
+    }
+
+    /// <summary>
+    /// 相机渲染后绘制网格线
+    /// 使用Camera.onPostRender回调，不依赖脚本挂在Camera上
+    /// </summary>
+    private void OnCameraPostRender(Camera cam)
+    {
+        if (!GameSetting.ShowGridLines) return;
+        try
+        {
+            GridManager.Instance.DrawGameGrid(GameSetting.GridLineColor, GameSetting.GridBorderColor);
+        }
+        catch { }
     }
 
     /// <summary>
@@ -113,6 +125,19 @@ public class MainManager_InGameCore : ManagerBaseCore<MainManager_InGameCore>
 
         [FoldoutGroup("玩法设置"), LabelText("物体没有预制体时,默认预制体")]
         public GameObject EntityDefaulthParefab;
+
+        [FoldoutGroup("关卡设置"), LabelText("启动时自动加载关卡ID")]
+        [Sirenix.OdinInspector.InfoBox("设为0则不自动加载", Sirenix.OdinInspector.InfoMessageType.None)]
+        public int AutoLoadLevelId = 0;
+
+        [FoldoutGroup("网格显示"), LabelText("显示网格线")]
+        public bool ShowGridLines = true;
+
+        [FoldoutGroup("网格显示"), LabelText("格子线颜色")]
+        public Color GridLineColor = new Color(0.5f, 0.5f, 0.5f, 0.3f);
+
+        [FoldoutGroup("网格显示"), LabelText("边框颜色")]
+        public Color GridBorderColor = new Color(1f, 1f, 1f, 0.6f);
                 
         public override string GetUrl(long id)
         {

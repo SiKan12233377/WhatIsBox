@@ -237,4 +237,68 @@ public class GridManager : ManagerBaseCore<GridManager>
         }
     }
     #endregion
+
+    #region 游戏内网格线绘制
+    /// <summary>
+    /// 网格线材质缓存
+    /// </summary>
+    private Material lineMaterial;
+
+    /// <summary>
+    /// 使用GL在游戏视图中绘制网格线框
+    /// 需要从MonoBehaviour的OnPostRender中调用
+    /// </summary>
+    /// <param name="lineColor">格子线颜色</param>
+    /// <param name="borderColor">边框颜色</param>
+    public void DrawGameGrid(Color lineColor, Color borderColor)
+    {
+        if (mapWidth <= 0 || mapHeight <= 0) return;
+
+        if (lineMaterial == null)
+        {
+            lineMaterial = new Material(Shader.Find("Hidden/Internal-Colored"));
+            lineMaterial.hideFlags = HideFlags.HideAndDontSave;
+            lineMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            lineMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            lineMaterial.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
+            lineMaterial.SetInt("_ZWrite", 0);
+        }
+
+        lineMaterial.SetPass(0);
+
+        GL.PushMatrix();
+        GL.Begin(GL.LINES);
+
+        float cs = cellWorldSize;
+        Vector3 origin = GridToWorldPos(Vector2Int.zero) - new Vector3(cs * 0.5f, cs * 0.5f, 0f);
+        float z = origin.z - 0.01f;
+
+        //格子线
+        GL.Color(lineColor);
+        for (int x = 0; x <= mapWidth; x++)
+        {
+            Vector3 from = origin + Vector3.right * x * cs;
+            GL.Vertex3(from.x, from.y, z);
+            GL.Vertex3(from.x, from.y + mapHeight * cs, z);
+        }
+        for (int y = 0; y <= mapHeight; y++)
+        {
+            Vector3 from = origin + Vector3.up * y * cs;
+            GL.Vertex3(from.x, from.y, z);
+            GL.Vertex3(from.x + mapWidth * cs, from.y, z);
+        }
+
+        //边框
+        GL.Color(borderColor);
+        float w = mapWidth * cs;
+        float h = mapHeight * cs;
+        GL.Vertex3(origin.x, origin.y, z); GL.Vertex3(origin.x + w, origin.y, z);
+        GL.Vertex3(origin.x + w, origin.y, z); GL.Vertex3(origin.x + w, origin.y + h, z);
+        GL.Vertex3(origin.x + w, origin.y + h, z); GL.Vertex3(origin.x, origin.y + h, z);
+        GL.Vertex3(origin.x, origin.y + h, z); GL.Vertex3(origin.x, origin.y, z);
+
+        GL.End();
+        GL.PopMatrix();
+    }
+    #endregion
 }
