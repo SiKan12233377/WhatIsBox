@@ -59,7 +59,7 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
         int w = grid.MapWidth;
         int h = grid.MapHeight;
 
-        for (int y = 0; y < h; y++)
+        for (int y = h - 1; y >= 0; y--)
         {
             for (int x = 0; x < w; x++)
             {
@@ -72,7 +72,7 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
     }
 
     /// <summary>
-    /// 从指定位置向右扫描横向规则
+    /// 从指定位置向右扫描横向规则（左→右）
     /// </summary>
     private void ScanHorizontal(Vector2Int startPos, HashSet<Rule> rules)
     {
@@ -93,21 +93,20 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
     }
 
     /// <summary>
-    /// 从指定位置向上扫描纵向规则
+    /// 从指定位置向下扫描纵向规则（上→下）
     /// </summary>
     private void ScanVertical(Vector2Int startPos, HashSet<Rule> rules)
     {
         var textChain = new List<TextBlockInfo>();
         int y = startPos.y;
-        int maxLen = GridManager.Instance.MapHeight;
 
-        while (y < maxLen)
+        while (y >= 0)
         {
             var pos = new Vector2Int(startPos.x, y);
             var textBlock = GetTextBlockAt(pos);
             if (textBlock == null) break;
             textChain.Add(textBlock);
-            y++;
+            y--;
         }
 
         ParseTextChainToRules(textChain, rules);

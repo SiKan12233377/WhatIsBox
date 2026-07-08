@@ -468,7 +468,7 @@ public class LevelEditorWindow : EditorWindow
     {
         var rules = new List<Rule>();
 
-        for (int y = 0; y < mapHeight; y++)
+        for (int y = mapHeight - 1; y >= 0; y--)
         {
             for (int x = 0; x < mapWidth; x++)
             {
@@ -481,7 +481,7 @@ public class LevelEditorWindow : EditorWindow
     }
 
     /// <summary>
-    /// 横向扫描预览规则
+    /// 横向扫描预览规则（左→右）
     /// </summary>
     private void PreviewHorizontalRules(int startX, int y, List<Rule> rules)
     {
@@ -498,18 +498,18 @@ public class LevelEditorWindow : EditorWindow
     }
 
     /// <summary>
-    /// 纵向扫描预览规则
+    /// 纵向扫描预览规则（上→下）
     /// </summary>
     private void PreviewVerticalRules(int x, int startY, List<Rule> rules)
     {
         var chain = new List<TextBlockInfo>();
         int y = startY;
-        while (y < mapHeight)
+        while (y >= 0)
         {
             var textBlock = GetTextBlockAtCell(x, y);
             if (textBlock == null) break;
             chain.Add(textBlock);
-            y++;
+            y--;
         }
         ParseTextChainToRules(chain, rules);
     }

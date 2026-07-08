@@ -42,7 +42,7 @@ public static class TextBlockParseTools
                 "属性" => TextType.Property,
                 _ => TextType.Noun
             };
-            string textValue = parts[2];
+            string textValue = parts[2].ToUpperInvariant();
             return new TextBlockInfo { TextType = textType, TextValue = textValue };
         }
         return null;
