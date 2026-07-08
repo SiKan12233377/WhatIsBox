@@ -91,7 +91,10 @@ public class LevelManager : ManagerBaseCore<LevelManager>
         var go = new GameObject($"Entity_{roleConfig.CoreName}");
         var entity = go.AddComponent<EmptyEntityBase>();
         entity.OnCreateEntityRole(roleConfig);
-        entity.SelfTagManger.TagSet("EntityType", roleConfig.Category.Count > 0 ? roleConfig.Category[0] : "未知");
+
+        string entityNoun = ResolveEntityNoun(roleConfig);
+        entity.SelfTagManger.TagSet("EntityType", entityNoun);
+        Debug.Log($"[LevelManager] 创建实体: {roleConfig.CoreName}, EntityType={entityNoun}, 坐标=({pos.x},{pos.y})");
 
         TryAddTextBlockFeature(entity, roleConfig);
 
@@ -102,6 +105,49 @@ public class LevelManager : ManagerBaseCore<LevelManager>
         EventCenter.GlobalEventManager.Dispatch(MapEventType.EntityCreated, entity);
 
         return entity;
+    }
+
+    /// <summary>
+    /// 从EntityRoleConfig的Category中解析实体的名词类型
+    /// 规则匹配依赖此名词，如 "BABA IS YOU" 中的 BABA
+    /// 优先取文字名词实体对应的名词值（如Category含"BABA"则取"BABA"），
+    /// 否则取第一个非通用标签，最后回退到Category[0]
+    /// </summary>
+    private string ResolveEntityNoun(EntityRoleConfig roleConfig)
+    {
+        var allTextNouns = CollectAllTextNounValues();
+
+        foreach (var cat in roleConfig.Category)
+        {
+            if (allTextNouns.Contains(cat))
+                return cat;
+        }
+
+        foreach (var cat in roleConfig.Category)
+        {
+            if (cat != "实体" && cat != "文字" && !cat.Contains("/"))
+                return cat;
+        }
+
+        return roleConfig.Category.Count > 0 ? roleConfig.Category[0] : "未知";
+    }
+
+    /// <summary>
+    /// 收集所有文字名词实体的TextValue（即所有可被规则引用的名词）
+    /// </summary>
+    private HashSet<string> CollectAllTextNounValues()
+    {
+        var nouns = new HashSet<string>();
+        var allConfigs = DataDict<EntityRoleConfig>.DataList;
+        foreach (var item in allConfigs)
+        {
+            var config = item as EntityRoleConfig;
+            if (config == null) continue;
+            var textInfo = TextBlockParseTools.ParseFromCategory(config);
+            if (textInfo != null && textInfo.TextType == TextType.Noun)
+                nouns.Add(textInfo.TextValue);
+        }
+        return nouns;
     }
 
     /// <summary>

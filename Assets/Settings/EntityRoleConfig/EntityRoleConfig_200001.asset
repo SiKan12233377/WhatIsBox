@@ -22,11 +22,12 @@ MonoBehaviour:
       data:
         modSaveName: 
         Icon: {fileID: 21300000, guid: bcefc5bcbe1fe3d46afbde84403ddd73, type: 3}
-        CoreName: You
+        CoreName: Happy
         LoreInfo: You
         ID: 200001
         EntityRoleParefab: {fileID: 0}
         Category:
         - "\u6587\u5B57"
         - "\u6587\u5B57/\u540D\u8BCD"
-        - "\u6587\u5B57/\u540D\u8BCD/YOU"
+        - "\u6587\u5B57/\u540D\u8BCD/Happy"
+        FeatureTypeName: 
