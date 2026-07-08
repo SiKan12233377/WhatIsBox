@@ -7,6 +7,7 @@ using UnityEngine;
 public class Feature_Hot : EntityRulePropertyFeature
 {
     #region 初始化
+    public override string GetDisplayName() => "HOT: 销毁MELT(与MELT配对)";
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);

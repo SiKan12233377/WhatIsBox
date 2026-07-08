@@ -4,4 +4,5 @@
 /// </summary>
 public class Feature_None : EntityRulePropertyFeature
 {
+    public override string GetDisplayName() => "无: 不绑定任何特性";
 }

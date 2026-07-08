@@ -7,6 +7,7 @@ using UnityEngine;
 public class Feature_Shut : EntityRulePropertyFeature
 {
     #region 初始化
+    public override string GetDisplayName() => "SHUT: 与OPEN互销(与OPEN配对)";
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);

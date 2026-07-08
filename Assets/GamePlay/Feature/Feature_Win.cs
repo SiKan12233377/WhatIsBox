@@ -7,6 +7,7 @@ using UnityEngine;
 public class Feature_Win : EntityRulePropertyFeature
 {
     #region 初始化
+    public override string GetDisplayName() => "WIN: 碰触胜利";
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);

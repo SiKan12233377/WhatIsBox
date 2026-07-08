@@ -5,4 +5,9 @@
 /// </summary>
 public abstract class EntityRulePropertyFeature : Entity_FeatureBase
 {
+    /// <summary>
+    /// 返回该特性的显示描述，格式为"属性名: 功能说明"
+    /// 用于编辑器下拉框展示，让策划直观理解每个特性的作用
+    /// </summary>
+    public abstract string GetDisplayName();
 }

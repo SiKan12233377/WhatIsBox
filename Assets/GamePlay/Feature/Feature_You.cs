@@ -7,6 +7,7 @@ using UnityEngine;
 public class Feature_You : EntityRulePropertyFeature
 {
     #region 初始化
+    public override string GetDisplayName() => "YOU: 玩家控制移动";
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);

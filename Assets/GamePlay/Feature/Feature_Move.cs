@@ -8,6 +8,7 @@ using UnityEngine;
 public class Feature_Move : EntityRulePropertyFeature
 {
     #region 移动数据
+    public override string GetDisplayName() => "MOVE: 自动移动";
     /// <summary>当前移动方向</summary>
     private MoveDirection currentDirection = MoveDirection.Right;
     #endregion

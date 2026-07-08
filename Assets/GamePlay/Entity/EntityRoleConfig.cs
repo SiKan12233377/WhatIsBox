@@ -147,24 +147,28 @@ public class EntityRoleConfig : ISaveDataSerialization
     /// <summary>
     /// 反射获取所有EntityRulePropertyFeature子类的类名，供ValueDropdown使用
     /// 只列出规则属性Feature，过滤掉TextBlockFeature等功能性Feature
+    /// 下拉项显示格式为"类名 (描述)"，如"Feature_You (YOU: 玩家控制移动)"
     /// </summary>
-    private static List<string> GetAllFeatureTypeNames()
+    private static ValueDropdownList<string> GetAllFeatureTypeNames()
     {
-        var names = new List<string>();
+        var list = new ValueDropdownList<string>();
         foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
         {
             try
             {
                 foreach (var type in assembly.GetTypes())
                 {
-                    if (type.IsSubclassOf(typeof(EntityRulePropertyFeature)) && !type.IsAbstract)
-                        names.Add(type.Name);
+                    if (!type.IsSubclassOf(typeof(EntityRulePropertyFeature)) || type.IsAbstract) continue;
+
+                    var instance = System.Activator.CreateInstance(type) as EntityRulePropertyFeature;
+                    string display = instance != null ? instance.GetDisplayName() : type.Name;
+                    list.Add($"{display}", type.Name);
                 }
             }
             catch { }
         }
-        names.Sort();
-        return names;
+        list.Sort((a, b) => a.Text.CompareTo(b.Text));
+        return list;
     }
     #endregion
 

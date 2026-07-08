@@ -7,6 +7,7 @@ using UnityEngine;
 public class Feature_Sink : EntityRulePropertyFeature
 {
     #region 初始化
+    public override string GetDisplayName() => "SINK: 重叠时双方销毁";
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);

@@ -8,6 +8,7 @@ using UnityEngine;
 public class Feature_Stop : EntityRulePropertyFeature
 {
     #region 初始化
+    public override string GetDisplayName() => "STOP: 阻挡进入";
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);
