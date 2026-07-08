@@ -26,7 +26,21 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     private void OnSceneEntered()
     {
     Debug.Log($"关卡加载完成了");
+    InitGameManagers();
+    }
 
+    /// <summary>
+    /// 初始化游戏内管理器链
+    /// 依赖顺序：GridManager -> RuleEngine -> RuleApplier -> MoveSystem -> LevelManager
+    /// </summary>
+    private void InitGameManagers()
+    {
+        var grid = GridManager.Instance;
+        var ruleEngine = RuleEngine.Instance;
+        var ruleApplier = RuleApplier.Instance;
+        var moveSystem = MoveSystem.Instance;
+        var levelManager = LevelManager.Instance;
+        Debug.Log("[MainManager_InGame] 游戏管理器链初始化完成");
     }
 }
 [System.Serializable]

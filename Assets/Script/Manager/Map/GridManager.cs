@@ -1,0 +1,158 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// 格子地图管理器，负责地图的实体坐标映射与碰撞查询
+/// 核心职责：
+/// 1. 维护坐标->实体列表的映射
+/// 2. 提供坐标合法性校验
+/// 3. 提供实体移动、查询接口
+/// </summary>
+public class GridManager : ManagerBaseCore<GridManager>
+{
+    #region 地图数据
+    /// <summary>地图宽度</summary>
+    private int mapWidth;
+    /// <summary>地图高度</summary>
+    private int mapHeight;
+    /// <summary>坐标->实体列表的映射（一个格子可以有多个实体）</summary>
+    private Dictionary<Vector2Int, List<EmptyEntityBase>> cellToEntities = new();
+    /// <summary>实体->坐标的反向映射</summary>
+    private Dictionary<EmptyEntityBase, Vector2Int> entityToPos = new();
+    #endregion
+
+    #region 初始化
+    public override void Initizlizairon() { }
+
+    /// <summary>
+    /// 根据关卡配置初始化地图
+    /// </summary>
+    public void InitMap(int width, int height)
+    {
+        mapWidth = width;
+        mapHeight = height;
+        cellToEntities.Clear();
+        entityToPos.Clear();
+    }
+    #endregion
+
+    #region 坐标校验
+    /// <summary>
+    /// 坐标是否在地图范围内
+    /// </summary>
+    public bool IsValidPos(Vector2Int pos)
+    {
+        return pos.x >= 0 && pos.x < mapWidth && pos.y >= 0 && pos.y < mapHeight;
+    }
+
+    /// <summary>
+    /// 获取偏移后的坐标，若越界返回原坐标
+    /// </summary>
+    public Vector2Int GetOffsetPos(Vector2Int pos, Vector2Int offset)
+    {
+        var target = pos + offset;
+        return IsValidPos(target) ? target : pos;
+    }
+    #endregion
+
+    #region 实体注册/注销
+    /// <summary>
+    /// 将实体放置到指定坐标
+    /// </summary>
+    public void PlaceEntity(EmptyEntityBase entity, Vector2Int pos)
+    {
+        if (!IsValidPos(pos)) return;
+        if (entityToPos.ContainsKey(entity)) RemoveEntity(entity);
+
+        if (!cellToEntities.ContainsKey(pos))
+            cellToEntities[pos] = new List<EmptyEntityBase>();
+        cellToEntities[pos].Add(entity);
+        entityToPos[entity] = pos;
+    }
+
+    /// <summary>
+    /// 从地图中移除实体
+    /// </summary>
+    public void RemoveEntity(EmptyEntityBase entity)
+    {
+        if (!entityToPos.TryGetValue(entity, out var pos)) return;
+        if (cellToEntities.TryGetValue(pos, out var list))
+        {
+            list.Remove(entity);
+            if (list.Count == 0) cellToEntities.Remove(pos);
+        }
+        entityToPos.Remove(entity);
+    }
+    #endregion
+
+    #region 查询接口
+    /// <summary>
+    /// 获取实体所在坐标
+    /// </summary>
+    public Vector2Int GetEntityPos(EmptyEntityBase entity)
+    {
+        return entityToPos.TryGetValue(entity, out var pos) ? pos : Vector2Int.one * -1;
+    }
+
+    /// <summary>
+    /// 获取指定坐标上的所有实体
+    /// </summary>
+    public List<EmptyEntityBase> GetEntitiesAtPos(Vector2Int pos)
+    {
+        return cellToEntities.TryGetValue(pos, out var list) ? list : new List<EmptyEntityBase>();
+    }
+
+    /// <summary>
+    /// 获取指定坐标上拥有指定特性的实体列表
+    /// </summary>
+    public List<EmptyEntityBase> GetEntitiesWithFeature<T>(Vector2Int pos) where T : Entity_FeatureBase, new()
+    {
+        var entities = GetEntitiesAtPos(pos);
+        var result = new List<EmptyEntityBase>();
+        foreach (var e in entities)
+        {
+            if (e.GetFeature<T>() != null) result.Add(e);
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// 获取地图上所有实体
+    /// </summary>
+    public IEnumerable<EmptyEntityBase> GetAllEntities()
+    {
+        return entityToPos.Keys;
+    }
+
+    /// <summary>
+    /// 获取地图上所有拥有指定特性的实体
+    /// </summary>
+    public List<EmptyEntityBase> GetAllEntitiesWithFeature<T>() where T : Entity_FeatureBase, new()
+    {
+        var result = new List<EmptyEntityBase>();
+        foreach (var entity in entityToPos.Keys)
+        {
+            if (entity.GetFeature<T>() != null) result.Add(entity);
+        }
+        return result;
+    }
+    #endregion
+
+    #region 移动
+    /// <summary>
+    /// 将实体移动到目标坐标（不校验碰撞，由MoveSystem负责）
+    /// </summary>
+    public void MoveEntityTo(EmptyEntityBase entity, Vector2Int targetPos)
+    {
+        if (!IsValidPos(targetPos)) return;
+        RemoveEntity(entity);
+        PlaceEntity(entity, targetPos);
+    }
+    #endregion
+
+    #region 地图信息
+    public int MapWidth => mapWidth;
+    public int MapHeight => mapHeight;
+    public int EntityCount => entityToPos.Count;
+    #endregion
+}

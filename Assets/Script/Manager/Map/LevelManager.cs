@@ -1,0 +1,158 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// 关卡管理器，负责关卡的加载、实体初始化、关卡状态管理
+/// </summary>
+public class LevelManager : ManagerBaseCore<LevelManager>
+{
+    #region 关卡状态
+    /// <summary>当前关卡配置</summary>
+    private LevelConfig currentLevel;
+    /// <summary>当前关卡中所有存活的实体</summary>
+    private List<EmptyEntityBase> aliveEntities = new List<EmptyEntityBase>();
+    /// <summary>关卡是否正在进行中</summary>
+    private bool isLevelActive;
+    #endregion
+
+    #region 初始化
+    public override void Initizlizairon() { }
+    #endregion
+
+    #region 关卡加载
+    /// <summary>
+    /// 根据关卡配置ID加载关卡
+    /// </summary>
+    public void LoadLevel(int levelConfigId)
+    {
+        var config = InfoDicManager.GetInfo<LevelConfig>(levelConfigId);
+        if (config == null)
+        {
+            Debug.LogError($"[LevelManager] 关卡配置不存在：{levelConfigId}");
+            return;
+        }
+        LoadLevel(config);
+    }
+
+    /// <summary>
+    /// 根据关卡配置加载关卡
+    /// </summary>
+    public void LoadLevel(LevelConfig config)
+    {
+        ClearLevel();
+        currentLevel = config;
+        isLevelActive = true;
+
+        GridManager.Instance.InitMap(config.MapWidth, config.MapHeight);
+
+        foreach (var cellId in config.CellConfigIds)
+        {
+            var cellConfig = InfoDicManager.GetInfo<MapCellConfig>(cellId);
+            if (cellConfig == null)
+            {
+                Debug.LogError($"[LevelManager] 格子配置不存在：{cellId}");
+                continue;
+            }
+            CreateEntitiesFromCell(cellConfig);
+        }
+
+        RuleEngine.Instance.ScanAndApplyAllRules();
+
+        EventCenter.GlobalEventManager.Dispatch(MapEventType.LevelStart);
+    }
+    #endregion
+
+    #region 实体创建
+    /// <summary>
+    /// 根据格子配置创建实体
+    /// </summary>
+    private void CreateEntitiesFromCell(MapCellConfig cellConfig)
+    {
+        Vector2Int pos = new Vector2Int(cellConfig.PosX, cellConfig.PosY);
+        foreach (var entityConfigId in cellConfig.EntityConfigIds)
+        {
+            var roleConfig = InfoDicManager.GetInfo<EntityRoleConfig>(entityConfigId);
+            if (roleConfig == null)
+            {
+                Debug.LogError($"[LevelManager] 实体配置不存在：{entityConfigId}");
+                continue;
+            }
+            CreateEntity(roleConfig, pos);
+        }
+    }
+
+    /// <summary>
+    /// 创建单个实体并放置到地图上
+    /// </summary>
+    public EmptyEntityBase CreateEntity(EntityRoleConfig roleConfig, Vector2Int pos)
+    {
+        var go = new GameObject($"Entity_{roleConfig.CoreName}");
+        var entity = go.AddComponent<EmptyEntityBase>();
+        entity.OnCreateEntityRole(roleConfig);
+        entity.SelfTagManger.TagSet("EntityType", roleConfig.Category.Count > 0 ? roleConfig.Category[0] : "未知");
+
+        GridManager.Instance.PlaceEntity(entity, pos);
+        aliveEntities.Add(entity);
+
+        EventCenter.GlobalEventManager.Dispatch(MapEventType.EntityCreated, entity);
+
+        return entity;
+    }
+    #endregion
+
+    #region 实体销毁
+    /// <summary>
+    /// 销毁指定实体
+    /// </summary>
+    public void DestroyEntity(EmptyEntityBase entity)
+    {
+        if (entity == null) return;
+
+        EventCenter.GlobalEventManager.Dispatch(MapEventType.EntityDestroyed, entity);
+
+        GridManager.Instance.RemoveEntity(entity);
+        aliveEntities.Remove(entity);
+        entity.OnDelEntityRole();
+        if (entity.gameObject != null) GameObject.Destroy(entity.gameObject);
+    }
+    #endregion
+
+    #region 关卡清理
+    /// <summary>
+    /// 清空当前关卡
+    /// </summary>
+    public void ClearLevel()
+    {
+        isLevelActive = false;
+        for (int i = aliveEntities.Count - 1; i >= 0; i--)
+        {
+            var entity = aliveEntities[i];
+            entity.OnDelEntityRole();
+            if (entity.gameObject != null) GameObject.Destroy(entity.gameObject);
+        }
+        aliveEntities.Clear();
+        currentLevel = null;
+        RuleEngine.Instance.ClearAllRules();
+    }
+    #endregion
+
+    #region 关卡胜利
+    /// <summary>
+    /// 触发关卡胜利
+    /// </summary>
+    public void TriggerWin()
+    {
+        if (!isLevelActive) return;
+        isLevelActive = false;
+        Debug.Log("[LevelManager] 关卡胜利！");
+
+        EventCenter.GlobalEventManager.Dispatch(MapEventType.LevelWin);
+    }
+    #endregion
+
+    #region 辅助
+    public bool IsLevelActive => isLevelActive;
+    public LevelConfig CurrentLevel => currentLevel;
+    public List<EmptyEntityBase> AliveEntities => aliveEntities;
+    #endregion
+}

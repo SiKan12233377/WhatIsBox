@@ -64,31 +64,53 @@
     <Analyzer Include="E:\Unity\Editor\2022.3.62f2\Editor\Data\Tools\Unity.SourceGenerators\Unity.Properties.SourceGenerator.dll" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\GamePlay\Feature\Feature_Melt.cs" />
     <Compile Include="Assets\Tools\Addressable\EditorDevUtilities.cs" />
+    <Compile Include="Assets\GamePlay\Map\MapEventType.cs" />
     <Compile Include="Assets\Script\Manager\InGame\MainManager_InGame.cs" />
+    <Compile Include="Assets\GamePlay\Rule\Rule.cs" />
     <Compile Include="Assets\Script\Manager\Event\IEvent\IUpdate.cs" />
     <Compile Include="Assets\GamePlay\Entity\EntityRoleConfig.cs" />
+    <Compile Include="Assets\Script\Manager\Map\GridManager.cs" />
     <Compile Include="Assets\GamePlay\Entity\EmptyEntityBase.cs" />
     <Compile Include="Assets\Tools\Serialization\FeatureSO.cs" />
+    <Compile Include="Assets\GamePlay\Rule\RuleEngine.cs" />
     <Compile Include="Assets\Tools\StringTools\StringTools.cs" />
+    <Compile Include="Assets\Script\Manager\Map\LevelManager.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Shut.cs" />
+    <Compile Include="Assets\GamePlay\Move\MoveDirection.cs" />
     <Compile Include="Assets\Script\Manager\ManagerBaseCore.cs" />
+    <Compile Include="Assets\GamePlay\Map\MapCellConfig.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Open.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Hot.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Defeat.cs" />
     <Compile Include="Assets\Script\Manager\EasyCoreEventManager.cs" />
     <Compile Include="Assets\Tools\Addressable\AddressableTools.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Sink.cs" />
     <Compile Include="Assets\Tools\Event\BaseEvent.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Stop.cs" />
     <Compile Include="Assets\Tools\Event\EventCenter.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Push.cs" />
     <Compile Include="Assets\Tools\StringTools\ListToJson_StringTools.cs" />
     <Compile Include="Assets\Tools\Serialization\FeatureBase.cs" />
     <Compile Include="Assets\Tools\Event\CoreEvent.cs" />
+    <Compile Include="Assets\GamePlay\Feature\TextBlockFeature.cs" />
     <Compile Include="Assets\Script\Manager\InfoDicManager.cs" />
     <Compile Include="Assets\Tools\Serialization\DataDict.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Move.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Win.cs" />
+    <Compile Include="Assets\GamePlay\Move\MoveSystem.cs" />
     <Compile Include="Assets\Tools\Serialization\EditorLayoutGroups.cs" />
+    <Compile Include="Assets\GamePlay\Rule\RuleApplier.cs" />
     <Compile Include="Assets\Script\Manager\Save\SaveManager.cs" />
     <Compile Include="Assets\Tools\Serialization\TagManger.cs" />
     <Compile Include="Assets\Tools\Event\GlobalEventManager.cs" />
     <Compile Include="Assets\Script\Manager\Event\GlobalEventManager.cs" />
     <Compile Include="Assets\Script\Manager\SceneManager.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_You.cs" />
     <Compile Include="Assets\Script\Manager\MainManager.cs" />
     <Compile Include="Assets\Tools\Serialization\ISaveDataSerialization.cs" />
+    <Compile Include="Assets\GamePlay\Map\LevelConfig.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\设计思路.txt" />

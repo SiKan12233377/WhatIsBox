@@ -24,6 +24,8 @@ public class MainEditor : OdinMenuEditorWindow
     {
         (1, "实体",   "实体"),
         (2, "规则实体",   "规则实体"),
+        (3, "关卡",   "关卡"),
+        (4, "格子",   "格子"),
     };
 
     #endregion

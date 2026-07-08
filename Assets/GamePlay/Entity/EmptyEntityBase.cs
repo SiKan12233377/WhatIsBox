@@ -87,6 +87,37 @@ public class EmptyEntityBase :MonoBehaviour
         //return this.RegisterFeature(new T()) as T;//临时自动注册，以后需要维护
         return null;
     }
+
+    /// <summary>
+    /// 按类型获取特性（非泛型版本，供规则应用器等运行时类型查找使用）
+    /// </summary>
+    public Entity_FeatureBase GetFeature(System.Type featureType)
+    {
+        foreach (var feature in FeatureList)
+        {
+            if (featureType.IsInstanceOfType(feature))
+            {
+                return feature;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// 按类型注销特性（非泛型版本，供规则应用器使用）
+    /// </summary>
+    public void UnRegisterFeature(System.Type featureType)
+    {
+        for (int index = FeatureList.Count - 1; index >= 0; index--)
+        {
+            Entity_FeatureBase feature = FeatureList[index];
+            if (featureType.IsInstanceOfType(feature))
+            {
+                FeatureList.RemoveAt(index);
+                feature.DeInitialize();
+            }
+        }
+    }
     #endregion
     #region 生命周期事件
 

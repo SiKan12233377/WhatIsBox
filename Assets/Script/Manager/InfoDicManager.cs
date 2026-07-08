@@ -29,6 +29,8 @@ public class InfoDicManager : ManagerBaseCore<InfoDicManager>
         //ReLoadAllInfoOneType<BuildTypeBase.BuildData>();
         //ReLoadAllInfoOneType<CraftingMapOneInfo>();
         //ReLoadAllInfoOneType<ItemBase>();
+        ReLoadAllInfoOneType<MapCellConfig>();
+        ReLoadAllInfoOneType<LevelConfig>();
 
         return ThingListIdToThing;
     }
