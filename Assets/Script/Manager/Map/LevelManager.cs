@@ -99,7 +99,7 @@ public class LevelManager : ManagerBaseCore<LevelManager>
         TryAddTextBlockFeature(entity, roleConfig);
 
         GridManager.Instance.PlaceEntity(entity, pos);
-        GridManager.Instance.SyncEntityWorldPos(entity);
+        GridManager.Instance.TeleportEntityWorldPos(entity);
         aliveEntities.Add(entity);
 
         EventCenter.GlobalEventManager.Dispatch(MapEventType.EntityCreated, entity);

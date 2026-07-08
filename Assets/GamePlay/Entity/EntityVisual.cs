@@ -17,6 +17,9 @@ public class EntityVisual : MonoBehaviour
 
     [SerializeField, LabelText("文字网格")]
     private TextMesh textMesh;
+
+    [SerializeField, LabelText("移动动画")]
+    public EntityMoveAnimator MoveAnimator;
     #endregion
 
     #region 尺寸配置

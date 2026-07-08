@@ -106,6 +106,7 @@
     <Compile Include="Assets\GamePlay\Rule\RuleApplier.cs" />
     <Compile Include="Assets\Script\Manager\Save\SaveManager.cs" />
     <Compile Include="Assets\Tools\Serialization\TagManger.cs" />
+    <Compile Include="Assets\GamePlay\Move\EntityMoveAnimator.cs" />
     <Compile Include="Assets\Tools\Event\GlobalEventManager.cs" />
     <Compile Include="Assets\Script\Manager\Event\GlobalEventManager.cs" />
     <Compile Include="Assets\Script\Manager\SceneManager.cs" />

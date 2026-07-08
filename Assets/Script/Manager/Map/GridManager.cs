@@ -216,25 +216,53 @@ public class GridManager : ManagerBaseCore<GridManager>
     }
 
     /// <summary>
-    /// 同步实体的Transform到其逻辑坐标对应的世界位置
+    /// 同步实体的Transform到其逻辑坐标对应的世界位置（带平滑动画）
     /// </summary>
     public void SyncEntityWorldPos(EmptyEntityBase entity)
     {
         if (entity == null) return;
         var gridPos = GetEntityPos(entity);
         if (gridPos.x < 0) return;
-        entity.transform.position = GridToWorldPos(gridPos);
+
+        Vector3 targetPos = GridToWorldPos(gridPos);
+        var animator = GetMoveAnimator(entity);
+        if (animator != null)
+        {
+            animator.MoveTo(targetPos);
+        }
+        else
+        {
+            entity.transform.position = targetPos;
+        }
     }
 
     /// <summary>
-    /// 同步所有实体的Transform到其逻辑坐标对应的世界位置
+    /// 瞬移实体到其逻辑坐标对应的世界位置（无动画，用于初始化/创建时）
     /// </summary>
-    public void SyncAllEntityWorldPos()
+    public void TeleportEntityWorldPos(EmptyEntityBase entity)
     {
-        foreach (var entity in entityToPos.Keys)
+        if (entity == null) return;
+        var gridPos = GetEntityPos(entity);
+        if (gridPos.x < 0) return;
+
+        Vector3 targetPos = GridToWorldPos(gridPos);
+        var animator = GetMoveAnimator(entity);
+        if (animator != null)
         {
-            if (entity != null) SyncEntityWorldPos(entity);
+            animator.TeleportTo(targetPos);
         }
+        else
+        {
+            entity.transform.position = targetPos;
+        }
+    }
+
+    /// <summary>
+    /// 从实体缓存的SelfVisual上获取MoveAnimator引用，无需运行时GetComponent
+    /// </summary>
+    private static EntityMoveAnimator GetMoveAnimator(EmptyEntityBase entity)
+    {
+        return entity.SelfVisual?.MoveAnimator;
     }
     #endregion
 

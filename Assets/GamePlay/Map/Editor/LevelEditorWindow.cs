@@ -685,7 +685,7 @@ public class LevelEditorWindow : EditorWindow
     {
         if (editingLevelId < 0)
         {
-            editingLevelId = MainEditor.GetNextIdInSegment<LevelConfig>(5);
+            editingLevelId = (int)InfoDicManager.GetBigestId<LevelConfig>();
         }
 
         var levelConfig = new LevelConfig
@@ -696,7 +696,7 @@ public class LevelEditorWindow : EditorWindow
             MapHeight = mapHeight,
         };
 
-        int cellIdCounter = MainEditor.GetNextIdInSegment<MapCellConfig>(6);
+        int cellIdCounter = (int)InfoDicManager.GetBigestId<MapCellConfig>();
 
         for (int y = 0; y < mapHeight; y++)
         {

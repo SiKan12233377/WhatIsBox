@@ -32,6 +32,12 @@ public class EmptyEntityBase :MonoBehaviour
     /// </summary>
     public TagManger SelfTagManger = new();
 
+    /// <summary>
+    /// 视觉表现组件缓存，OnCreateEntityRole时赋值，后续直接引用无需GetComponent
+    /// </summary>
+    [NonSerialized]
+    public EntityVisual SelfVisual;
+
     #endregion
 
 
@@ -172,9 +178,9 @@ public class EmptyEntityBase :MonoBehaviour
 
         this.gameObject.name = $"{SelfRoleConfig.CoreName}_{this.GetHashCode()}";
 
-        //初始化默认预制体上的视觉表现
-        var visual = GetComponentInChildren<EntityVisual>();
-        if (visual != null) visual.Setup(roleConfig);
+        //初始化默认预制体上的视觉表现，并缓存到SelfVisual避免后续GetComponent查找
+        SelfVisual = GetComponentInChildren<EntityVisual>();
+        if (SelfVisual != null) SelfVisual.Setup(roleConfig);
     }
     /// <summary>
     /// 绑定自己的对象预制体
