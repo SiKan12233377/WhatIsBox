@@ -45,6 +45,26 @@ public class EmptyEntityBase :MonoBehaviour
         feature.Initialize(this);
         return feature;
     }
+    /// <summary>
+    /// 通过AddComponent创建并注册特性
+    /// </summary>
+    public T RegisterFeature<T>() where T : Entity_FeatureBase
+    {
+        var feature = this.gameObject.AddComponent<T>();
+        FeatureList.Add(feature);
+        feature.Initialize(this);
+        return feature;
+    }
+    /// <summary>
+    /// 通过类型AddComponent创建并注册特性
+    /// </summary>
+    public Entity_FeatureBase RegisterFeature(System.Type featureType)
+    {
+        var feature = this.gameObject.AddComponent(featureType) as Entity_FeatureBase;
+        FeatureList.Add(feature);
+        feature.Initialize(this);
+        return feature;
+    }
     public void UnRegisterFeature(Entity_FeatureBase feature)
     {
         FeatureList.Remove(feature);
@@ -75,7 +95,7 @@ public class EmptyEntityBase :MonoBehaviour
     public int GetFeatureNum => FeatureList.Count;
 
 
-    public T GetFeature<T>() where T : Entity_FeatureBase, new()
+    public T GetFeature<T>() where T : Entity_FeatureBase
     {
         foreach (var feature in FeatureList)
         {
@@ -84,7 +104,7 @@ public class EmptyEntityBase :MonoBehaviour
                 return tFeature;
             }
         }
-        //return this.RegisterFeature(new T()) as T;//临时自动注册，以后需要维护
+        //return this.RegisterFeature<T>();//临时自动注册，以后需要维护
         return null;
     }
 

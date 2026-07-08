@@ -10,13 +10,14 @@ public class Feature_Move : EntityRulePropertyFeature
     #region 移动数据
     public override string GetDisplayName() => "MOVE: 自动移动";
     /// <summary>当前移动方向</summary>
-    private MoveDirection currentDirection = MoveDirection.Right;
+    private MoveDirection currentDirection;
     #endregion
 
     #region 初始化
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);
+        currentDirection = MoveDirection.Right;
         SelfEntity.SelfTagManger.TagSet("Move", "1");
         MainManager_InGameCore.LowUpdateEventHandler += OnLowUpdate;
     }

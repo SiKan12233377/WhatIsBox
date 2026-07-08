@@ -111,7 +111,7 @@ public class GridManager : ManagerBaseCore<GridManager>
     /// <summary>
     /// 获取指定坐标上拥有指定特性的实体列表
     /// </summary>
-    public List<EmptyEntityBase> GetEntitiesWithFeature<T>(Vector2Int pos) where T : Entity_FeatureBase, new()
+    public List<EmptyEntityBase> GetEntitiesWithFeature<T>(Vector2Int pos) where T : Entity_FeatureBase
     {
         var entities = GetEntitiesAtPos(pos);
         var result = new List<EmptyEntityBase>();
@@ -133,7 +133,7 @@ public class GridManager : ManagerBaseCore<GridManager>
     /// <summary>
     /// 获取地图上所有拥有指定特性的实体
     /// </summary>
-    public List<EmptyEntityBase> GetAllEntitiesWithFeature<T>() where T : Entity_FeatureBase, new()
+    public List<EmptyEntityBase> GetAllEntitiesWithFeature<T>() where T : Entity_FeatureBase
     {
         var result = new List<EmptyEntityBase>();
         foreach (var entity in entityToPos.Keys)

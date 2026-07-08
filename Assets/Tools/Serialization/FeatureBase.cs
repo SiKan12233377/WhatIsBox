@@ -7,7 +7,7 @@ using UnityEngine;
 /// 
 /// 此物未接入存档逻辑
 /// </summary>
-public class Entity_FeatureBase 
+public class Entity_FeatureBase : MonoBehaviour
 {
     /// <summary>
     /// 如果需要这个特性在没有被选择时候也会被加载，将此置为true
@@ -25,7 +25,7 @@ public class Entity_FeatureBase
     /// <summary>
     /// 快捷的获取自己物体的某个特性
     /// </summary>
-    public T GetFeature<T>() where T : Entity_FeatureBase,new()
+    public T GetFeature<T>() where T : Entity_FeatureBase
     {
         return SelfEntity.GetFeature<T>();
     }
@@ -83,6 +83,7 @@ public class Entity_FeatureBase
             allFeatureDic[this.GetType()].Remove(this);
 
         UnityTimeEventManager.UnUpdateregister(this);
+        Destroy(this);
     }
     /// <summary>
     /// 此控制物体存档加载，重载时注意

@@ -179,10 +179,9 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
         var existing = entity.GetFeature(featureType) as Entity_FeatureBase;
         if (existing != null) return;
 
-        var feature = System.Activator.CreateInstance(featureType) as Entity_FeatureBase;
+        var feature = entity.RegisterFeature(featureType);
         if (feature != null)
         {
-            entity.RegisterFeature(feature);
             entity.SelfTagManger.TagSet($"RuleProp_{property}", "1");
         }
     }
@@ -301,7 +300,7 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     /// <summary>
     /// 静态方法：检查实体是否拥有指定属性Feature
     /// </summary>
-    public static bool EntityHasProperty<T>(EmptyEntityBase entity) where T : Entity_FeatureBase, new()
+    public static bool EntityHasProperty<T>(EmptyEntityBase entity) where T : Entity_FeatureBase
     {
         return entity?.GetFeature<T>() != null;
     }

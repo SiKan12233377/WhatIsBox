@@ -159,9 +159,8 @@ public class LevelManager : ManagerBaseCore<LevelManager>
         TextBlockInfo textInfo = TextBlockParseTools.ParseFromCategory(roleConfig);
         if (textInfo == null) return;
 
-        var textFeature = new TextBlockFeature();
+        var textFeature = entity.RegisterFeature<TextBlockFeature>();
         textFeature.SetTextInfo(textInfo.TextType, textInfo.TextValue);
-        entity.RegisterFeature(textFeature);
     }
     #endregion
 
