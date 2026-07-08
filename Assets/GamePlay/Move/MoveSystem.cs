@@ -37,9 +37,16 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
         var pushChain = CalculatePushChain(targetPos, direction);
         if (pushChain == null) return false;
 
-        ExecutePushChain(pushChain, offset);
+        bool textBlockMoved = IsTextBlock(entity);
+        ExecutePushChain(pushChain, offset, ref textBlockMoved);
 
-        RuleEngine.Instance.RescanRules();
+        GridManager.Instance.MoveEntityTo(entity, targetPos);
+        GridManager.Instance.SyncEntityWorldPos(entity);
+
+        if (textBlockMoved)
+        {
+            RuleEngine.Instance.RescanRules();
+        }
 
         CheckInteractions();
 
@@ -119,8 +126,9 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
     /// <summary>
     /// 执行推推链中所有实体的移动
     /// 从链末端开始移动，避免覆盖
+    /// 同时追踪是否有文字块被移动
     /// </summary>
-    private void ExecutePushChain(List<PushInfo> chain, Vector2Int offset)
+    private void ExecutePushChain(List<PushInfo> chain, Vector2Int offset, ref bool textBlockMoved)
     {
         for (int i = chain.Count - 1; i >= 0; i--)
         {
@@ -129,8 +137,17 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
             {
                 GridManager.Instance.MoveEntityTo(info.Entity, info.ToPos);
                 GridManager.Instance.SyncEntityWorldPos(info.Entity);
+                if (IsTextBlock(info.Entity)) textBlockMoved = true;
             }
         }
+    }
+
+    /// <summary>
+    /// 判断实体是否为文字块（规则变化只在文字块移动时才可能发生）
+    /// </summary>
+    private bool IsTextBlock(EmptyEntityBase entity)
+    {
+        return entity?.GetFeature<TextBlockFeature>() != null;
     }
     #endregion
 

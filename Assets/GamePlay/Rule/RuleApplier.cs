@@ -98,14 +98,15 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     /// </summary>
     private void OnRuleChanged(RuleChangeInfo changeInfo)
     {
-        Debug.Log($"[RuleApplier] 规则变更: +{changeInfo.AddedRules.Count} -{changeInfo.RemovedRules.Count}, 映射表大小={propertyFeatureMap.Count}");
         foreach (var rule in changeInfo.RemovedRules)
         {
             ApplyRuleRemoved(rule);
+            Debug.Log($"[RuleApplier] 规则变更: -{rule}");
         }
         foreach (var rule in changeInfo.AddedRules)
         {
             ApplyRuleAdded(rule);
+            Debug.Log($"[RuleApplier] 规则变更: +{rule}");
         }
     }
     #endregion

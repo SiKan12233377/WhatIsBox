@@ -27,7 +27,7 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
 
     #region 规则扫描
     /// <summary>
-    /// 扫描全图并应用所有规则（关卡加载时调用）
+    /// 扫描全图并应用所有规则
     /// </summary>
     public void ScanAndApplyAllRules()
     {
@@ -35,11 +35,11 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
         var changeInfo = ComputeRuleDiff(activeRules, newRules);
         activeRules = newRules;
 
-        Debug.Log($"[RuleEngine] 扫描完成: 发现{newRules.Count}条规则, 变更: +{changeInfo.AddedRules.Count} -{changeInfo.RemovedRules.Count}");
-        foreach (var rule in newRules)
-        {
-            Debug.Log($"[RuleEngine] 规则: {rule}");
-        }
+        // Debug.Log($"[RuleEngine] 扫描完成: 发现{newRules.Count}条规则, 变更: +{changeInfo.AddedRules.Count} -{changeInfo.RemovedRules.Count}");
+        // foreach (var rule in newRules)
+        // {
+        //     Debug.Log($"[RuleEngine] 规则: {rule}");
+        // }
 
         if (changeInfo.HasChange)
         {
