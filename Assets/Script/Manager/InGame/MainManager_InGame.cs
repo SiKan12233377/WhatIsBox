@@ -1,0 +1,111 @@
+
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using Sirenix.OdinInspector;
+using UnityEngine;
+using Random = UnityEngine.Random;
+/// <summary>
+/// 一些不知道放哪里的游戏函数会放在这里
+/// </summary>
+public class MainManager_InGame : ManagerBase<MainManager_InGame>
+{
+    [Header("——————————以下是游戏配置")]
+    public MainManager_InGameCore core;
+    public static MainManager_InGameCore.Data GameSetting => MainManager_InGameCore.Infos;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        MainManagerCore.LevelLoadEndEventHandler += OnSceneEntered;
+    }
+    private void OnDestroy()
+    {
+        MainManagerCore.LevelLoadEndEventHandler -= OnSceneEntered;
+    }
+    private void OnSceneEntered()
+    {
+    Debug.Log($"关卡加载完成了");
+
+    }
+}
+[System.Serializable]
+public class MainManager_InGameCore : ManagerBaseCore<MainManager_InGameCore>
+{
+
+    #region Url读取产生so，此条用以全局配置
+    public Data Info = new();
+    public static Data Infos { get { return MainManager_InGameCore.Instance.Info; } }
+    [Button("运行时全局数据存入", ButtonSizes.Large)]
+    public void SaveInfo()
+    {
+        ISaveDataSerialization.CreateOrUpdate(Info);
+        //Info.UpdateInfo();//存储
+    }
+    //数据本身
+    [System.Serializable]
+    public class Data : ISaveDataSerialization
+    {
+
+        [FoldoutGroup("玩法设置"), LabelText("物体没有预制体时,默认预制体")]
+        public GameObject EntityDefaulthParefab;
+                
+        public override string GetUrl(long id)
+        {
+            return $"Assets/Settings/Manager/{this.GetType().ToString()}.asset";
+        }
+        public override long GetId()
+        {
+            return 0;
+        }
+        public override string GetTag()
+        {
+            return "Manager";
+        }
+    }
+    #endregion Url读取产生so，此条用以全局配置
+    public override void Initizlizairon()
+    {
+        Info = SoManagerTools.GetTrueSoInfo<Data>(Info.GetUrl(Info.GetId()));
+        timeRunStatic(true);
+    }
+    #region 低速逻辑帧
+    [Header("时间流逝速度，越小updata越快")] public float timeOverSpeed = 1f;
+    [Header("是否启用时间流动")] public bool timeRun = true;
+    Coroutine updateCoroutine;
+    /// <summary>
+    /// 控制时间是否流动
+    /// </summary>
+    /// <param name="type"></param>
+    public void timeRunStatic(bool type)
+    {
+        timeRun = type;
+        if (updateCoroutine != null)
+        {
+            MainManager_InGame.Instance.StopCoroutine(updateCoroutine);
+        }
+        if (type) updateCoroutine = MainManager_InGame.Instance.StartCoroutine(CallUpdateEvetn());//激活更新事件函数
+    }
+    /// <summary>
+    /// 控制时间的协程
+    /// </summary>
+    /// <returns></returns>
+    private IEnumerator CallUpdateEvetn()
+    {
+        while (timeRun)
+        {
+            yield return new WaitForSeconds(timeOverSpeed);
+            updateEvent();
+        }
+    }
+    /// <summary>
+    /// 低速逻辑帧更新，一些不必要高频Update的update
+    /// </summary>
+    /// <param name="interactThing">交互的时候拿着的东西</param>
+    public static event EventHandler LowUpdateEventHandler;
+    public virtual void updateEvent()
+    {
+        LowUpdateEventHandler?.Invoke(this, EventArgs.Empty);
+    }
+    #endregion
+}

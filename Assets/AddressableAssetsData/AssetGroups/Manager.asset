@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Manager
+  m_EditorClassIdentifier: 
+  m_GroupName: Manager
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 86c7d86598bd4e34a90f45bc9d573d93
+  m_SerializeEntries:
+  - m_GUID: 9ae7f0cc414fdb44b99c362de4668358
+    m_Address: Assets/Settings/Manager/MainManagerCore+Data.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Manager
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7c47b242370da59419d850b5bba79792, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 31bccd9bd41aa774889410cf4bd34f5e, type: 2}
+    - {fileID: 11400000, guid: c850feb6e69543347a93cc1a7e27436f, type: 2}
