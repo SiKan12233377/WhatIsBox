@@ -21,12 +21,12 @@ MonoBehaviour:
       type: {class: EntityRoleConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
-        Icon: {fileID: 0}
-        CoreName: "\u65B0\u5EFA\u6587\u5B57-\u540D\u8BCD_200001"
-        LoreInfo: "\u8FD9\u662F\u521A\u521A\u88AB\u521B\u5EFA\u7684\u65B0\u5EFA\u6587\u5B57-\u540D\u8BCD_200001"
+        Icon: {fileID: 21300000, guid: bcefc5bcbe1fe3d46afbde84403ddd73, type: 3}
+        CoreName: Happy
+        LoreInfo: Happy
         ID: 200001
         EntityRoleParefab: {fileID: 0}
         Category:
         - "\u6587\u5B57"
         - "\u6587\u5B57/\u540D\u8BCD"
-        - "\u6587\u5B57/\u540D\u8BCD/\u65B0\u5EFA\u6587\u5B57-\u540D\u8BCD_200001"
+        - "\u6587\u5B57/\u540D\u8BCD/Happy"

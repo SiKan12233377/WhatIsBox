@@ -10,21 +10,18 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 389d2734b59a45f4b82b8b1f48accf65, type: 3}
-  m_Name: LevelConfig_-1
+  m_Name: MapCellConfig_600003
   m_EditorClassIdentifier: 
   Info:
-    rid: 8273664657575903236
+    rid: 8273664657575903250
   references:
     version: 2
     RefIds:
-    - rid: 8273664657575903236
-      type: {class: LevelConfig, ns: , asm: Assembly-CSharp}
+    - rid: 8273664657575903250
+      type: {class: MapCellConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
-        Icon: {fileID: 0}
-        LevelName: "\u9ED8\u8BA4\u5173\u5361"
-        LoreInfo: "\u9ED8\u8BA4\u63CF\u8FF0"
-        ID: -1
-        MapWidth: 10
-        MapHeight: 10
-        CellConfigIds: 
+        ID: 600003
+        PosX: 2
+        PosY: 6
+        EntityConfigIds: 410d0300

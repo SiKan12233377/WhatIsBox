@@ -26,8 +26,6 @@ public class MainEditor : OdinMenuEditorWindow
         (2, "文字-名词",  "文字/名词"),
         (3, "文字-连接词","文字/连接词"),
         (4, "文字-属性",  "文字/属性"),
-        (5, "关卡",       "关卡"),
-        (6, "格子",       "格子"),
     };
 
     #endregion
@@ -67,13 +65,15 @@ public class MainEditor : OdinMenuEditorWindow
         var allItems = DataDict<T>.DataList;
         if (allItems.Count == 0) return;
 
-        // 按最深层Tag分目录
+        // 按Tag分目录，过滤掉三级及以上的深层标签（如"文字/属性/YOU"），只保留到二级
         foreach (var item in allItems)
         {
             var tags = item.GetCategoryList().ToList();
-            var filteredTags = tags.Where(tag => !tags.Any(otherTag =>
-                otherTag != tag && otherTag.StartsWith(tag + "/")
-            )).ToList();
+            // 先剔除三级及以上标签，再在剩余标签中取最深层
+            var shallowTags = tags.Where(tag => tag.Split('/').Length < 3).ToList();
+            var filteredTags = shallowTags.Where(tag =>
+                !shallowTags.Any(otherTag => otherTag != tag && otherTag.StartsWith(tag + "/"))
+            ).ToList();
             foreach (var tag in filteredTags)
             {
                 tree.Add($"{tableInfo.loadValue}/{tag}/{item}", item);
