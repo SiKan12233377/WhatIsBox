@@ -8,7 +8,7 @@ using UnityEngine;
 [System.Serializable]
 public class MapCellConfig : ISaveDataSerialization
 {
-    [HorizontalGroup(EditorLayoutGroups.Top_2), ReadOnly]
+    [HorizontalGroup("Row1"), ReadOnly]
     public int ID = -1;
 
     [LabelText("格子坐标X")]

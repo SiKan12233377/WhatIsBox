@@ -27,9 +27,9 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     }
     private void OnSceneEntered()
     {
-    Debug.Log($"关卡加载完成了");
-    InitGameManagers();
-    TryAutoLoadLevel();
+        Debug.Log($"关卡加载完成了");
+        InitGameManagers();
+        TryAutoLoadLevel();
     }
 
     /// <summary>
@@ -138,7 +138,7 @@ public class MainManager_InGameCore : ManagerBaseCore<MainManager_InGameCore>
 
         [FoldoutGroup("网格显示"), LabelText("边框颜色")]
         public Color GridBorderColor = new Color(1f, 1f, 1f, 0.6f);
-                
+
         public override string GetUrl(long id)
         {
             return $"Assets/Settings/Manager/{this.GetType().ToString()}.asset";

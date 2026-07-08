@@ -28,3 +28,4 @@ MonoBehaviour:
         EntityRoleParefab: {fileID: 0}
         Category:
         - "\u5B9E\u4F53"
+        - You

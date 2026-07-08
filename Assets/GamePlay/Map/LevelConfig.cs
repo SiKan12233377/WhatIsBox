@@ -8,16 +8,16 @@ using UnityEngine;
 [System.Serializable]
 public class LevelConfig : ISaveDataSerialization
 {
-    [PreviewField(100, ObjectFieldAlignment.Left), HorizontalGroup(EditorLayoutGroups.Top_1, width: 100), HideLabel]
+    [PreviewField(100, ObjectFieldAlignment.Left), HorizontalGroup("Top", width: 100), HideLabel]
     public Sprite Icon;
 
-    [VerticalGroup(EditorLayoutGroups.Top_Right), LabelText("关卡名")]
+    [VerticalGroup("Top/Right"), LabelText("关卡名")]
     public string LevelName = "默认关卡";
 
-    [VerticalGroup(EditorLayoutGroups.Top_Right), LabelText("描述信息"), TextArea(4, 8)]
+    [VerticalGroup("Top/Right"), LabelText("描述信息"), TextArea(4, 8)]
     public string LoreInfo = "默认描述";
 
-    [HorizontalGroup(EditorLayoutGroups.Top_2), ReadOnly]
+    [HorizontalGroup("Row1"), ReadOnly]
     public int ID = -1;
 
     [LabelText("地图宽度")]

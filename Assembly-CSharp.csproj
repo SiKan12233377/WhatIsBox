@@ -101,7 +101,6 @@
     <Compile Include="Assets\GamePlay\Feature\Feature_Move.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Win.cs" />
     <Compile Include="Assets\GamePlay\Move\MoveSystem.cs" />
-    <Compile Include="Assets\Tools\Serialization\EditorLayoutGroups.cs" />
     <Compile Include="Assets\GamePlay\Rule\RuleApplier.cs" />
     <Compile Include="Assets\Script\Manager\Save\SaveManager.cs" />
     <Compile Include="Assets\Tools\Serialization\TagManger.cs" />

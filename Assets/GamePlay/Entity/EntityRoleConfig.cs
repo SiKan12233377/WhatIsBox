@@ -1,5 +1,7 @@
 
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -9,23 +11,159 @@ using UnityEngine;
 [System.Serializable]
 public class EntityRoleConfig : ISaveDataSerialization
 {
-    [PreviewField(100, ObjectFieldAlignment.Left), HorizontalGroup(EditorLayoutGroups.Top_1, width: 100), HideLabel]
+    [PreviewField(100, ObjectFieldAlignment.Left), HorizontalGroup("Top", width: 100), HideLabel]
     public Sprite Icon; // 编辑器中的图
 
-    [VerticalGroup(EditorLayoutGroups.Top_Right), LabelText("名")]
+    [VerticalGroup("Top/Right"), LabelText("名")]
     public string CoreName = "默认名";
-    [VerticalGroup(EditorLayoutGroups.Top_Right), LabelText("描述信息"), TextArea(4, 8)]
+    [VerticalGroup("Top/Right"), LabelText("描述信息"), TextArea(4, 8)]
     public string LoreInfo = "默认描述";
 
-    [HorizontalGroup(EditorLayoutGroups.Top_2), ReadOnly]
+    [HorizontalGroup("Row1"), ReadOnly]
     public int ID = -1;
-    [HorizontalGroup(EditorLayoutGroups.Top_2), LabelText("预制体")]
+    [HorizontalGroup("Row1"), LabelText("预制体")]
     public GameObject EntityRoleParefab;
 
     /// <summary>
     /// 高级的Tag,这个包含了限制、类型、标注等内容
     /// </summary>
     public List<string> Category = new List<string>();
+
+    #region 文字实体关联选取（非序列化，仅编辑器使用）
+    /// <summary>
+    /// 选中列表的内部存储
+    /// </summary>
+    [NonSerialized]
+    private List<EntityRoleConfig> _selectedTextBlocks;
+
+    /// <summary>
+    /// 选中的文字名词实体列表，仅编辑器使用
+    /// 首次访问时根据已有Category标签自动回填
+    /// </summary>
+    [ShowIf("@Category.Contains(\"实体\")")]
+    [FoldoutGroup("文字实体关联"), LabelText("选择文字名词实体"), PropertySpace(4)]
+    [ValueDropdown("GetNounTextBlockConfigs", IsUniqueList = true)]
+    [InfoBox("选择文字名词实体后点击应用，会自动将对应名词标签添加到Category\n例如选择TEXT_BABA，会添加\"BABA\"标签", InfoMessageType.None)]
+    [ShowInInspector]
+    private List<EntityRoleConfig> SelectedTextBlocks
+    {
+        get => GetOrInitSelectedTextBlocks();
+        set => _selectedTextBlocks = value;
+    }
+
+    /// <summary>
+    /// 获取selectedTextBlocks，首次访问时根据已有Category自动回填匹配的文字名词实体
+    /// </summary>
+    private List<EntityRoleConfig> GetOrInitSelectedTextBlocks()
+    {
+        if (_selectedTextBlocks != null) return _selectedTextBlocks;
+        _selectedTextBlocks = new List<EntityRoleConfig>();
+
+        var allNounConfigs = GetNounTextBlockConfigs();
+        foreach (var nounConfig in allNounConfigs)
+        {
+            var textInfo = TextBlockParseTools.ParseFromCategory(nounConfig);
+            if (textInfo == null) continue;
+            if (Category.Contains(textInfo.TextValue))
+            {
+                _selectedTextBlocks.Add(nounConfig);
+            }
+        }
+        return _selectedTextBlocks;
+    }
+
+    /// <summary>
+    /// 获取所有文字/名词类型的实体配置列表（供ValueDropdown使用）
+    /// </summary>
+    private IEnumerable<EntityRoleConfig> GetNounTextBlockConfigs()
+    {
+        var allConfigs = DataDict<EntityRoleConfig>.DataList;
+        return allConfigs.Where(c =>
+        {
+            if (!TextBlockParseTools.IsTextBlock(c)) return false;
+            var info = TextBlockParseTools.ParseFromCategory(c);
+            return info != null && info.TextType == TextType.Noun;
+        });
+    }
+
+    /// <summary>
+    /// 当选择文字实体后，自动将对应名词标签添加到Category
+    /// 已存在的标签不会重复添加
+    /// </summary>
+    [FoldoutGroup("文字实体关联"), HorizontalGroup("文字实体关联/BtnRow"), Button("应用选择到Category")]
+    [ShowIf("@Category.Contains(\"实体\")")]
+    private void ApplyTextBlockSelection()
+    {
+        var blocks = GetOrInitSelectedTextBlocks();
+        if (blocks == null) return;
+        foreach (var textConfig in blocks)
+        {
+            if (textConfig == null) continue;
+            var textInfo = TextBlockParseTools.ParseFromCategory(textConfig);
+            if (textInfo == null) continue;
+
+            if (textInfo.TextType == TextType.Noun && !Category.Contains(textInfo.TextValue))
+            {
+                Category.Add(textInfo.TextValue);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 刷新回填：重新根据当前Category初始化选中列表
+    /// </summary>
+    [FoldoutGroup("文字实体关联"), HorizontalGroup("文字实体关联/BtnRow"), Button("刷新回填")]
+    [ShowIf("@Category.Contains(\"实体\")")]
+    private void RefreshTextBlockSelection()
+    {
+        _selectedTextBlocks = null;
+        GetOrInitSelectedTextBlocks();
+    }
+    #endregion
+
+    #region 文字名词实体-关联物体展示（非序列化，只读）
+    /// <summary>
+    /// 当前文字名词实体所关联的普通实体列表（只读展示）
+    /// 查找所有Category中包含此名词TextValue的实体
+    /// </summary>
+    [ShowIf("@IsNounTextBlock()")]
+    [FoldoutGroup("关联物体"), LabelText("关联的实体"), PropertySpace(4)]
+    [ShowInInspector, ReadOnly]
+    private List<EntityRoleConfig> LinkedEntities => GetLinkedEntities();
+
+    /// <summary>
+    /// 判断当前配置是否为文字/名词类型
+    /// </summary>
+    private bool IsNounTextBlock()
+    {
+        var info = TextBlockParseTools.ParseFromCategory(this);
+        return info != null && info.TextType == TextType.Noun;
+    }
+
+    /// <summary>
+    /// 获取与此文字名词关联的所有普通实体
+    /// 即Category中包含此名词TextValue的非文字实体
+    /// </summary>
+    private List<EntityRoleConfig> GetLinkedEntities()
+    {
+        var result = new List<EntityRoleConfig>();
+        var textInfo = TextBlockParseTools.ParseFromCategory(this);
+        if (textInfo == null) return result;
+
+        string nounValue = textInfo.TextValue;
+        var allConfigs = DataDict<EntityRoleConfig>.DataList;
+        foreach (var config in allConfigs)
+        {
+            if (TextBlockParseTools.IsTextBlock(config)) continue;
+            if (config.Category.Contains(nounValue))
+            {
+                result.Add(config);
+            }
+        }
+        return result;
+    }
+    #endregion
+
     public override string GetUrl(long id)
     {
         return $"Assets/Settings/EntityRoleConfig/EntityRoleConfig_{id}.asset";
