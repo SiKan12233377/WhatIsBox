@@ -27,6 +27,7 @@ public class EntityRoleConfig : ISaveDataSerialization
     /// <summary>
     /// 高级的Tag,这个包含了限制、类型、标注等内容
     /// </summary>
+    [HorizontalGroup("Row1"), LabelText("预制体")]
     public List<string> Category = new List<string>();
 
     #region 文字实体关联选取（非序列化，仅编辑器使用）
@@ -123,32 +124,36 @@ public class EntityRoleConfig : ISaveDataSerialization
 
     #region 文字名词实体-关联物体展示（非序列化，只读）
     /// <summary>
+    /// 关联实体的内部存储
+    /// </summary>
+    [NonSerialized]
+    private List<EntityRoleConfig> _linkedEntities;
+
+    /// <summary>
     /// 当前文字名词实体所关联的普通实体列表（只读展示）
-    /// 查找所有Category中包含此名词TextValue的实体
+    /// 使用ValueDropdown渲染为紧凑单行，与文字实体关联选取风格一致
     /// </summary>
     [ShowIf("@IsNounTextBlock()")]
     [FoldoutGroup("关联物体"), LabelText("关联的实体"), PropertySpace(4)]
-    [ShowInInspector, ReadOnly]
-    private List<EntityRoleConfig> LinkedEntities => GetLinkedEntities();
-
-    /// <summary>
-    /// 判断当前配置是否为文字/名词类型
-    /// </summary>
-    private bool IsNounTextBlock()
+    [ValueDropdown("GetLinkedEntityConfigs", IsUniqueList = true)]
+    [DisableIf("@true")]
+    [ShowInInspector]
+    private List<EntityRoleConfig> LinkedEntities
     {
-        var info = TextBlockParseTools.ParseFromCategory(this);
-        return info != null && info.TextType == TextType.Noun;
+        get => GetOrInitLinkedEntities();
+        set => _linkedEntities = value;
     }
 
     /// <summary>
-    /// 获取与此文字名词关联的所有普通实体
-    /// 即Category中包含此名词TextValue的非文字实体
+    /// 获取linkedEntities，首次访问时自动填充
     /// </summary>
-    private List<EntityRoleConfig> GetLinkedEntities()
+    private List<EntityRoleConfig> GetOrInitLinkedEntities()
     {
-        var result = new List<EntityRoleConfig>();
+        if (_linkedEntities != null) return _linkedEntities;
+        _linkedEntities = new List<EntityRoleConfig>();
+
         var textInfo = TextBlockParseTools.ParseFromCategory(this);
-        if (textInfo == null) return result;
+        if (textInfo == null) return _linkedEntities;
 
         string nounValue = textInfo.TextValue;
         var allConfigs = DataDict<EntityRoleConfig>.DataList;
@@ -157,10 +162,32 @@ public class EntityRoleConfig : ISaveDataSerialization
             if (TextBlockParseTools.IsTextBlock(config)) continue;
             if (config.Category.Contains(nounValue))
             {
-                result.Add(config);
+                _linkedEntities.Add(config);
             }
         }
-        return result;
+        return _linkedEntities;
+    }
+
+    /// <summary>
+    /// 获取关联实体候选列表（供ValueDropdown使用，实际就是已关联的那些）
+    /// </summary>
+    private IEnumerable<EntityRoleConfig> GetLinkedEntityConfigs()
+    {
+        var textInfo = TextBlockParseTools.ParseFromCategory(this);
+        if (textInfo == null) return Enumerable.Empty<EntityRoleConfig>();
+
+        string nounValue = textInfo.TextValue;
+        return DataDict<EntityRoleConfig>.DataList.Where(c =>
+            !TextBlockParseTools.IsTextBlock(c) && c.Category.Contains(nounValue));
+    }
+
+    /// <summary>
+    /// 判断当前配置是否为文字/名词类型
+    /// </summary>
+    private bool IsNounTextBlock()
+    {
+        var info = TextBlockParseTools.ParseFromCategory(this);
+        return info != null && info.TextType == TextType.Noun;
     }
     #endregion
 
