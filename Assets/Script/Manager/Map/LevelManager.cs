@@ -58,6 +58,8 @@ public class LevelManager : ManagerBaseCore<LevelManager>
 
         RuleEngine.Instance.ScanAndApplyAllRules();
 
+        GridManager.Instance.FitCameraToMap(Camera.main);
+
         EventCenter.GlobalEventManager.Dispatch(MapEventType.LevelStart);
     }
     #endregion

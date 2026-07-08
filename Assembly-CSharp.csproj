@@ -74,6 +74,7 @@
     <Compile Include="Assets\Script\Manager\Map\GridManager.cs" />
     <Compile Include="Assets\GamePlay\Entity\EmptyEntityBase.cs" />
     <Compile Include="Assets\Tools\Serialization\FeatureSO.cs" />
+    <Compile Include="Assets\GamePlay\Entity\EntityVisual.cs" />
     <Compile Include="Assets\GamePlay\Rule\RuleEngine.cs" />
     <Compile Include="Assets\Tools\StringTools\StringTools.cs" />
     <Compile Include="Assets\Script\Manager\Map\LevelManager.cs" />

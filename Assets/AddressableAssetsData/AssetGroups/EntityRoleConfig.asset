@@ -41,6 +41,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cd74f136f9b8a144a8eacc108c556f09
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100002.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 7c47b242370da59419d850b5bba79792, type: 2}
   m_SchemaSet:

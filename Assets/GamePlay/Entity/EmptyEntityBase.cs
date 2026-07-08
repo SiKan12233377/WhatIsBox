@@ -151,6 +151,10 @@ public class EmptyEntityBase :MonoBehaviour
 
 
         this.gameObject.name = $"{SelfRoleConfig.CoreName}_{this.GetHashCode()}";
+
+        //初始化默认预制体上的视觉表现
+        var visual = GetComponentInChildren<EntityVisual>();
+        if (visual != null) visual.Setup(roleConfig);
     }
     /// <summary>
     /// 绑定自己的对象预制体

@@ -160,6 +160,8 @@ public class GridManager : ManagerBaseCore<GridManager>
     public int MapWidth => mapWidth;
     public int MapHeight => mapHeight;
     public int EntityCount => entityToPos.Count;
+    /// <summary>每个格子的世界空间大小，供EntityVisual等组件查询</summary>
+    public float CellWorldSize => cellWorldSize;
     #endregion
 
     #region 坐标转换
@@ -172,6 +174,45 @@ public class GridManager : ManagerBaseCore<GridManager>
             worldOffset.x + gridPos.x * cellWorldSize,
             worldOffset.y + gridPos.y * cellWorldSize,
             0f);
+    }
+
+    /// <summary>
+    /// 获取地图中心的世界坐标
+    /// </summary>
+    public Vector3 GetMapCenter()
+    {
+        return new Vector3(
+            worldOffset.x + (mapWidth - 1) * cellWorldSize * 0.5f,
+            worldOffset.y + (mapHeight - 1) * cellWorldSize * 0.5f,
+            0f);
+    }
+
+    /// <summary>
+    /// 调整正交相机使整个地图完全可见
+    /// 根据地图尺寸和屏幕宽高比计算最小正交尺寸，取较大值确保不裁切
+    /// </summary>
+    /// <param name="camera">目标相机</param>
+    /// <param name="padding">边距比例，0.1=留10%边距</param>
+    public void FitCameraToMap(Camera camera, float padding = 0.1f)
+    {
+        if (camera == null || !camera.orthographic) return;
+
+        float mapWorldWidth = mapWidth * cellWorldSize;
+        float mapWorldHeight = mapHeight * cellWorldSize;
+
+        float paddingMul = 1f + padding;
+        float requiredHeight = mapWorldHeight * paddingMul * 0.5f;
+        float requiredWidth = mapWorldWidth * paddingMul * 0.5f;
+
+        float aspect = (float)Screen.width / Screen.height;
+
+        float orthoByHeight = requiredHeight;
+        float orthoByWidth = requiredWidth / aspect;
+
+        camera.orthographicSize = Mathf.Max(orthoByHeight, orthoByWidth);
+
+        Vector3 center = GetMapCenter();
+        camera.transform.position = new Vector3(center.x, center.y, camera.transform.position.z);
     }
 
     /// <summary>
