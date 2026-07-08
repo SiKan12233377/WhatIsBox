@@ -23,6 +23,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - Manager
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d8eb8410411cf0d42972e10b2dd27509
+    m_Address: Assets/Settings/Manager/MainManager_InGameCore+Data.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Manager
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 7c47b242370da59419d850b5bba79792, type: 2}
   m_SchemaSet:

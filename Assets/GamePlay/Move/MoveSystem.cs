@@ -128,6 +128,7 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
             if (GridManager.Instance.IsValidPos(info.ToPos))
             {
                 GridManager.Instance.MoveEntityTo(info.Entity, info.ToPos);
+                GridManager.Instance.SyncEntityWorldPos(info.Entity);
             }
         }
     }

@@ -14,6 +14,10 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     public MainManager_InGameCore core;
     public static MainManager_InGameCore.Data GameSetting => MainManager_InGameCore.Infos;
 
+    [Header("——————————以下是关卡配置")]
+    [LabelText("启动时自动加载的关卡ID"), Sirenix.OdinInspector.InfoBox("设为0则不自动加载，需手动调用LevelManager.LoadLevel()", Sirenix.OdinInspector.InfoMessageType.None)]
+    public int autoLoadLevelId = 0;
+
     protected override void Awake()
     {
         base.Awake();
@@ -27,6 +31,7 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     {
     Debug.Log($"关卡加载完成了");
     InitGameManagers();
+    TryAutoLoadLevel();
     }
 
     /// <summary>
@@ -41,6 +46,51 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         var moveSystem = MoveSystem.Instance;
         var levelManager = LevelManager.Instance;
         Debug.Log("[MainManager_InGame] 游戏管理器链初始化完成");
+    }
+
+    /// <summary>
+    /// 尝试自动加载配置中指定的关卡
+    /// </summary>
+    private void TryAutoLoadLevel()
+    {
+        if (autoLoadLevelId > 0)
+        {
+            LevelManager.Instance.LoadLevel(autoLoadLevelId);
+        }
+        else
+        {
+            Debug.LogWarning("[MainManager_InGame] 未设置自动加载关卡ID，请在Inspector中设置autoLoadLevelId");
+        }
+    }
+
+    private void Update()
+    {
+        HandlePlayerInput();
+    }
+
+    /// <summary>
+    /// 处理玩家键盘输入，转发给MoveSystem
+    /// </summary>
+    private void HandlePlayerInput()
+    {
+        if (!LevelManager.Instance.IsLevelActive) return;
+
+        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
+        {
+            MoveSystem.Instance.HandlePlayerInput(MoveDirection.Up);
+        }
+        else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
+        {
+            MoveSystem.Instance.HandlePlayerInput(MoveDirection.Down);
+        }
+        else if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
+        {
+            MoveSystem.Instance.HandlePlayerInput(MoveDirection.Left);
+        }
+        else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
+        {
+            MoveSystem.Instance.HandlePlayerInput(MoveDirection.Right);
+        }
     }
 }
 [System.Serializable]

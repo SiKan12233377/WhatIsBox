@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6731459170422439153}
-  - component: {fileID: 2593129271661407113}
+  - component: {fileID: 8870958777870578743}
   m_Layer: 0
   m_Name: EntityMono
   m_TagString: Untagged
@@ -29,11 +29,10 @@ Transform:
   m_LocalPosition: {x: 57.384144, y: 206.15034, z: 410.68234}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 9088945038371238967}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2593129271661407113
+--- !u!114 &8870958777870578743
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -42,126 +41,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 6156466665103503121}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44eee425d32394b42bd2500a72c4fa66, type: 3}
+  m_Script: {fileID: 11500000, guid: a422d7e5b1adf4d44acdce817c44753a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  rtsUnit: {fileID: 4789531011351649043}
-  EntityRole:
-    SelfHeroInfo:
-      modSaveName: 
-      Icon: {fileID: 0}
-      HeroName: "\u9707\u60CA\uFF01\uFF01\uFF01"
-      HeroStory: "\u53D1\u751F\u4EC0\u4E48\u4E8B\u4E86\uFF0C\u6211\u4EEC\u90FD\u77E5\u9053\uFF0C\u5982\u679C\u8FD9\u6837\u5B50\u5C31\u4F1A\u53D1\u751F\u4EC0\u4E48\u4E8B"
-      ID: -1
-      ItemMax: 5
-      UnitLevel: 0
-      IsUseSampleAttribute: 0
-      AttributeOffset:
-        attributeList: []
-      AttributeBase:
-        attributeList:
-        - attributeName: "\u751F\u547D\u503C\u4E0A\u9650"
-          value: 10
-        - attributeName: "SAN\u503C\u4E0A\u9650"
-          value: 10
-        - attributeName: "\u653B\u51FB\u529B"
-          value: 3
-        - attributeName: "\u79FB\u52A8\u901F\u5EA6"
-          value: 1
-        - attributeName: "\u653B\u51FB\u8303\u56F4"
-          value: 0.2
-        - attributeName: "\u81EA\u52A8\u7D22\u654C\u8303\u56F4"
-          value: 999
-      ModScriptList: []
-      TagList:
-      - "\u654C\u65B9\u5355\u4F4D"
-    SelfEntity: {fileID: 0}
-    debugType: 0
-    smallGunShootSpeed: 1
-    smallGunLastShootTime: -5
---- !u!1001 &4830642236691954593
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 6731459170422439153}
-    m_Modifications:
-    - target: {fileID: 4061468074040733234, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_Name
-      value: RTSUnit
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-        type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: cbf44f58243e2974cbb12bac1cc3c4c7, type: 3}
---- !u!114 &4789531011351649043 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 107583437892788402, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-    type: 3}
-  m_PrefabInstance: {fileID: 4830642236691954593}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 95ec4b7874b02ed4e99777760d4b8f2b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!4 &9088945038371238967 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 4407767148721541014, guid: cbf44f58243e2974cbb12bac1cc3c4c7,
-    type: 3}
-  m_PrefabInstance: {fileID: 4830642236691954593}
-  m_PrefabAsset: {fileID: 0}
+  SelfRoleConfig:
+    modSaveName: 
+    Icon: {fileID: 0}
+    CoreName: "\u9ED8\u8BA4\u540D"
+    LoreInfo: "\u9ED8\u8BA4\u63CF\u8FF0"
+    ID: -1
+    EntityRoleParefab: {fileID: 0}
+    Category: []

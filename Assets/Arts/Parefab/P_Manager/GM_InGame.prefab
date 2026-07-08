@@ -47,6 +47,7 @@ MonoBehaviour:
   core:
     Info:
       modSaveName: 
-      EntityDefaulthParefab: {fileID: 0}
+      EntityDefaulthParefab: {fileID: 6156466665103503121, guid: db17ccd8e884f8a4ba1e85a70ec1a3a8, type: 3}
     timeOverSpeed: 1
     timeRun: 1
+  autoLoadLevelId: 300001

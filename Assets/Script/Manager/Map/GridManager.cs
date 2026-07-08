@@ -15,6 +15,10 @@ public class GridManager : ManagerBaseCore<GridManager>
     private int mapWidth;
     /// <summary>地图高度</summary>
     private int mapHeight;
+    /// <summary>每个格子的世界空间大小</summary>
+    private float cellWorldSize = 1f;
+    /// <summary>地图原点在世界空间中的偏移</summary>
+    private Vector2 worldOffset = Vector2.zero;
     /// <summary>坐标->实体列表的映射（一个格子可以有多个实体）</summary>
     private Dictionary<Vector2Int, List<EmptyEntityBase>> cellToEntities = new();
     /// <summary>实体->坐标的反向映射</summary>
@@ -27,10 +31,12 @@ public class GridManager : ManagerBaseCore<GridManager>
     /// <summary>
     /// 根据关卡配置初始化地图
     /// </summary>
-    public void InitMap(int width, int height)
+    public void InitMap(int width, int height, float worldCellSize = 1f, Vector2 offset = default)
     {
         mapWidth = width;
         mapHeight = height;
+        cellWorldSize = worldCellSize;
+        worldOffset = offset;
         cellToEntities.Clear();
         entityToPos.Clear();
     }
@@ -154,5 +160,40 @@ public class GridManager : ManagerBaseCore<GridManager>
     public int MapWidth => mapWidth;
     public int MapHeight => mapHeight;
     public int EntityCount => entityToPos.Count;
+    #endregion
+
+    #region 坐标转换
+    /// <summary>
+    /// 将逻辑格子坐标转换为世界空间位置
+    /// </summary>
+    public Vector3 GridToWorldPos(Vector2Int gridPos)
+    {
+        return new Vector3(
+            worldOffset.x + gridPos.x * cellWorldSize,
+            worldOffset.y + gridPos.y * cellWorldSize,
+            0f);
+    }
+
+    /// <summary>
+    /// 同步实体的Transform到其逻辑坐标对应的世界位置
+    /// </summary>
+    public void SyncEntityWorldPos(EmptyEntityBase entity)
+    {
+        if (entity == null) return;
+        var gridPos = GetEntityPos(entity);
+        if (gridPos.x < 0) return;
+        entity.transform.position = GridToWorldPos(gridPos);
+    }
+
+    /// <summary>
+    /// 同步所有实体的Transform到其逻辑坐标对应的世界位置
+    /// </summary>
+    public void SyncAllEntityWorldPos()
+    {
+        foreach (var entity in entityToPos.Keys)
+        {
+            if (entity != null) SyncEntityWorldPos(entity);
+        }
+    }
     #endregion
 }
