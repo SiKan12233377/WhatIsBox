@@ -1,0 +1,879 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// 关卡编辑器窗口
+/// 提供可视化的网格编辑、实体放置、规则预览、保存/加载功能
+/// </summary>
+public class LevelEditorWindow : EditorWindow
+{
+    #region 菜单入口
+    [MenuItem("Tools/关卡编辑器")]
+    public static void OpenWindow()
+    {
+        var window = GetWindow<LevelEditorWindow>("关卡编辑器");
+        window.minSize = new Vector2(900, 500);
+        window.Show();
+    }
+    #endregion
+
+    #region 编辑器状态
+    /// <summary>当前正在编辑的关卡ID，-1表示新关卡</summary>
+    private int editingLevelId = -1;
+
+    /// <summary>关卡名称</summary>
+    private string levelName = "新关卡";
+
+    /// <summary>地图宽度</summary>
+    private int mapWidth = 12;
+
+    /// <summary>地图高度</summary>
+    private int mapHeight = 10;
+
+    /// <summary>网格格子大小（像素）</summary>
+    private int cellSize = 50;
+
+    /// <summary>当前选中的画笔实体配置ID</summary>
+    private int brushEntityConfigId = -1;
+
+    /// <summary>编辑模式</summary>
+    private EditMode editMode = EditMode.Place;
+
+    /// <summary>网格滚动位置</summary>
+    private Vector2 gridScrollPos;
+
+    /// <summary>是否显示坐标</summary>
+    private bool showCoordinates = true;
+
+    /// <summary>是否显示规则预览</summary>
+    private bool showRulePreview = true;
+
+    /// <summary>延迟重绘标记，避免OnGUI内直接调用Repaint导致死循环</summary>
+    private bool needsRepaint;
+    #endregion
+
+    #region 网格数据
+    /// <summary>
+    /// 编辑器网格数据：gridData[y][x] = 该格子上的实体配置ID列表
+    /// y=0在底部，y=height-1在顶部
+    /// </summary>
+    private List<List<List<int>>> gridData = new List<List<List<int>>>();
+    #endregion
+
+    #region 调色板缓存
+    /// <summary>所有可用的实体配置列表</summary>
+    private List<EntityRoleConfig> allEntityConfigs = new List<EntityRoleConfig>();
+    /// <summary>按分类分组的实体配置</summary>
+    private Dictionary<string, List<EntityRoleConfig>> categorizedConfigs = new Dictionary<string, List<EntityRoleConfig>>();
+    /// <summary>选中的调色板分类</summary>
+    private int selectedPaletteCategory = 0;
+    /// <summary>分类名称列表</summary>
+    private List<string> categoryNames = new List<string>();
+    #endregion
+
+    #region 生命周期
+    private void OnEnable()
+    {
+        InitGrid();
+        RefreshPalette();
+    }
+
+    /// <summary>
+    /// 初始化网格数据
+    /// </summary>
+    private void InitGrid()
+    {
+        gridData.Clear();
+        for (int y = 0; y < mapHeight; y++)
+        {
+            var row = new List<List<int>>();
+            for (int x = 0; x < mapWidth; x++)
+            {
+                row.Add(new List<int>());
+            }
+            gridData.Add(row);
+        }
+    }
+
+    /// <summary>
+    /// 刷新实体调色板
+    /// </summary>
+    private void RefreshPalette()
+    {
+        allEntityConfigs = DataDict<EntityRoleConfig>.DataList;
+        categorizedConfigs.Clear();
+        categoryNames.Clear();
+
+        foreach (var config in allEntityConfigs)
+        {
+            foreach (var cat in config.Category)
+            {
+                if (!categorizedConfigs.ContainsKey(cat))
+                {
+                    categorizedConfigs[cat] = new List<EntityRoleConfig>();
+                    categoryNames.Add(cat);
+                }
+                categorizedConfigs[cat].Add(config);
+            }
+        }
+
+        if (categoryNames.Count == 0) categoryNames.Add("无分类");
+    }
+    #endregion
+
+    #region OnGUI
+    private void OnGUI()
+    {
+        wantsMouseMove = false;
+
+        EditorGUILayout.BeginHorizontal();
+
+        DrawLeftPanel();
+
+        DrawCenterGrid();
+
+        if (showRulePreview) DrawRightPanel();
+
+        EditorGUILayout.EndHorizontal();
+
+        DrawBottomToolbar();
+
+        if (needsRepaint)
+        {
+            needsRepaint = false;
+            Repaint();
+        }
+    }
+    #endregion
+
+    #region 左侧面板 - 调色板
+    /// <summary>
+    /// 绘制左侧实体调色板面板
+    /// </summary>
+    private void DrawLeftPanel()
+    {
+        EditorGUILayout.BeginVertical("box", GUILayout.Width(220));
+
+        EditorGUILayout.LabelField("实体调色板", EditorStyles.boldLabel);
+
+        if (GUILayout.Button("刷新列表"))
+        {
+            DataDict<EntityRoleConfig>.RenewData();
+            RefreshPalette();
+        }
+
+        EditorGUILayout.Space(4);
+
+        if (categoryNames.Count > 0)
+        {
+            selectedPaletteCategory = EditorGUILayout.Popup("分类", selectedPaletteCategory, categoryNames.ToArray());
+        }
+
+        EditorGUILayout.Space(4);
+        EditorGUILayout.LabelField($"画笔: {GetBrushName()}", EditorStyles.helpBox);
+
+        EditorGUILayout.Space(4);
+
+        string currentCat = categoryNames.Count > selectedPaletteCategory ? categoryNames[selectedPaletteCategory] : "";
+        if (categorizedConfigs.TryGetValue(currentCat, out var configs))
+        {
+            foreach (var config in configs)
+            {
+                DrawPaletteItem(config);
+            }
+        }
+        else
+        {
+            EditorGUILayout.HelpBox("该分类下无实体配置\n请先在主编辑器中创建实体", MessageType.Info);
+        }
+
+        EditorGUILayout.Space(8);
+        EditorGUILayout.LabelField("橡皮擦", EditorStyles.boldLabel);
+        if (GUILayout.Button("选择橡皮擦", editMode == EditMode.Erase ? new GUIStyle("Button") : GUI.skin.button))
+        {
+            editMode = EditMode.Erase;
+            brushEntityConfigId = -1;
+        }
+
+        EditorGUILayout.EndVertical();
+    }
+
+    /// <summary>
+    /// 绘制单个调色板项
+    /// </summary>
+    private void DrawPaletteItem(EntityRoleConfig config)
+    {
+        EditorGUILayout.BeginHorizontal("box");
+
+        if (config.Icon != null)
+        {
+            GUILayout.Label(config.Icon.texture, GUILayout.Width(30), GUILayout.Height(30));
+        }
+
+        bool isSelected = brushEntityConfigId == config.ID && editMode == EditMode.Place;
+        var style = new GUIStyle(isSelected ? "Button" : GUI.skin.button.name)
+        {
+            alignment = TextAnchor.MiddleLeft
+        };
+
+        if (GUILayout.Button($"{config.CoreName} (ID:{config.ID})", style))
+        {
+            brushEntityConfigId = config.ID;
+            editMode = EditMode.Place;
+        }
+
+        EditorGUILayout.EndHorizontal();
+    }
+    #endregion
+
+    #region 中央面板 - 网格
+    /// <summary>
+    /// 绘制中央网格编辑区域
+    /// </summary>
+    private void DrawCenterGrid()
+    {
+        EditorGUILayout.BeginVertical("box", GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+
+        EditorGUILayout.LabelField("地图编辑区", EditorStyles.boldLabel);
+
+        gridScrollPos = EditorGUILayout.BeginScrollView(gridScrollPos);
+
+        float gridTotalW = mapWidth * cellSize;
+        float gridTotalH = mapHeight * cellSize;
+
+        Rect gridRect = GUILayoutUtility.GetRect(gridTotalW + 40, gridTotalH + 40);
+
+        HandleGridInput(gridRect);
+
+        if (Event.current.type == EventType.Repaint)
+        {
+            DrawGridBackground(gridRect);
+            DrawGridCells(gridRect);
+            DrawGridLines(gridRect);
+            if (showCoordinates) DrawCoordinates(gridRect);
+        }
+
+        EditorGUILayout.EndScrollView();
+        EditorGUILayout.EndVertical();
+    }
+
+    /// <summary>
+    /// 绘制网格背景
+    /// </summary>
+    private void DrawGridBackground(Rect rect)
+    {
+        var bgRect = new Rect(rect.x + 20, rect.y + 20, mapWidth * cellSize, mapHeight * cellSize);
+        EditorGUI.DrawRect(bgRect, new Color(0.15f, 0.15f, 0.15f, 1f));
+    }
+
+    /// <summary>
+    /// 绘制网格线
+    /// </summary>
+    private void DrawGridLines(Rect rect)
+    {
+        Handles.color = new Color(0.4f, 0.4f, 0.4f, 0.6f);
+
+        float startX = rect.x + 20;
+        float startY = rect.y + 20;
+
+        for (int x = 0; x <= mapWidth; x++)
+        {
+            Handles.DrawLine(
+                new Vector3(startX + x * cellSize, startY, 0),
+                new Vector3(startX + x * cellSize, startY + mapHeight * cellSize, 0));
+        }
+        for (int y = 0; y <= mapHeight; y++)
+        {
+            Handles.DrawLine(
+                new Vector3(startX, startY + y * cellSize, 0),
+                new Vector3(startX + mapWidth * cellSize, startY + y * cellSize, 0));
+        }
+    }
+
+    /// <summary>
+    /// 绘制坐标标注
+    /// </summary>
+    private void DrawCoordinates(Rect rect)
+    {
+        var style = new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleCenter, fontSize = 8 };
+
+        float startX = rect.x + 20;
+        float startY = rect.y + 20;
+
+        for (int x = 0; x < mapWidth; x++)
+        {
+            var labelRect = new Rect(startX + x * cellSize, startY - 14, cellSize, 14);
+            GUI.Label(labelRect, x.ToString(), style);
+        }
+        for (int y = 0; y < mapHeight; y++)
+        {
+            int displayY = mapHeight - 1 - y;
+            var labelRect = new Rect(startX - 18, startY + y * cellSize, 18, cellSize);
+            GUI.Label(labelRect, displayY.ToString(), style);
+        }
+    }
+
+    /// <summary>
+    /// 绘制格子内容
+    /// </summary>
+    private void DrawGridCells(Rect rect)
+    {
+        float startX = rect.x + 20;
+        float startY = rect.y + 20;
+
+        for (int y = 0; y < mapHeight; y++)
+        {
+            for (int x = 0; x < mapWidth; x++)
+            {
+                int gridY = mapHeight - 1 - y;
+                var cellRect = new Rect(startX + x * cellSize + 1, startY + y * cellSize + 1, cellSize - 2, cellSize - 2);
+
+                var entities = GetCellEntities(gridY, x);
+                if (entities.Count > 0)
+                {
+                    Color cellColor = GetCellColor(entities);
+                    EditorGUI.DrawRect(cellRect, cellColor);
+
+                    var nameStyle = new GUIStyle(EditorStyles.miniLabel)
+                    {
+                        alignment = TextAnchor.MiddleCenter,
+                        fontSize = Mathf.Max(7, cellSize / 8),
+                        normal = { textColor = Color.white }
+                    };
+
+                    string label = GetCellLabel(entities);
+                    GUI.Label(cellRect, label, nameStyle);
+                }
+                else
+                {
+                    EditorGUI.DrawRect(cellRect, new Color(0.2f, 0.2f, 0.2f, 0.5f));
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 处理网格鼠标输入
+    /// </summary>
+    private void HandleGridInput(Rect rect)
+    {
+        Event e = Event.current;
+
+        if (e.type != EventType.MouseDown) return;
+        if (e.button != 0) return;
+
+        float startX = rect.x + 20;
+        float startY = rect.y + 20;
+
+        float localX = e.mousePosition.x - startX;
+        float localY = e.mousePosition.y - startY;
+
+        if (localX < 0 || localY < 0) return;
+
+        int gridX = (int)(localX / cellSize);
+        int displayY = (int)(localY / cellSize);
+
+        if (gridX < 0 || gridX >= mapWidth || displayY < 0 || displayY >= mapHeight) return;
+
+        int gridY = mapHeight - 1 - displayY;
+
+        if (ApplyBrush(gridX, gridY))
+        {
+            e.Use();
+            needsRepaint = true;
+        }
+    }
+
+    /// <summary>
+    /// 在指定格子应用画笔，返回是否有变化
+    /// </summary>
+    private bool ApplyBrush(int x, int y)
+    {
+        if (x < 0 || x >= mapWidth || y < 0 || y >= mapHeight) return false;
+
+        var cell = gridData[y][x];
+
+        if (editMode == EditMode.Erase)
+        {
+            if (cell.Count > 0)
+            {
+                cell.RemoveAt(cell.Count - 1);
+                return true;
+            }
+        }
+        else if (editMode == EditMode.Place && brushEntityConfigId > 0)
+        {
+            if (!cell.Contains(brushEntityConfigId))
+            {
+                cell.Add(brushEntityConfigId);
+                return true;
+            }
+        }
+
+        return false;
+    }
+    #endregion
+
+    #region 右侧面板 - 规则预览
+    /// <summary>
+    /// 绘制右侧规则预览面板
+    /// </summary>
+    private void DrawRightPanel()
+    {
+        EditorGUILayout.BeginVertical("box", GUILayout.Width(220));
+
+        EditorGUILayout.LabelField("规则预览", EditorStyles.boldLabel);
+
+        var rules = PreviewRules();
+        if (rules.Count == 0)
+        {
+            EditorGUILayout.HelpBox("当前地图无有效规则\n需要放置文字块形成 NOUN IS PROPERTY 模式", MessageType.Info);
+        }
+        else
+        {
+            foreach (var rule in rules)
+            {
+                EditorGUILayout.BeginHorizontal("box");
+                EditorGUILayout.LabelField(rule.ToString(), EditorStyles.miniLabel);
+                EditorGUILayout.EndHorizontal();
+            }
+        }
+
+        EditorGUILayout.Space(8);
+        EditorGUILayout.LabelField("格子统计", EditorStyles.boldLabel);
+        int totalEntities = 0;
+        int nonEmptyCells = 0;
+        for (int y = 0; y < mapHeight; y++)
+        {
+            for (int x = 0; x < mapWidth; x++)
+            {
+                var cell = gridData[y][x];
+                if (cell.Count > 0) nonEmptyCells++;
+                totalEntities += cell.Count;
+            }
+        }
+        EditorGUILayout.LabelField($"非空格子: {nonEmptyCells}/{mapWidth * mapHeight}");
+        EditorGUILayout.LabelField($"实体总数: {totalEntities}");
+
+        EditorGUILayout.EndVertical();
+    }
+
+    /// <summary>
+    /// 预览当前地图上的规则（模拟RuleEngine扫描逻辑）
+    /// </summary>
+    private List<Rule> PreviewRules()
+    {
+        var rules = new List<Rule>();
+
+        for (int y = 0; y < mapHeight; y++)
+        {
+            for (int x = 0; x < mapWidth; x++)
+            {
+                PreviewHorizontalRules(x, y, rules);
+                PreviewVerticalRules(x, y, rules);
+            }
+        }
+
+        return rules.Distinct().ToList();
+    }
+
+    /// <summary>
+    /// 横向扫描预览规则
+    /// </summary>
+    private void PreviewHorizontalRules(int startX, int y, List<Rule> rules)
+    {
+        var chain = new List<TextBlockInfo>();
+        int x = startX;
+        while (x < mapWidth)
+        {
+            var textBlock = GetTextBlockAtCell(x, y);
+            if (textBlock == null) break;
+            chain.Add(textBlock);
+            x++;
+        }
+        ParseTextChainToRules(chain, rules);
+    }
+
+    /// <summary>
+    /// 纵向扫描预览规则
+    /// </summary>
+    private void PreviewVerticalRules(int x, int startY, List<Rule> rules)
+    {
+        var chain = new List<TextBlockInfo>();
+        int y = startY;
+        while (y < mapHeight)
+        {
+            var textBlock = GetTextBlockAtCell(x, y);
+            if (textBlock == null) break;
+            chain.Add(textBlock);
+            y++;
+        }
+        ParseTextChainToRules(chain, rules);
+    }
+
+    /// <summary>
+    /// 获取格子上的文字块信息
+    /// </summary>
+    private TextBlockInfo GetTextBlockAtCell(int x, int y)
+    {
+        var cell = gridData[y][x];
+        foreach (var entityId in cell)
+        {
+            var config = DataDict<EntityRoleConfig>.IdToData.TryGetValue(entityId, out var c) ? c as EntityRoleConfig : null;
+            if (config == null) continue;
+
+            if (TextBlockParseTools.IsTextBlock(config))
+            {
+                return TextBlockParseTools.ParseFromCategory(config);
+            }
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// 解析文字链为规则（与RuleEngine逻辑一致）
+    /// </summary>
+    private void ParseTextChainToRules(List<TextBlockInfo> chain, List<Rule> rules)
+    {
+        if (chain.Count < 3) return;
+        int i = 0;
+        while (i <= chain.Count - 3)
+        {
+            var first = chain[i];
+            var second = chain[i + 1];
+            var third = chain[i + 2];
+
+            if (first.TextType == TextType.Noun
+                && second.TextType == TextType.Operator
+                && second.TextValue == "IS")
+            {
+                if (third.TextType == TextType.Property)
+                {
+                    rules.Add(new Rule(first.TextValue, third.TextValue, RuleType.Property));
+                    i += 3;
+                }
+                else if (third.TextType == TextType.Noun)
+                {
+                    rules.Add(new Rule(first.TextValue, third.TextValue, RuleType.Transform));
+                    i += 3;
+                }
+                else
+                {
+                    i++;
+                }
+            }
+            else
+            {
+                i++;
+            }
+        }
+    }
+    #endregion
+
+    #region 底部工具栏
+    /// <summary>
+    /// 绘制底部工具栏
+    /// </summary>
+    private void DrawBottomToolbar()
+    {
+        EditorGUILayout.BeginHorizontal("box");
+
+        EditorGUILayout.LabelField("地图尺寸:", GUILayout.Width(60));
+        mapWidth = EditorGUILayout.IntField(mapWidth, GUILayout.Width(40));
+        EditorGUILayout.LabelField("x", GUILayout.Width(12));
+        mapHeight = EditorGUILayout.IntField(mapHeight, GUILayout.Width(40));
+
+        if (GUILayout.Button("应用尺寸", GUILayout.Width(70)))
+        {
+            ResizeGrid();
+        }
+
+        GUILayout.Space(20);
+
+        EditorGUILayout.LabelField("格子:", GUILayout.Width(36));
+        cellSize = EditorGUILayout.IntSlider(cellSize, 20, 80, GUILayout.Width(120));
+
+        showCoordinates = EditorGUILayout.Toggle("坐标", showCoordinates, GUILayout.Width(60));
+        showRulePreview = EditorGUILayout.Toggle("规则", showRulePreview, GUILayout.Width(60));
+
+        GUILayout.Space(20);
+
+        if (GUILayout.Button("新建关卡", GUILayout.Width(70)))
+        {
+            NewLevel();
+        }
+
+        if (GUILayout.Button("保存关卡", GUILayout.Width(70)))
+        {
+            SaveLevel();
+        }
+
+        if (GUILayout.Button("加载关卡", GUILayout.Width(70)))
+        {
+            LoadLevelDialog();
+        }
+
+        if (GUILayout.Button("清空地图", GUILayout.Width(70)))
+        {
+            ClearGrid();
+        }
+
+        EditorGUILayout.EndHorizontal();
+    }
+    #endregion
+
+    #region 网格操作
+    /// <summary>
+    /// 调整网格尺寸，保留已有数据
+    /// </summary>
+    private void ResizeGrid()
+    {
+        var newGrid = new List<List<List<int>>>();
+        for (int y = 0; y < mapHeight; y++)
+        {
+            var row = new List<List<int>>();
+            for (int x = 0; x < mapWidth; x++)
+            {
+                if (y < gridData.Count && x < gridData[y].Count)
+                    row.Add(new List<int>(gridData[y][x]));
+                else
+                    row.Add(new List<int>());
+            }
+            newGrid.Add(row);
+        }
+        gridData = newGrid;
+        needsRepaint = true;
+    }
+
+    /// <summary>
+    /// 清空网格
+    /// </summary>
+    private void ClearGrid()
+    {
+        for (int y = 0; y < gridData.Count; y++)
+        {
+            for (int x = 0; x < gridData[y].Count; x++)
+            {
+                gridData[y][x].Clear();
+            }
+        }
+        needsRepaint = true;
+    }
+
+    /// <summary>
+    /// 新建关卡
+    /// </summary>
+    private void NewLevel()
+    {
+        editingLevelId = -1;
+        levelName = "新关卡";
+        mapWidth = 12;
+        mapHeight = 10;
+        InitGrid();
+        needsRepaint = true;
+    }
+    #endregion
+
+    #region 保存/加载
+    /// <summary>
+    /// 保存当前编辑的关卡到SO
+    /// </summary>
+    private void SaveLevel()
+    {
+        if (editingLevelId < 0)
+        {
+            editingLevelId = MainEditor.GetNextIdInSegment<LevelConfig>(5);
+        }
+
+        var levelConfig = new LevelConfig
+        {
+            ID = editingLevelId,
+            LevelName = levelName,
+            MapWidth = mapWidth,
+            MapHeight = mapHeight,
+        };
+
+        int cellIdCounter = MainEditor.GetNextIdInSegment<MapCellConfig>(6);
+
+        for (int y = 0; y < mapHeight; y++)
+        {
+            for (int x = 0; x < mapWidth; x++)
+            {
+                var cellEntities = gridData[y][x];
+                if (cellEntities.Count == 0) continue;
+
+                var cellConfig = new MapCellConfig
+                {
+                    ID = cellIdCounter,
+                    PosX = x,
+                    PosY = y,
+                    EntityConfigIds = new List<int>(cellEntities)
+                };
+
+                ISaveDataSerialization.CreateOrUpdate(cellConfig);
+                levelConfig.CellConfigIds.Add(cellIdCounter);
+                cellIdCounter++;
+            }
+        }
+
+        ISaveDataSerialization.CreateOrUpdate(levelConfig);
+        DataDict<LevelConfig>.RenewData();
+        DataDict<MapCellConfig>.RenewData();
+
+        Debug.Log($"[LevelEditor] 关卡已保存: ID={editingLevelId}, 名称={levelName}, 格子数={levelConfig.CellConfigIds.Count}");
+    }
+
+    /// <summary>
+    /// 加载关卡对话框
+    /// </summary>
+    private void LoadLevelDialog()
+    {
+        var levels = DataDict<LevelConfig>.DataList;
+        if (levels.Count == 0)
+        {
+            EditorUtility.DisplayDialog("加载关卡", "没有可加载的关卡配置", "确定");
+            return;
+        }
+
+        var menu = new GenericMenu();
+        for (int i = 0; i < levels.Count; i++)
+        {
+            var level = levels[i];
+            string option = $"{level.ID}_{level.LevelName} ({level.MapWidth}x{level.MapHeight})";
+            menu.AddItem(new GUIContent(option), false, () => LoadLevel(level.ID));
+        }
+        menu.ShowAsContext();
+    }
+
+    /// <summary>
+    /// 加载指定ID的关卡
+    /// </summary>
+    private void LoadLevel(int levelId)
+    {
+        var levelConfig = InfoDicManager.GetInfo<LevelConfig>(levelId) as LevelConfig;
+        if (levelConfig == null)
+        {
+            Debug.LogError($"[LevelEditor] 关卡配置不存在: {levelId}");
+            return;
+        }
+
+        editingLevelId = levelConfig.ID;
+        levelName = levelConfig.LevelName;
+        mapWidth = levelConfig.MapWidth;
+        mapHeight = levelConfig.MapHeight;
+        InitGrid();
+
+        foreach (var cellId in levelConfig.CellConfigIds)
+        {
+            var cellConfig = InfoDicManager.GetInfo<MapCellConfig>(cellId) as MapCellConfig;
+            if (cellConfig == null) continue;
+            if (cellConfig.PosY < 0 || cellConfig.PosY >= mapHeight || cellConfig.PosX < 0 || cellConfig.PosX >= mapWidth) continue;
+
+            gridData[cellConfig.PosY][cellConfig.PosX] = new List<int>(cellConfig.EntityConfigIds);
+        }
+
+        needsRepaint = true;
+        Debug.Log($"[LevelEditor] 关卡已加载: ID={editingLevelId}, 名称={levelName}");
+    }
+    #endregion
+
+    #region 辅助方法
+    /// <summary>
+    /// 获取指定格子的实体列表
+    /// </summary>
+    private List<int> GetCellEntities(int gridY, int displayX)
+    {
+        if (gridY < 0 || gridY >= gridData.Count) return new List<int>();
+        if (displayX < 0 || displayX >= gridData[gridY].Count) return new List<int>();
+        return gridData[gridY][displayX];
+    }
+
+    /// <summary>
+    /// 获取格子的显示颜色
+    /// </summary>
+    private Color GetCellColor(List<int> entityIds)
+    {
+        bool hasNoun = false;
+        bool hasProperty = false;
+        bool hasOperator = false;
+        bool hasNormal = false;
+
+        foreach (var id in entityIds)
+        {
+            var config = DataDict<EntityRoleConfig>.IdToData.TryGetValue(id, out var c) ? c as EntityRoleConfig : null;
+            if (config == null) continue;
+
+            if (TextBlockParseTools.IsTextBlock(config))
+            {
+                var textInfo = TextBlockParseTools.ParseFromCategory(config);
+                if (textInfo != null)
+                {
+                    switch (textInfo.TextType)
+                    {
+                        case TextType.Noun: hasNoun = true; break;
+                        case TextType.Operator: hasOperator = true; break;
+                        case TextType.Property: hasProperty = true; break;
+                    }
+                }
+            }
+            else
+            {
+                hasNormal = true;
+            }
+        }
+
+        if (hasNoun) return new Color(0.9f, 0.4f, 0.4f, 0.9f);
+        if (hasOperator) return new Color(0.9f, 0.9f, 0.4f, 0.9f);
+        if (hasProperty) return new Color(0.4f, 0.7f, 0.9f, 0.9f);
+        if (hasNormal) return new Color(0.3f, 0.7f, 0.3f, 0.9f);
+
+        return new Color(0.3f, 0.3f, 0.3f, 0.5f);
+    }
+
+    /// <summary>
+    /// 获取格子的显示文本
+    /// </summary>
+    private string GetCellLabel(List<int> entityIds)
+    {
+        var names = new List<string>();
+        foreach (var id in entityIds)
+        {
+            var config = DataDict<EntityRoleConfig>.IdToData.TryGetValue(id, out var c) ? c as EntityRoleConfig : null;
+            if (config != null)
+            {
+                string displayName = config.CoreName.Length > 4 ? config.CoreName.Substring(0, 4) : config.CoreName;
+                names.Add(displayName);
+            }
+        }
+        return string.Join("\n", names);
+    }
+
+    /// <summary>
+    /// 获取画笔名称
+    /// </summary>
+    private string GetBrushName()
+    {
+        if (editMode == EditMode.Erase) return "橡皮擦";
+        if (brushEntityConfigId <= 0) return "未选择";
+
+        var config = DataDict<EntityRoleConfig>.IdToData.TryGetValue(brushEntityConfigId, out var c) ? c as EntityRoleConfig : null;
+        return config != null ? $"{config.CoreName} (ID:{config.ID})" : $"未知(ID:{brushEntityConfigId})";
+    }
+    #endregion
+
+    #region 编辑模式枚举
+    /// <summary>
+    /// 编辑模式
+    /// </summary>
+    private enum EditMode
+    {
+        /// <summary>放置实体</summary>
+        Place,
+        /// <summary>擦除实体</summary>
+        Erase,
+    }
+    #endregion
+}

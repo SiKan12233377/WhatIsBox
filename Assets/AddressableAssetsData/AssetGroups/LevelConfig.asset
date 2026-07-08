@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: LevelConfig
+  m_EditorClassIdentifier: 
+  m_GroupName: LevelConfig
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 415cfc7f2195e474bb0d4698fa40e9a3
+  m_SerializeEntries:
+  - m_GUID: 625372d64ea6b134d91f0384213272e7
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_-1.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e71ead7cb3303547a71369592495142
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300001.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 7c47b242370da59419d850b5bba79792, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: ab19216de54f69b4d9a939297a1dfad3, type: 2}
+    - {fileID: 11400000, guid: 7f1fd649b05307a4ca1d1c2de57de079, type: 2}

@@ -91,12 +91,28 @@ public class LevelManager : ManagerBaseCore<LevelManager>
         entity.OnCreateEntityRole(roleConfig);
         entity.SelfTagManger.TagSet("EntityType", roleConfig.Category.Count > 0 ? roleConfig.Category[0] : "未知");
 
+        TryAddTextBlockFeature(entity, roleConfig);
+
         GridManager.Instance.PlaceEntity(entity, pos);
         aliveEntities.Add(entity);
 
         EventCenter.GlobalEventManager.Dispatch(MapEventType.EntityCreated, entity);
 
         return entity;
+    }
+
+    /// <summary>
+    /// 根据Category自动为文字实体添加TextBlockFeature
+    /// Category格式：文字/名词/BABA、文字/连接词/IS、文字/属性/YOU
+    /// </summary>
+    private void TryAddTextBlockFeature(EmptyEntityBase entity, EntityRoleConfig roleConfig)
+    {
+        TextBlockInfo textInfo = TextBlockParseTools.ParseFromCategory(roleConfig);
+        if (textInfo == null) return;
+
+        var textFeature = new TextBlockFeature();
+        textFeature.SetTextInfo(textInfo.TextType, textInfo.TextValue);
+        entity.RegisterFeature(textFeature);
     }
     #endregion
 

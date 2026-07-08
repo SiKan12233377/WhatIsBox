@@ -11,10 +11,10 @@ using Random = UnityEngine.Random;
 public class MainManager : ManagerBase<MainManager>
 {
     #region 测试内容
-    [Button("创建新的so结构")]
+    [Button("初始化新的so结构")]
     public void teAAAst()
     {
-        var info = new EntityRoleConfig();
+        var info = new MapCellConfig();
         ISaveDataSerialization.CreateOrUpdate(info);
     }
     #endregion

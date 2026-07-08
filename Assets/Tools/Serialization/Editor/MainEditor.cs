@@ -22,10 +22,12 @@ public class MainEditor : OdinMenuEditorWindow
 
     public static readonly (int prefix, string name, string tag)[] ItemIdSegments = new[]
     {
-        (1, "实体",   "实体"),
-        (2, "规则实体",   "规则实体"),
-        (3, "关卡",   "关卡"),
-        (4, "格子",   "格子"),
+        (1, "实体",       "实体"),
+        (2, "文字-名词",  "文字/名词"),
+        (3, "文字-连接词","文字/连接词"),
+        (4, "文字-属性",  "文字/属性"),
+        (5, "关卡",       "关卡"),
+        (6, "格子",       "格子"),
     };
 
     #endregion
@@ -121,6 +123,13 @@ public class MainEditor : OdinMenuEditorWindow
 
             GUILayout.Space(10);
 
+            if (SirenixEditorGUI.ToolbarButton(new GUIContent("关卡编辑器")))
+            {
+                LevelEditorWindow.OpenWindow();
+            }
+
+            GUILayout.Space(10);
+
             // 物品创建
             GUILayout.Label("物品:", GUILayout.Width(36));
             var itemSegmentNames = ItemIdSegments.Select(s => $"{s.prefix}-{s.name}").ToArray();
@@ -162,7 +171,17 @@ public class MainEditor : OdinMenuEditorWindow
         newItem.ID = newId;
         newItem.CoreName = $"新建{segmentName}_{newId}";
         newItem.LoreInfo = $"这是刚刚被创建的新建{segmentName}_{newId}";
-        newItem.Category.Add(segmentTag);
+
+        if (segmentTag.StartsWith("文字/"))
+        {
+            newItem.Category.Add("文字");
+            newItem.Category.Add(segmentTag);
+            newItem.Category.Add(segmentTag + "/" + newItem.CoreName);
+        }
+        else
+        {
+            newItem.Category.Add(segmentTag);
+        }
 
         ISaveDataSerialization.CreateOrUpdate(newItem);
         Debug.Log($"[MainEditor] 创建新物品: ID={newId}, 分类={segmentName}, Tag={segmentTag}");

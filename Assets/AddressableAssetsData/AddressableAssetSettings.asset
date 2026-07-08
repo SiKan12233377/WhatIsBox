@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: 11ba57c203cd338419b33f0030d46aa6
   m_currentHash:
     serializedVersion: 2
-    Hash: d9ee1da4854a12a394a673fd7f680a6e
+    Hash: c98da0c82d0d046ff7cee5d3d9486279
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 0
   m_BundleLocalCatalog: 0
@@ -46,6 +46,8 @@ MonoBehaviour:
   m_GroupAssets:
   - {fileID: 11400000, guid: 8b0a9558b0efd8c40b037a49e148c863, type: 2}
   - {fileID: 11400000, guid: 13ba91786391f394bac55dcdd344c801, type: 2}
+  - {fileID: 11400000, guid: bdde76156b397f342a9f2dca4102b9a4, type: 2}
+  - {fileID: 11400000, guid: 536722aab3fc5114f817eb29d8f420e7, type: 2}
   - {fileID: 11400000, guid: 01f2a83f297346c4e82293464ad103d6, type: 2}
   - {fileID: 11400000, guid: b15bdc1272a0a9d43ac101de194d6756, type: 2}
   m_BuildSettings:
@@ -91,6 +93,8 @@ MonoBehaviour:
     - default
     - Manager
     - EntityRoleConfig
+    - LevelConfig
+    - MapCellConfig
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 9e227c0364e4bd046acb20dc66152f1a, type: 2}
