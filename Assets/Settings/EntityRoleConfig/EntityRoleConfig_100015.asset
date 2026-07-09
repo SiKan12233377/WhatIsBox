@@ -21,12 +21,13 @@ MonoBehaviour:
       type: {class: EntityRoleConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
-        Icon: {fileID: 0}
+        Icon: {fileID: 1910052196, guid: b4958b273dc0d54418198ecc837b641d, type: 3}
         CoreName: DOOR
         LoreInfo: "DOOR\u5B9E\u4F53"
         ID: 100015
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 0, g: 1, b: 0, a: 1}
+        AnimatorController: {fileID: 0}
         Category:
         - "\u5B9E\u4F53"
         - DOOR
