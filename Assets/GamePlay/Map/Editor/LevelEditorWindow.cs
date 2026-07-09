@@ -235,7 +235,12 @@ public class LevelEditorWindow : EditorWindow
 
         if (config.Icon != null)
         {
-            GUILayout.Label(config.Icon.texture, GUILayout.Width(30), GUILayout.Height(30));
+            // 使用AssetPreview获取单个精灵预览，而非Icon.texture（图集模式下.texture会返回整张图集）
+            var preview = AssetPreview.GetAssetPreview(config.Icon);
+            if (preview != null)
+            {
+                GUILayout.Label(preview, GUILayout.Width(30), GUILayout.Height(30));
+            }
         }
 
         bool isSelected = brushEntityConfigId == config.ID && editMode == EditMode.Place;

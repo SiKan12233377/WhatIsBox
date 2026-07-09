@@ -113,7 +113,12 @@ public class MainEditor : OdinMenuEditorWindow
                 continue;
             }
             var value = menuItem.Value;
-            if (value is EntityRoleConfig roleConfig && roleConfig.Icon != null) menuItem.Icon = roleConfig.Icon.texture;
+            // 使用AssetPreview获取单个精灵预览，而非Icon.texture（图集模式下.texture会返回整张图集）
+            if (value is EntityRoleConfig roleConfig && roleConfig.Icon != null)
+            {
+                var preview = AssetPreview.GetAssetPreview(roleConfig.Icon);
+                menuItem.Icon = preview != null ? preview : roleConfig.Icon.texture;
+            }
         }
     }
 
