@@ -24,6 +24,9 @@ public class EntityRoleConfig : ISaveDataSerialization
     [HorizontalGroup("Row1"), LabelText("预制体")]
     public GameObject EntityRoleParefab;
 
+    [HorizontalGroup("Row1"), LabelText("显示颜色")]
+    public Color DisplayColor = Color.white;
+
     /// <summary>
     /// 高级的Tag,这个包含了限制、类型、标注等内容
     /// </summary>

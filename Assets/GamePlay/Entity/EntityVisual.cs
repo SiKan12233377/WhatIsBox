@@ -47,14 +47,15 @@ public class EntityVisual : MonoBehaviour
         if (roleConfig == null) return;
 
         float cellSize = GetCellWorldSize();
+        Color displayColor = roleConfig.DisplayColor;
 
         if (roleConfig.Icon != null)
         {
-            ShowSprite(roleConfig.Icon, cellSize);
+            ShowSprite(roleConfig.Icon, cellSize, displayColor);
         }
         else
         {
-            ShowText(roleConfig.CoreName, cellSize);
+            ShowText(roleConfig.CoreName, cellSize, displayColor);
         }
     }
     #endregion
@@ -63,11 +64,12 @@ public class EntityVisual : MonoBehaviour
     /// <summary>
     /// 显示精灵，隐藏文字，缩放适配格子大小
     /// </summary>
-    public void ShowSprite(Sprite sprite, float cellSize)
+    public void ShowSprite(Sprite sprite, float cellSize, Color color)
     {
         if (spriteRenderer != null)
         {
             spriteRenderer.sprite = sprite;
+            spriteRenderer.color = color;
             spriteRenderer.enabled = true;
 
             float targetSize = cellSize * cellFillRatio;
@@ -88,12 +90,13 @@ public class EntityVisual : MonoBehaviour
     /// 显示文字，隐藏精灵，缩放适配格子大小
     /// 用大字号渲染再缩放，解决TextMesh模糊问题
     /// </summary>
-    public void ShowText(string content, float cellSize)
+    public void ShowText(string content, float cellSize, Color color)
     {
         if (textMesh != null)
         {
             textMesh.fontSize = textRenderFontSize;
             textMesh.text = content;
+            textMesh.color = color;
             textMesh.characterSize = 1;
             textMesh.anchor = TextAnchor.MiddleCenter;
             textMesh.gameObject.SetActive(true);
