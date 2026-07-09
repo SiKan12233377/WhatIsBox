@@ -55,12 +55,20 @@ public class EntityVisual : MonoBehaviour
         }
         else
         {
-            ShowText(roleConfig.CoreName, cellSize, displayColor);
+            ShowText(GetDisplayName(roleConfig.CoreName), cellSize, displayColor);
         }
     }
     #endregion
 
     #region 显示控制
+    /// <summary>
+    /// 提取显示名：TEXT_BABA → BABA，BABA → BABA
+    /// </summary>
+    private static string GetDisplayName(string coreName)
+    {
+        int lastUnderscore = coreName.LastIndexOf('_');
+        return lastUnderscore >= 0 ? coreName.Substring(lastUnderscore + 1) : coreName;
+    }
     /// <summary>
     /// 显示精灵，隐藏文字，缩放适配格子大小
     /// </summary>

@@ -45,6 +45,9 @@ public class LevelEditorWindow : EditorWindow
     /// <summary>网格滚动位置</summary>
     private Vector2 gridScrollPos;
 
+    /// <summary>调色板滚动位置</summary>
+    private Vector2 paletteScrollPos;
+
     /// <summary>是否显示坐标</summary>
     private bool showCoordinates = true;
 
@@ -107,10 +110,24 @@ public class LevelEditorWindow : EditorWindow
         categorizedConfigs.Clear();
         categoryNames.Clear();
 
+        // 统计每个标签出现的次数，用于过滤只出现一次的标签
+        var catCount = new Dictionary<string, int>();
         foreach (var config in allEntityConfigs)
         {
             foreach (var cat in config.Category)
             {
+                if (!catCount.ContainsKey(cat)) catCount[cat] = 0;
+                catCount[cat]++;
+            }
+        }
+
+        foreach (var config in allEntityConfigs)
+        {
+            foreach (var cat in config.Category)
+            {
+                // 只保留出现次数>1的大类标签，过滤掉如"文字/名词/BABA"等只对应单个实体的深层标签
+                if (catCount[cat] <= 1) continue;
+
                 if (!categorizedConfigs.ContainsKey(cat))
                 {
                     categorizedConfigs[cat] = new List<EntityRoleConfig>();
@@ -129,7 +146,8 @@ public class LevelEditorWindow : EditorWindow
     {
         wantsMouseMove = false;
 
-        EditorGUILayout.BeginHorizontal();
+        // 上方主区域占据剩余空间
+        Rect mainArea = EditorGUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
 
         DrawLeftPanel();
 
@@ -139,6 +157,7 @@ public class LevelEditorWindow : EditorWindow
 
         EditorGUILayout.EndHorizontal();
 
+        // 底部工具栏固定在窗口底部
         DrawBottomToolbar();
 
         if (needsRepaint)
@@ -177,6 +196,9 @@ public class LevelEditorWindow : EditorWindow
 
         EditorGUILayout.Space(4);
 
+        // 调色板列表使用ScrollView，实体太多时不会撑满面板
+        paletteScrollPos = EditorGUILayout.BeginScrollView(paletteScrollPos);
+
         string currentCat = categoryNames.Count > selectedPaletteCategory ? categoryNames[selectedPaletteCategory] : "";
         if (categorizedConfigs.TryGetValue(currentCat, out var configs))
         {
@@ -190,7 +212,10 @@ public class LevelEditorWindow : EditorWindow
             EditorGUILayout.HelpBox("该分类下无实体配置\n请先在主编辑器中创建实体", MessageType.Info);
         }
 
-        EditorGUILayout.Space(8);
+        EditorGUILayout.EndScrollView();
+
+        // 橡皮擦固定在滚动区域下方
+        EditorGUILayout.Space(4);
         EditorGUILayout.LabelField("橡皮擦", EditorStyles.boldLabel);
         if (GUILayout.Button("选择橡皮擦", editMode == EditMode.Erase ? new GUIStyle("Button") : GUI.skin.button))
         {
