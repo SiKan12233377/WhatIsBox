@@ -25,4 +25,4 @@ MonoBehaviour:
         - EntityNoun: FLAG
           TargetLevelId: 300002
         - EntityNoun: WALL
-          TargetLevelId: 300001
+          TargetLevelId: 300003

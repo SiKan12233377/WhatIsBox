@@ -56,6 +56,9 @@ public class LevelEditorWindow : EditorWindow
 
     /// <summary>延迟重绘标记，避免OnGUI内直接调用Repaint导致死循环</summary>
     private bool needsRepaint;
+
+    /// <summary>调色板搜索关键词</summary>
+    private string paletteSearchText = "";
     #endregion
 
     #region 网格数据
@@ -183,7 +186,18 @@ public class LevelEditorWindow : EditorWindow
 
         EditorGUILayout.Space(4);
 
-        if (categoryNames.Count > 0)
+        // 搜索框
+        var searchRect = GUILayoutUtility.GetRect(GUIContent.none, EditorStyles.toolbarSearchField);
+        var newSearch = EditorGUI.TextField(searchRect, "搜索", paletteSearchText, EditorStyles.toolbarSearchField);
+        if (newSearch != paletteSearchText)
+        {
+            paletteSearchText = newSearch;
+        }
+
+        EditorGUILayout.Space(4);
+
+        bool hasSearch = !string.IsNullOrWhiteSpace(paletteSearchText);
+        if (!hasSearch && categoryNames.Count > 0)
         {
             selectedPaletteCategory = EditorGUILayout.Popup("分类", selectedPaletteCategory, categoryNames.ToArray());
         }
@@ -197,17 +211,34 @@ public class LevelEditorWindow : EditorWindow
         // 调色板列表使用ScrollView，实体太多时不会撑满面板
         paletteScrollPos = EditorGUILayout.BeginScrollView(paletteScrollPos);
 
-        string currentCat = categoryNames.Count > selectedPaletteCategory ? categoryNames[selectedPaletteCategory] : "";
-        if (categorizedConfigs.TryGetValue(currentCat, out var configs))
+        if (hasSearch)
         {
-            foreach (var config in configs)
+            // 搜索模式：跨分类搜索，匹配名称和ID
+            string keyword = paletteSearchText.Trim().ToLower();
+            foreach (var config in allEntityConfigs)
             {
-                DrawPaletteItem(config);
+                if (config.CoreName.ToLower().Contains(keyword)
+                    || config.ID.ToString().Contains(keyword)
+                    || config.LoreInfo.ToLower().Contains(keyword))
+                {
+                    DrawPaletteItem(config);
+                }
             }
         }
         else
         {
-            EditorGUILayout.HelpBox("该分类下无实体配置\n请先在主编辑器中创建实体", MessageType.Info);
+            string currentCat = categoryNames.Count > selectedPaletteCategory ? categoryNames[selectedPaletteCategory] : "";
+            if (categorizedConfigs.TryGetValue(currentCat, out var configs))
+            {
+                foreach (var config in configs)
+                {
+                    DrawPaletteItem(config);
+                }
+            }
+            else
+            {
+                EditorGUILayout.HelpBox("该分类下无实体配置\n请先在主编辑器中创建实体", MessageType.Info);
+            }
         }
 
         EditorGUILayout.EndScrollView();
