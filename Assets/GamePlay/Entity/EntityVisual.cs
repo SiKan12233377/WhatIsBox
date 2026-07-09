@@ -53,6 +53,10 @@ public class EntityVisual : MonoBehaviour
         {
             ShowSprite(roleConfig.Icon, cellSize, displayColor);
         }
+        else if (roleConfig.AnimatorController != null)
+        {
+            EnableSpriteRenderer(cellSize, displayColor);
+        }
         else
         {
             ShowText(roleConfig.CoreName, cellSize, displayColor);
@@ -81,6 +85,25 @@ public class EntityVisual : MonoBehaviour
                 float scale = targetSize / maxSpriteDim;
                 spriteRenderer.transform.localScale = Vector3.one * scale;
             }
+        }
+        if (textMesh != null)
+        {
+            textMesh.gameObject.SetActive(false);
+        }
+    }
+
+    /// <summary>
+    /// 仅启用SpriteRenderer并设置颜色，不设置sprite（由Animator驱动帧切换）
+    /// </summary>
+    private void EnableSpriteRenderer(float cellSize, Color color)
+    {
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = color;
+            spriteRenderer.enabled = true;
+
+            float targetSize = cellSize * cellFillRatio;
+            spriteRenderer.transform.localScale = Vector3.one * targetSize;
         }
         if (textMesh != null)
         {
