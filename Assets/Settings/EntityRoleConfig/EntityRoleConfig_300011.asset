@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_NOT
-        LoreInfo: "\u6587\u5B57\u5757-\u8FDE\u63A5\u8BCD-NOT"
+        LoreInfo: "\u8FDE\u63A5\u8BCD\uFF1A\u5426\u5B9A\u89C4\u5219\uFF0C\u4F7F\u89C4\u5219\u6761\u4EF6\u53D6\u53CD\u3002\u5982 BABA IS NOT YOU \u8868\u793ABABA\u4E0D\u53D7\u73A9\u5BB6\u63A7\u5236\uFF0C WALL IS NOT STOP \u8868\u793A\u5899\u58C1\u4E0D\u963B\u6321\u3002"
         ID: 300011
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}

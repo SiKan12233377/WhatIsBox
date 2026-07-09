@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_BELOW
-        LoreInfo: "\u6587\u5B57\u5757-\u8FDE\u63A5\u8BCD-BELOW"
+        LoreInfo: "\u8FDE\u63A5\u8BCD\uFF1A\u5224\u65AD\u5DE6\u4FA7\u540D\u8BCD\u7684\u5B9E\u4F53\u662F\u5426\u5728\u53F3\u4FA7\u540D\u8BCD\u7684\u5B9E\u4F53\u6B63\u4E0B\u65B9\uFF08\u540C\u4E00\u5217\u3001\u4EFB\u610F\u8DDD\u79BB\uFF09\u3002\u4E0EABOVE\u76F8\u53CD\u3002"
         ID: 300010
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}

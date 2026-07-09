@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_AND
-        LoreInfo: "\u6587\u5B57\u5757-\u8FDE\u63A5\u8BCD-AND"
+        LoreInfo: "\u8FDE\u63A5\u8BCD\uFF1A\u5728\u89C4\u5219\u4E2D\u8FDE\u63A5\u591A\u4E2A\u5C5E\u6027\u6216\u540D\u8BCD\u3002\u5982 BABA IS YOU AND PUSH \u8868\u793ABABA\u540C\u65F6\u62E5\u6709YOU\u548CPUSH\u5C5E\u6027\u3002"
         ID: 300003
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
