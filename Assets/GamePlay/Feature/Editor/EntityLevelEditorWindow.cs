@@ -126,29 +126,32 @@ public class EntityLevelEditorWindow : EditorWindow
 
         EditorGUILayout.BeginHorizontal("box");
 
-        // 实体名词：下拉选择或手动输入
+        // 实体名词：带icon的选择按钮，点击弹出GenericMenu
         EditorGUILayout.LabelField("实体:", GUILayout.Width(36));
-        int selectedEntity = System.Array.IndexOf(entityNounOptions, mapping.EntityNoun);
-        int newSelected = EditorGUILayout.Popup(selectedEntity, entityNounOptions, GUILayout.Width(100));
-        if (newSelected >= 0 && newSelected != selectedEntity)
+        var currentEntityConfig = entityConfigs.FirstOrDefault(c => c.CoreName == mapping.EntityNoun);
+        Texture2D iconPreview = currentEntityConfig?.Icon != null
+            ? AssetPreview.GetAssetPreview(currentEntityConfig.Icon) ?? currentEntityConfig.Icon.texture
+            : null;
+        string entityLabel = string.IsNullOrEmpty(mapping.EntityNoun) ? "请选择..." : mapping.EntityNoun;
+        if (iconPreview != null)
         {
-            mapping.EntityNoun = entityNounOptions[newSelected];
+            GUILayout.Label(iconPreview, GUILayout.Width(20), GUILayout.Height(20));
         }
-        // 允许手动输入不在列表中的名词
-        mapping.EntityNoun = EditorGUILayout.TextField(mapping.EntityNoun, GUILayout.Width(80));
+        if (GUILayout.Button(entityLabel, EditorStyles.popup, GUILayout.Width(90)))
+        {
+            ShowEntityPickerMenu(mapping);
+        }
 
         EditorGUILayout.LabelField("→", GUILayout.Width(16));
 
         // 目标关卡：下拉选择
         EditorGUILayout.LabelField("关卡:", GUILayout.Width(36));
         int selectedLevel = System.Array.IndexOf(levelIds, mapping.TargetLevelId);
-        int newLevelSelected = EditorGUILayout.Popup(selectedLevel, levelOptions, GUILayout.Width(120));
+        int newLevelSelected = EditorGUILayout.Popup(selectedLevel, levelOptions, GUILayout.Width(140));
         if (newLevelSelected >= 0 && newLevelSelected != selectedLevel)
         {
             mapping.TargetLevelId = levelIds[newLevelSelected];
         }
-        // 允许手动输入关卡ID
-        mapping.TargetLevelId = EditorGUILayout.IntField(mapping.TargetLevelId, GUILayout.Width(60));
 
         // 删除按钮
         if (GUILayout.Button("×", GUILayout.Width(20)))
@@ -157,6 +160,28 @@ public class EntityLevelEditorWindow : EditorWindow
         }
 
         EditorGUILayout.EndHorizontal();
+    }
+
+    /// <summary>
+    /// 弹出带icon的实体选择菜单
+    /// </summary>
+    private void ShowEntityPickerMenu(EntityLevelMapping mapping)
+    {
+        var menu = new GenericMenu();
+        for (int i = 0; i < entityConfigs.Count; i++)
+        {
+            var cfg = entityConfigs[i];
+            Texture2D preview = cfg.Icon != null ? AssetPreview.GetAssetPreview(cfg.Icon) : null;
+            var content = new GUIContent(cfg.CoreName, preview);
+            bool isSelected = cfg.CoreName == mapping.EntityNoun;
+            int capturedIndex = i;
+            menu.AddItem(content, isSelected, () =>
+            {
+                mapping.EntityNoun = entityConfigs[capturedIndex].CoreName;
+                Repaint();
+            });
+        }
+        menu.ShowAsContext();
     }
     #endregion
 
