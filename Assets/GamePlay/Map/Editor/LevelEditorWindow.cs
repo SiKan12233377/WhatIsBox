@@ -765,7 +765,7 @@ public class LevelEditorWindow : EditorWindow
             MapHeight = mapHeight,
         };
 
-        int cellIdCounter = (int)InfoDicManager.GetBigestId<MapCellConfig>();
+        int cellIdCounter = 0;
 
         for (int y = 0; y < mapHeight; y++)
         {
@@ -782,17 +782,15 @@ public class LevelEditorWindow : EditorWindow
                     EntityConfigIds = new List<int>(cellEntities)
                 };
 
-                ISaveDataSerialization.CreateOrUpdate(cellConfig);
-                levelConfig.CellConfigIds.Add(cellIdCounter);
+                levelConfig.CellConfigs.Add(cellConfig);
                 cellIdCounter++;
             }
         }
 
         ISaveDataSerialization.CreateOrUpdate(levelConfig);
         DataDict<LevelConfig>.RenewData();
-        DataDict<MapCellConfig>.RenewData();
 
-        Debug.Log($"[LevelEditor] 关卡已保存: ID={editingLevelId}, 名称={levelName}, 格子数={levelConfig.CellConfigIds.Count}");
+        Debug.Log($"[LevelEditor] 关卡已保存: ID={editingLevelId}, 名称={levelName}, 格子数={levelConfig.CellConfigs.Count}");
     }
 
     /// <summary>
@@ -835,9 +833,8 @@ public class LevelEditorWindow : EditorWindow
         mapHeight = levelConfig.MapHeight;
         InitGrid();
 
-        foreach (var cellId in levelConfig.CellConfigIds)
+        foreach (var cellConfig in levelConfig.CellConfigs)
         {
-            var cellConfig = InfoDicManager.GetInfo<MapCellConfig>(cellId) as MapCellConfig;
             if (cellConfig == null) continue;
             if (cellConfig.PosY < 0 || cellConfig.PosY >= mapHeight || cellConfig.PosX < 0 || cellConfig.PosX >= mapWidth) continue;
 

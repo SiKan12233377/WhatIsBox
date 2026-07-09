@@ -26,8 +26,6 @@ public class InfoDicManager : ManagerBaseCore<InfoDicManager>
         if (ThingListIdToThing.Count > 0) return ThingListIdToThing;//如果已经初始化过了就不需要再生成了
 
         Debug.LogWarning("重载数据");
-        // ReLoadAllInfoOneType<MapCellConfig>();
-        // ReLoadAllInfoOneType<LevelConfig>();
 
         return ThingListIdToThing;
     }

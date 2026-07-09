@@ -27,10 +27,10 @@ public class LevelConfig : ISaveDataSerialization
     public int MapHeight = 10;
 
     /// <summary>
-    /// 关卡中所有格子的配置ID列表
+    /// 关卡中所有格子的配置列表（内嵌，不再依赖独立SO）
     /// </summary>
-    [LabelText("格子配置ID列表")]
-    public List<int> CellConfigIds = new List<int>();
+    [LabelText("格子配置列表")]
+    public List<MapCellConfig> CellConfigs = new List<MapCellConfig>();
 
     public override string GetUrl(long id)
     {

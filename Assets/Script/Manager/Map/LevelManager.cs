@@ -45,12 +45,11 @@ public class LevelManager : ManagerBaseCore<LevelManager>
 
         GridManager.Instance.InitMap(config.MapWidth, config.MapHeight);
 
-        foreach (var cellId in config.CellConfigIds)
+        foreach (var cellConfig in config.CellConfigs)
         {
-            var cellConfig = InfoDicManager.GetInfo<MapCellConfig>(cellId);
             if (cellConfig == null)
             {
-                Debug.LogError($"[LevelManager] 格子配置不存在：{cellId}");
+                Debug.LogError("[LevelManager] 格子配置为空");
                 continue;
             }
             CreateEntitiesFromCell(cellConfig);
