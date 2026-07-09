@@ -16,7 +16,7 @@ public class GridManager : ManagerBaseCore<GridManager>
     /// <summary>地图高度</summary>
     private int mapHeight;
     /// <summary>每个格子的世界空间大小</summary>
-    private float cellWorldSize = 1f;
+    private float cellWorldSize = 0.24f;
     /// <summary>地图原点在世界空间中的偏移</summary>
     private Vector2 worldOffset = Vector2.zero;
     /// <summary>坐标->实体列表的映射（一个格子可以有多个实体）</summary>
@@ -31,7 +31,7 @@ public class GridManager : ManagerBaseCore<GridManager>
     /// <summary>
     /// 根据关卡配置初始化地图
     /// </summary>
-    public void InitMap(int width, int height, float worldCellSize = 1f, Vector2 offset = default)
+    public void InitMap(int width, int height, float worldCellSize = 0.24f, Vector2 offset = default)
     {
         mapWidth = width;
         mapHeight = height;

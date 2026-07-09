@@ -29,12 +29,6 @@ public class EntityVisual : MonoBehaviour
     /// </summary>
     [SerializeField, LabelText("文字渲染字号"), Range(50, 300)]
     private int textRenderFontSize = 150;
-
-    /// <summary>
-    /// 实体在格子内的占比，1.0=撑满格子，0.8=留20%边距
-    /// </summary>
-    [SerializeField, LabelText("格子内占比"), Range(0.3f, 1f)]
-    private float cellFillRatio = 0.85f;
     #endregion
 
     #region 初始化
@@ -52,17 +46,17 @@ public class EntityVisual : MonoBehaviour
         if (roleConfig.Icon != null)
         {
             ShowSprite(roleConfig.Icon, cellSize, displayColor);
+            SetupAnimator(roleConfig);
         }
         else if (roleConfig.AnimatorController != null)
         {
-            EnableSpriteRenderer(cellSize, displayColor);
+            SetupAnimator(roleConfig);
+            ScaleSpriteRendererToCell(cellSize, displayColor);
         }
         else
         {
             ShowText(roleConfig.CoreName, cellSize, displayColor);
         }
-
-        SetupAnimator(roleConfig);
     }
     #endregion
 
@@ -77,14 +71,6 @@ public class EntityVisual : MonoBehaviour
             spriteRenderer.sprite = sprite;
             spriteRenderer.color = color;
             spriteRenderer.enabled = true;
-
-            float targetSize = cellSize * cellFillRatio;
-            float maxSpriteDim = Mathf.Max(sprite.bounds.size.x, sprite.bounds.size.y);
-            if (maxSpriteDim > 0f)
-            {
-                float scale = targetSize / maxSpriteDim;
-                spriteRenderer.transform.localScale = Vector3.one * scale;
-            }
         }
         if (textMesh != null)
         {
@@ -93,18 +79,15 @@ public class EntityVisual : MonoBehaviour
     }
 
     /// <summary>
-    /// 仅启用SpriteRenderer并设置颜色，不设置sprite（由Animator驱动帧切换）
+    /// Animator设置第一帧后，启用SpriteRenderer并设置颜色
     /// </summary>
-    private void EnableSpriteRenderer(float cellSize, Color color)
+    private void ScaleSpriteRendererToCell(float cellSize, Color color)
     {
-        if (spriteRenderer != null)
-        {
-            spriteRenderer.color = color;
-            spriteRenderer.enabled = true;
+        if (spriteRenderer == null) return;
 
-            float targetSize = cellSize * cellFillRatio;
-            spriteRenderer.transform.localScale = Vector3.one * targetSize;
-        }
+        spriteRenderer.color = color;
+        spriteRenderer.enabled = true;
+
         if (textMesh != null)
         {
             textMesh.gameObject.SetActive(false);
@@ -126,7 +109,7 @@ public class EntityVisual : MonoBehaviour
             textMesh.anchor = TextAnchor.MiddleCenter;
             textMesh.gameObject.SetActive(true);
 
-            float targetSize = cellSize * cellFillRatio;
+            // 文字需要缩放适配格子，因为TextMesh不像Sprite天然对齐像素
             Renderer textRenderer = textMesh.GetComponent<Renderer>();
             if (textRenderer != null)
             {
@@ -134,7 +117,7 @@ public class EntityVisual : MonoBehaviour
                 float maxDim = Mathf.Max(boundsSize.x, boundsSize.y);
                 if (maxDim > 0f)
                 {
-                    float scale = targetSize / maxDim;
+                    float scale = cellSize / maxDim;
                     textMesh.transform.localScale = Vector3.one * scale;
                 }
             }
