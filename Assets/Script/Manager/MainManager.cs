@@ -14,7 +14,7 @@ public class MainManager : ManagerBase<MainManager>
     [Button("初始化新的so结构")]
     public void teAAAst()
     {
-        var info = new MapCellConfig();
+        var info = new EntityRoleConfig();
         ISaveDataSerialization.CreateOrUpdate(info);
     }
     #endregion

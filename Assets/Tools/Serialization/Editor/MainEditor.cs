@@ -55,7 +55,7 @@ public class MainEditor : OdinMenuEditorWindow
         return tree;
     }
     /// <summary>
-    /// 选中时加载：按Tag分目录，只生成最深层的tag
+    /// 选中时加载：按Tag分目录，过滤掉只出现一次的标签（无筛选意义）
     /// </summary>
     private void LoadInfoByTag<T>(OdinMenuTree tree, TableInfo tableInfo) where T : ISaveDataSerialization
     {
@@ -65,18 +65,37 @@ public class MainEditor : OdinMenuEditorWindow
         var allItems = DataDict<T>.DataList;
         if (allItems.Count == 0) return;
 
-        // 按Tag分目录，过滤掉三级及以上的深层标签（如"文字/属性/YOU"），只保留到二级
+        // 统计每个标签出现的次数，过滤掉只出现一次的标签（无筛选意义）
+        var tagCount = new Dictionary<string, int>();
         foreach (var item in allItems)
         {
-            var tags = item.GetCategoryList().ToList();
-            // 先剔除三级及以上标签，再在剩余标签中取最深层
-            var shallowTags = tags.Where(tag => tag.Split('/').Length < 3).ToList();
-            var filteredTags = shallowTags.Where(tag =>
-                !shallowTags.Any(otherTag => otherTag != tag && otherTag.StartsWith(tag + "/"))
+            foreach (var tag in item.GetCategoryList())
+            {
+                if (!tagCount.ContainsKey(tag)) tagCount[tag] = 0;
+                tagCount[tag]++;
+            }
+        }
+
+        // 按Tag分目录，取最深层叶子标签
+        foreach (var item in allItems)
+        {
+            var tags = item.GetCategoryList()
+                .Where(tag => tagCount.ContainsKey(tag) && tagCount[tag] > 1)
+                .ToList();
+
+            var leafTags = tags.Where(tag =>
+                !tags.Any(other => other != tag && other.StartsWith(tag + "/"))
             ).ToList();
-            foreach (var tag in filteredTags)
+
+            foreach (var tag in leafTags)
             {
                 tree.Add($"{tableInfo.loadValue}/{tag}/{item}", item);
+            }
+
+            // 没有可显示标签的item归入"其他"
+            if (leafTags.Count == 0)
+            {
+                tree.Add($"{tableInfo.loadValue}/其他/{item}", item);
             }
         }
         // All目录：显示全部

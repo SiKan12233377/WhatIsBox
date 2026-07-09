@@ -114,6 +114,7 @@ public static class BabaEntityConfigGenerator
             Icon = LoadSprite(spriteFile)
         };
         ISaveDataSerialization.CreateOrUpdate(config);
+        DataDict<EntityRoleConfig>.RenewData();
         return 1;
     }
 
@@ -132,6 +133,7 @@ public static class BabaEntityConfigGenerator
             Icon = LoadSprite(spriteFile)
         };
         ISaveDataSerialization.CreateOrUpdate(config);
+        DataDict<EntityRoleConfig>.RenewData();
         return 1;
     }
 
@@ -150,6 +152,7 @@ public static class BabaEntityConfigGenerator
             Icon = LoadSprite(spriteFile)
         };
         ISaveDataSerialization.CreateOrUpdate(config);
+        DataDict<EntityRoleConfig>.RenewData();
         return 1;
     }
 
@@ -169,6 +172,7 @@ public static class BabaEntityConfigGenerator
             Icon = LoadSprite(spriteFile)
         };
         ISaveDataSerialization.CreateOrUpdate(config);
+        DataDict<EntityRoleConfig>.RenewData();
         return 1;
     }
 
