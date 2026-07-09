@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 /// <summary>
 /// 配置初始数据结构
@@ -158,20 +159,30 @@ public class EntityRoleConfig : ISaveDataSerialization
     private static ValueDropdownList<string> GetAllFeatureTypeNames()
     {
         var list = new ValueDropdownList<string>();
-        foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+        var tempGO = new GameObject("FeatureTypeTemp");
+        tempGO.hideFlags = HideFlags.HideAndDontSave;
+        try
         {
-            try
+            foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
             {
-                foreach (var type in assembly.GetTypes())
+                try
                 {
-                    if (!type.IsSubclassOf(typeof(EntityRulePropertyFeature)) || type.IsAbstract) continue;
+                    foreach (var type in assembly.GetTypes())
+                    {
+                        if (!type.IsSubclassOf(typeof(EntityRulePropertyFeature)) || type.IsAbstract) continue;
 
-                    var instance = System.Activator.CreateInstance(type) as EntityRulePropertyFeature;
-                    string display = instance != null ? instance.GetDisplayName() : type.Name;
-                    list.Add($"{display}", type.Name);
+                        var instance = tempGO.AddComponent(type) as EntityRulePropertyFeature;
+                        string display = instance != null ? instance.GetDisplayName() : type.Name;
+                        list.Add($"{display}", type.Name);
+                        Object.DestroyImmediate(instance);
+                    }
                 }
+                catch { }
             }
-            catch { }
+        }
+        finally
+        {
+            Object.DestroyImmediate(tempGO);
         }
         list.Sort((a, b) => a.Text.CompareTo(b.Text));
         return list;
