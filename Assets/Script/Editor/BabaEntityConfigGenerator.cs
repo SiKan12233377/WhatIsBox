@@ -36,6 +36,10 @@ public static class BabaEntityConfigGenerator
         #region 文字名词 (prefix 2)
         foreach (var name in entities)
             count += CreateTextNoun(name, null);
+
+        // 特殊名词：ALL没有对应的实体对象，只有文字块
+        // ALL IS X 表示地图上所有非文字块实体都获得属性X
+        count += CreateTextNoun(Rule.NOUN_ALL, null);
         #endregion
 
         #region 文字连接词 (prefix 3)

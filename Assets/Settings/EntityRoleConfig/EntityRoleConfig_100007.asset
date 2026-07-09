@@ -21,14 +21,15 @@ MonoBehaviour:
       type: {class: EntityRoleConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
-        Icon: {fileID: 0}
+        Icon: {fileID: 356165096673538742, guid: d3b156d38ff20884cac00d6680e5fe45, type: 3}
         CoreName: WALL
         LoreInfo: "WALL\u5B9E\u4F53"
         ID: 100007
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 0, g: 1, b: 0, a: 1}
-        AnimatorController: {fileID: 9100000, guid: 4f46a5f32ed91e743b78f0d20748cd32, type: 2}
+        AnimatorController: {fileID: 0}
         Category:
         - "\u5B9E\u4F53"
         - WALL
+        - LEVEL_300003
         FeatureTypeName: Feature_None

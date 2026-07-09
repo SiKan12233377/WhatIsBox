@@ -173,6 +173,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1d99eac370c86fa46b51959c12d86130
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100073.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1dfb5a038b9b37444a1c5864a1bfc09c
     m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100016.asset
     m_ReadOnly: 0
@@ -469,6 +475,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 623f1c30b9ed75a4e8f0ff7c35395b7b
     m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300008.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6370330980db4b649a22d122bd132542
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200072.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - EntityRoleConfig
@@ -785,6 +797,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b7af0c6e12665974fa3161b66fac2d6c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400034.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b96a7e6ad914f534fa4b84eab952ef39
     m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100030.asset
     m_ReadOnly: 0
@@ -865,12 +883,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c74fd8d42fc2f7643bfb7988b6e13155
     m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100046.asset
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - EntityRoleConfig
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: c932bde33bdf86b4284d423247599f97
-    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100005.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - EntityRoleConfig

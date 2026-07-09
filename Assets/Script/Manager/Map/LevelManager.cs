@@ -93,7 +93,7 @@ public class LevelManager : ManagerBaseCore<LevelManager>
 
         string entityNoun = ResolveEntityNoun(roleConfig);
         entity.SelfTagManger.TagSet("EntityType", entityNoun);
-        Debug.Log($"[LevelManager] 创建实体: {roleConfig.CoreName}, EntityType={entityNoun}, 坐标=({pos.x},{pos.y})");
+        // Debug.Log($"[LevelManager] 创建实体: {roleConfig.CoreName}, EntityType={entityNoun}, 坐标=({pos.x},{pos.y})");
 
         TryAddTextBlockFeature(entity, roleConfig);
 

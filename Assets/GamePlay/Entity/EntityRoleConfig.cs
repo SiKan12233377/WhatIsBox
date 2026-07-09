@@ -26,7 +26,7 @@ public class EntityRoleConfig : ISaveDataSerialization
     public GameObject EntityRoleParefab;
 
     [HorizontalGroup("Row1"), LabelText("显示颜色")]
-    public Color DisplayColor = Color.white;
+    public Color DisplayColor = Color.yellow;
 
     [HorizontalGroup("Row1"), LabelText("动画控制器")]
     public RuntimeAnimatorController AnimatorController;
@@ -34,7 +34,7 @@ public class EntityRoleConfig : ISaveDataSerialization
     /// <summary>
     /// 高级的Tag,这个包含了限制、类型、标注等内容
     /// </summary>
-    [HorizontalGroup("Row1"), LabelText("预制体")]
+    [HorizontalGroup("Row1"), LabelText("标签")]
     public List<string> Category = new List<string>();
 
     /// <summary>

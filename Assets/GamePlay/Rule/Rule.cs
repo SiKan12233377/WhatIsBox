@@ -18,8 +18,13 @@ public enum RuleType
 /// </summary>
 public struct Rule : IEquatable<Rule>
 {
+    #region 特殊名词常量
+    /// <summary>特殊名词ALL，代表地图上所有非文字块实体</summary>
+    public const string NOUN_ALL = "ALL";
+    #endregion
+
     #region 字段
-    /// <summary>主语名词（如BABA、ROCK、WALL）</summary>
+    /// <summary>主语名词（如BABA、ROCK、WALL、ALL）</summary>
     public string Subject;
     /// <summary>补语：属性名（如YOU、STOP、PUSH）或变换目标名词</summary>
     public string Complement;

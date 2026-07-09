@@ -209,13 +209,15 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
     #region 规则查询
     /// <summary>
     /// 查询指定名词当前拥有的所有属性
+    /// 同时检查ALL规则：ALL IS X 也会为该名词赋予属性X
     /// </summary>
     public List<string> GetPropertiesOf(string noun)
     {
         var properties = new List<string>();
         foreach (var rule in activeRules)
         {
-            if (rule.Subject == noun && rule.Type == RuleType.Property)
+            if (rule.Type == RuleType.Property
+                && (rule.Subject == noun || rule.Subject == Rule.NOUN_ALL))
                 properties.Add(rule.Complement);
         }
         return properties;
@@ -223,12 +225,15 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
 
     /// <summary>
     /// 查询指定名词是否拥有某属性
+    /// 同时检查ALL规则：ALL IS X 也算该名词拥有属性X
     /// </summary>
     public bool HasProperty(string noun, string property)
     {
         foreach (var rule in activeRules)
         {
-            if (rule.Subject == noun && rule.Type == RuleType.Property && rule.Complement == property)
+            if (rule.Type == RuleType.Property
+                && rule.Complement == property
+                && (rule.Subject == noun || rule.Subject == Rule.NOUN_ALL))
                 return true;
         }
         return false;
@@ -236,13 +241,15 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
 
     /// <summary>
     /// 查询指定名词的变换目标
+    /// 同时检查ALL规则：ALL IS X 也算该名词的变换目标
     /// </summary>
     public List<string> GetTransformTargets(string noun)
     {
         var targets = new List<string>();
         foreach (var rule in activeRules)
         {
-            if (rule.Subject == noun && rule.Type == RuleType.Transform)
+            if (rule.Type == RuleType.Transform
+                && (rule.Subject == noun || rule.Subject == Rule.NOUN_ALL))
                 targets.Add(rule.Complement);
         }
         return targets;

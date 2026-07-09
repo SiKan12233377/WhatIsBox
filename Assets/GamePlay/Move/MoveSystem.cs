@@ -364,6 +364,7 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
     /// 遍历所有格子，检查以下配对交互：
     /// - YOU + WIN → 触发胜利
     /// - YOU + DEFEAT → YOU被销毁
+    /// - YOU + LEVEL → YOU实体碰触LEVEL实体时，跳转到以LEVEL实体配置ID为关卡ID的关卡
     /// - HOT + MELT → MELT被销毁
     /// - OPEN + SHUT → 两者都被销毁
     /// - SINK + 任何 → 两者都被销毁（FLOAT免疫）
@@ -375,6 +376,7 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
     {
         var entitiesToDestroy = new HashSet<EmptyEntityBase>();
         bool hasWin = false;
+        int? levelTransitionId = null;
 
         foreach (var entity in GridManager.Instance.GetAllEntities())
         {
@@ -383,6 +385,7 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
 
             CheckYouWinInteraction(sameCellEntities, ref hasWin);
             CheckYouDefeatInteraction(sameCellEntities, entitiesToDestroy);
+            CheckYouLevelInteraction(sameCellEntities, ref levelTransitionId);
             CheckHotMeltInteraction(sameCellEntities, entitiesToDestroy);
             CheckOpenShutInteraction(sameCellEntities, entitiesToDestroy);
             CheckSinkInteraction(sameCellEntities, entitiesToDestroy);
@@ -397,6 +400,29 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
         if (hasWin)
         {
             LevelManager.Instance.TriggerWin();
+        }
+
+        // LEVEL传送优先级低于WIN，但高于普通交互
+        // 如果没有胜利，且有LEVEL传送，则执行关卡跳转
+        if (!hasWin && levelTransitionId.HasValue)
+        {
+            int targetId = levelTransitionId.Value;
+            var targetConfig = InfoDicManager.GetInfo<LevelConfig>(targetId);
+            if (targetConfig != null)
+            {
+                LevelManager.Instance.LoadLevel(targetId);
+                Debug.Log($"[MoveSystem] 跳转到关卡{targetId}: {targetConfig.LevelName}");
+            }
+            else
+            {
+                // 目标关卡不存在，重新加载当前关卡
+                var currentLevel = LevelManager.Instance.CurrentLevel;
+                if (currentLevel != null)
+                {
+                    Debug.Log($"[MoveSystem] LEVEL目标关卡{targetId}不存在，重新加载当前关卡");
+                    LevelManager.Instance.LoadLevel((int)currentLevel.GetId());
+                }
+            }
         }
     }
 
@@ -417,6 +443,52 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
             if (e.GetFeature<Feature_Win>() != null) hasWinLocal = true;
         }
         if (hasYou && hasWinLocal) hasWin = true;
+    }
+
+    /// <summary>
+    /// YOU + LEVEL 交互判定
+    /// 
+    /// 规则：当YOU实体与LEVEL实体在同一格子时，跳转到LEVEL实体标签Level_xxx中xxx指定的关卡
+    /// 例如：DOOR IS LEVEL，DOOR有标签"Level_500002" → YOU碰到DOOR时加载关卡500002
+    /// 
+    /// 设计要点：
+    /// - 从LEVEL实体的标签Level_xxx或Category Level_xxx中解析目标关卡ID
+    /// - 如果目标关卡配置不存在，重新加载当前关卡（回到起点）
+    /// - 优先级低于WIN：如果同时触发了WIN，则不执行LEVEL跳转
+    /// </summary>
+    private void CheckYouLevelInteraction(List<EmptyEntityBase> entities, ref int? levelTransitionId)
+    {
+        List<EmptyEntityBase> youEntities = null;
+        EmptyEntityBase levelEntity = null;
+        foreach (var e in entities)
+        {
+            if (e.GetFeature<Feature_You>() != null)
+            {
+                if (youEntities == null) youEntities = new List<EmptyEntityBase>();
+                youEntities.Add(e);
+            }
+            if (e.GetFeature<Feature_Level>() != null && levelEntity == null) levelEntity = e;
+        }
+        if (youEntities == null || levelEntity == null) return;
+
+        int targetLevelId = Feature_Level.ParseTargetLevelId(levelEntity);
+        if (targetLevelId > 0)
+        {
+            levelTransitionId = targetLevelId;
+            string youNames = string.Join(",", youEntities.ConvertAll(e => RuleApplier.GetEntityNoun(e)));
+            Debug.Log($"[MoveSystem] {youNames}(YOU) 碰触 {RuleApplier.GetEntityNoun(levelEntity)}(LEVEL) → 加载关卡{targetLevelId}");
+        }
+        else
+        {
+            // 没有有效的Level_xxx标签，重新加载当前关卡
+            var currentLevel = LevelManager.Instance.CurrentLevel;
+            if (currentLevel != null)
+            {
+                levelTransitionId = (int)currentLevel.GetId();
+                string youNames = string.Join(",", youEntities.ConvertAll(e => RuleApplier.GetEntityNoun(e)));
+                Debug.Log($"[MoveSystem] {youNames}(YOU) 碰触 {RuleApplier.GetEntityNoun(levelEntity)}(LEVEL) → 无目标关卡，重新加载当前关卡");
+            }
+        }
     }
 
     /// <summary>

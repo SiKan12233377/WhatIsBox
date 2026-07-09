@@ -255,13 +255,25 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
 
     /// <summary>
     /// 查找地图上所有指定名词类型的实体
+    /// 特殊处理：当noun为ALL时，返回所有非文字块实体
     /// </summary>
     private List<EmptyEntityBase> FindEntitiesByNoun(string noun)
     {
         var result = new List<EmptyEntityBase>();
         foreach (var entity in GridManager.Instance.GetAllEntities())
         {
-            if (GetEntityNoun(entity) == noun) result.Add(entity);
+            if (entity == null) continue;
+
+            if (noun == Rule.NOUN_ALL)
+            {
+                // ALL匹配所有非文字块实体（文字块自身不参与ALL规则）
+                if (entity.GetFeature<TextBlockFeature>() == null)
+                    result.Add(entity);
+            }
+            else if (GetEntityNoun(entity) == noun)
+            {
+                result.Add(entity);
+            }
         }
         return result;
     }
@@ -284,6 +296,7 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
 
     /// <summary>
     /// 为实体重新应用所有当前生效规则
+    /// 同时检查ALL规则：ALL IS X 也会应用到该实体
     /// </summary>
     private void ReapplyAllRulesForEntity(EmptyEntityBase entity)
     {
@@ -291,7 +304,7 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
         var allRules = RuleEngine.Instance.GetActiveRules();
         foreach (var rule in allRules)
         {
-            if (rule.Subject == noun)
+            if (rule.Subject == noun || rule.Subject == Rule.NOUN_ALL)
             {
                 ApplyRuleToEntity(entity, rule);
             }

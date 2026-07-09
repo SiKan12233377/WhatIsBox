@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 389d2734b59a45f4b82b8b1f48accf65, type: 3}
+  m_Name: EntityRoleConfig_100073
+  m_EditorClassIdentifier: 
+  Info:
+    rid: 8273664683918491660
+  references:
+    version: 2
+    RefIds:
+    - rid: 8273664683918491660
+      type: {class: EntityRoleConfig, ns: , asm: Assembly-CSharp}
+      data:
+        modSaveName: 
+        Icon: {fileID: 21300000, guid: 69018adef295eb44da27366ecd7c0f1c, type: 3}
+        CoreName: ROCK
+        LoreInfo: "\u5B9E\u4F53-ROCK"
+        ID: 100073
+        EntityRoleParefab: {fileID: 0}
+        DisplayColor: {r: 0, g: 1, b: 0, a: 1}
+        AnimatorController: {fileID: 9100000, guid: 52c487360e79360449adf426afddcbfb, type: 2}
+        Category:
+        - "\u5B9E\u4F53"
+        - ROCK
+        FeatureTypeName: Feature_None

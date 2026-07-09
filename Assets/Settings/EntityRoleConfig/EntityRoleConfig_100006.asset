@@ -31,4 +31,5 @@ MonoBehaviour:
         Category:
         - "\u5B9E\u4F53"
         - FLAG
+        - LEVEL_300002
         FeatureTypeName: Feature_None

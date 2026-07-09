@@ -88,6 +88,7 @@
     <Compile Include="Assets\GamePlay\Feature\Feature_Shut.cs" />
     <Compile Include="Assets\GamePlay\Move\MoveDirection.cs" />
     <Compile Include="Assets\Script\Manager\ManagerBaseCore.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Level.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Word.cs" />
     <Compile Include="Assets\GamePlay\Map\MapCellConfig.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Open.cs" />
