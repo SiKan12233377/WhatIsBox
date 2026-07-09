@@ -37,7 +37,8 @@ public class MainEditor : OdinMenuEditorWindow
         tree.Config.DrawSearchToolbar = true;
 
         // 占位节点：选中时才加载具体项
-        tree.Add("物品总览", new TableInfo("物品总览"));
+        var thingList = new TableInfo("物品总览");
+        tree.Add("物品总览", thingList);
 
         //懒加载
         tree.Selection.SelectionChanged += (obj) =>
@@ -51,6 +52,10 @@ public class MainEditor : OdinMenuEditorWindow
                     break;
             }
         };
+
+
+        //暂时不需要懒加载
+        LoadInfoByTag<EntityRoleConfig>(tree, thingList);
 
         return tree;
     }
