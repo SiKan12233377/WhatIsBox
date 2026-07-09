@@ -17,32 +17,1100 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: 9fd6e2dad1448e644845f920d6e96ed7
   m_SerializeEntries:
-  - m_GUID: 091078a194465814aa2691bb6e31fe31
-    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100001.asset
+  - m_GUID: 018a7121d6ce990418b066906a094a22
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200031.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 65ddb54e1ca5db049bffc311cb4d3074
-    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200001.asset
+  - m_GUID: 047b7af58efb1684cb24a43db6f68bad
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400019.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 80800f2c86a7824458640c249ca8fd58
-    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300001.asset
+  - m_GUID: 05188b4ab97cda945875352dca61ee4f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200017.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: a6565b7da11ace848a23f304ad76071e
-    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400001.asset
+  - m_GUID: 05d1439f4a093c44a9ad22e8a8c8c281
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100058.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: cd74f136f9b8a144a8eacc108c556f09
-    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100002.asset
+  - m_GUID: 06784812ade187c4f8b949a202b18fc7
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200029.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 08b374bdf676c6040ad5414b93fc7f1a
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200004.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 090055f2f319e204b8f2585608532915
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200030.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 09139f091d584724894fa220b284ae22
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100061.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0abf990a847e75642bda9862292e56d7
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200027.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0cd62b939b7950243ae70c82730673d4
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400026.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0fe1aee059ad7bc449d37811727e6c63
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400021.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 10320c2a152213d4a90ee4febce0a513
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200036.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 11af472910e6adf49b1655292e5e7fd8
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100017.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1354f0d33ed1a404cae1282eabeed998
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100011.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 136c4f0760ff0ff40b7d62b47b0dc6b9
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200038.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1407cf703d7687f4fa38567fe1101319
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200049.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 152f2abd302a45d44848e1e93f021115
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100020.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 16a73125f794b144b9687e08abc4234b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400022.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1726df9fdf68c9e4c88b1e0e7ec4ae46
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200013.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 17362f5457b232c41a4c5c679ee9a5a4
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100009.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 175d1a54340616a46b6f16d0310ffd60
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100018.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1ad65594c5596b1428e08c385de90dcf
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100031.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1af4bc1802235524da2d7232e56dbe87
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200056.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1b2bf356104f62249853a2382447633b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200069.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1c2f6147af4d1e14bbf23de763890a59
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200065.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1c49c7ec3a8f33d4b821fbf32e5af8c0
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200024.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1dfb5a038b9b37444a1c5864a1bfc09c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100016.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f30baaf5155e6943ae3f2c4969ec8bb
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100059.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 21c57e1f8c6728c4a899de75d976234e
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100028.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22ff22da1bdedbf45a6b84cfb16fd7ce
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200032.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 24c61075eb7c5de428b31cdaf169e2f3
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200019.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 286cda3a8c15b304fad73af19a2e69af
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200066.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 29aafcc3d6bcc7546beeb5bb0cae3a08
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100052.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2ad383f62f079474081b236b9493f29b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400012.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2b99d4122d979d143820b289ecf2dfcc
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100043.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2c007d53ea387a84a985bcbad607cbf1
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200003.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2dab0d380ff06b249a62b47ded1b185b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100023.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 301f357cad41449488e0b6fcd75e6fab
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200070.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 30a55a3180695274fafde7b179000f20
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100012.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 326e9c676a0eae742be71829e0794d8f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400020.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 351057c005c8fce4cbdc846c4ea7a9fa
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100035.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 36e94c5f4c5e7514f8a24b32e31ecd32
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200068.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 38f3b43a434d99b4897d297cbd4520ff
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100047.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 390ca862e41aa664a9111c9cd055fca2
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100029.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 398b60952dd89004b8d3d11d43dd40a2
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200067.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3b37e45c87c9f1b4d9ecc175fd5de5a0
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200059.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3d44a0bafaf0fdb4e9645adba73b1725
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400006.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3e4e39a4c2bed43438fee83fb89742a4
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400009.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4105a05a25d017d4aa56c5fc20735ae8
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100042.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 412422ae7e5ac15459cc1655655d5fb2
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100038.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 41c7ced4d8d720a4282990b952b5882c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400030.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4301473b89707b34bb7adf222e734a99
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200028.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 43d918060aaa9d54fbf4795cc6f48ae9
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200048.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 43ed25390cf91e64ca00fa34a315c6cb
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200052.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 45bdb642a2c87d149aad8890abd6cd13
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100033.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4950159cfc9feda44805c484980445ce
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400031.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4a0f0aebccda6d64cb40a91622160af7
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200006.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4b876d549afd0774babe4c5e0c0542cf
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100068.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4c76506acacb9234db655474ded0d6e9
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400014.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4cf54a51aa7c9404b825f26d2e771d4b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100026.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4efb18751824bed49aea9bdeed04c6d8
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400005.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4f01b881042cfc34299d7d291550cdb3
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100021.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 50c5dddfbfc229041a8d89eb66f7c480
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200047.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 52fb5d99a7466f94495ce71c93113bd1
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100010.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 532ca4722e1bdf447a959f8366de5d23
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100039.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 53d97870211c1194993ccd8bef188f18
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100040.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 547ed42486acdf44982ba8c41a1e9475
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200018.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 54810d00d1558ef4eb188018f59e3b04
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100041.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 579d3ff426cb63d43bf2cf81478d7615
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400008.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 57b42b7da164292489106e69ab6b8c4f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200042.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5a1ab3d1d83f636408a069e981fe0c02
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100032.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5ad40c5e1afc602459e3d46fefb17cec
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200009.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5d65079d87085e14dae341a124be540f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200061.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5e6fddf2048284846a584b095f10269e
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200035.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5e8fb72a257369741ac4d87aff6f021e
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200002.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 623f1c30b9ed75a4e8f0ff7c35395b7b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300008.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6395c375afa8084439754cfd1ca0384f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100007.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 64869ebee150505448624cc7d5754f71
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100065.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 64a59d7f2f6c7644488b1424bc227731
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100036.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 657018c60c4ded84caec1259cd628cee
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200021.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 66e137819c7ce664ba38ac948a9b2284
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200023.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6feecd8a5867ae24e8765fc8c40c8c7a
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400028.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7065a1786244ffb4690945b23426de59
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200045.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 741447702ca092c46beb288cfa511c1c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400023.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 75cf6d293620673428269445834c790b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400029.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 766357fc7b8ccab46952c9dff7737c1f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300003.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 77a867e00bfe9ba40b5930c2a7cfbb95
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400004.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7bb2a4262c44e8949a16a2c481ea76d1
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200062.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8316420afd4be4a4c93d25a0f9cb27e1
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100008.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 836074c190b643e4aa989c67b9132621
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300004.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8397a95635b95d94490179839be5ca65
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200063.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 83dbdcc586fe0e14b87eb972cc0c933a
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400003.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8430f1114974878409945ed2d6ee646f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200008.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 84398aacf1de3db47bd1d1a5721c3e2b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300006.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8474de77ebb6403479fbaedc59224a26
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200014.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 85f0e0c7d51e1dc4898ad297d4582c72
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200016.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8703c859f53cfc04c959c474b701e41c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200055.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8ab6b68f468accb4d9d78536512f1339
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200025.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8cce5949a35fe9b4d833d0a577701f8b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100025.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 90ad77cc38044bd44ad1d54e95a90120
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100003.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 910d72136dbbe484d9636f556188ce3c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200037.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 91cb03bde10808747af56e34773044d1
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100069.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 92ae0ee53afc4064ba3850c9a334991e
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100022.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 96a029674d928204a9d74fd150159183
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200071.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 983d6336ad1ea8345a023e47ff5c64d1
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400015.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 984b972ac0c142e4c9f8b1794b0ee04c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200064.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9a879d681b2da4745be0c8c322e76778
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400025.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c872a31b5cecd946b0c9d2880b4233f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300005.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9f207cd2fc8f8734e871304804879ec7
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100045.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a147a9d4fee614e4c81c50d7898e0e56
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100014.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a173b038afaedc14eb8dd0897fd4ce9d
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100015.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a1c9045f103bc614a9174e288d11a3ef
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100067.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a2cf71f8b6811cb4da9a732d30963176
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100056.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a32ee24cbb33a5e4da5054e0c70a1f0b
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400010.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a383fc69730a85f458c6ea2d7894f020
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100037.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a66b7ea8662033d45a3942d4c81fca0e
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400011.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a7f00617b355dbd4b92a653256de98ee
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100054.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a7f9dbb4fa25362468060027199d12ac
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200026.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aa1b3e00e4e3f824b9161f7c8f119502
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300012.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aa299e4816480b146ae4cb4ae1f37a65
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100013.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ad8d0f368349d4d46b2217a17756341a
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400032.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aefd961b5a628454f89bdc3209fdd1a0
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100063.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b058869fd47a1094d971107bd10bd3f5
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200060.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b2b24fff8e0e4b640829fe6ac6940658
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200040.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b32455fa45a9e674c89edcfdc0263d08
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100049.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b48fe4d4c104f8e4b8943eadae4b4c4e
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200043.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b4920792501d0a249966ba950f17e59e
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100072.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b5463429683115c439689a2471b80b06
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400007.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b96a7e6ad914f534fa4b84eab952ef39
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100030.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ba771b25adc3b3a4389afba489ff3778
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200039.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bac24b92383b5fe49a9e5df44073fd47
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200010.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bc86c453cf0228d4b81a0a0c4eea965f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200020.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bd106da40a968ef4c808d59b489eb328
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100034.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: be07066e683649f47af975ed8961958d
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100050.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: be50e7ff739df214197e4972f7b3704f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200054.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bef5f097794b2f145b5cea738c4b6ea0
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100064.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bfe92849d75a4ee4886893d922b37167
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200051.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c0bc4a539cd80f543aa60554683f48a5
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100048.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c1cf54f20b0cf1c40b03365cd081c707
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100006.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c5b09e3d664bf014795726ae2b857db1
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200033.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c70415361b685b7458e375d2962c93d3
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300011.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c74fd8d42fc2f7643bfb7988b6e13155
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100046.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c932bde33bdf86b4284d423247599f97
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100005.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ca3354f82d89f664a85f1b790943519a
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100071.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: caccda4431eab2647ad7b0fef7d92d67
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100057.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: caecd44fcbde0a349b9d61547afb4e5c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100066.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cb248eca18c4ca9488f4cf9870451a78
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300007.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cf2fb7bafdee777438e2b4b98fbd3886
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200058.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cfa7c066d12de034496ff4e5a184af16
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100070.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d0ea772536a91c54cbfe0e4b51bf6cd2
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200005.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d433db2970321094a8f3f96f7e4a62a9
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400016.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d53230fb3c1771d47a399f84f2f51219
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200046.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d5a2e4583ab766d4ebb801243857e381
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200050.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d97fe8be4a9162a409dae559a9a56cf7
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100053.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dadc6f1ee37e7c54ba3a347360c90485
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100051.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db73517349589ed4d9012886c39f99a4
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200041.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db737c0e818be1d47b7b532a3b13f3d9
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400033.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dd65e1a152048134885b5174ae7e26b4
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200012.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ddcb941b63a515c4ea5b3a0980ffc336
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400018.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e1c60adc946837f4bb521521885127e7
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100044.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e29186aa1bde41448bed37db56996b79
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100004.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e2c35fefe41f8e3499621e5d7214fe7f
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400017.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e373901fc023ec34e83462aca7d38aeb
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400002.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e3779ae43ba95af498db51ee00f46311
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400024.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e3b37dc7ca00c0c4d8728ed85e4ffe47
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300002.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e8958d984bddd2f458208a419d071c5c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200015.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e8b5e076f450dfa40837e3771268b556
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400013.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e9ee631bce965d44198c889dac8fe5bf
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100062.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ec832941b2b9a724e9278cb35024446a
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100060.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ec8414b55dbb62845ba762d68b82bf71
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100024.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ecc48ce8d60e88a45947e67b24d9b7ad
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200057.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: edb096a6317d47045bdad35f859144af
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300009.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ef0e72c1811ce5741a1f9121ab1db882
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100027.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f09c172236157394c8802273c1c407c3
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200053.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f111d06020e98dc4293797dc1b00e512
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200044.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f25a2fc9f8d4c7546b780f8a05f4e655
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300010.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f2c2e4601998fd34caead5f0c9c6cbd6
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200034.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f35287bae5c8d2d47a2fbf82d2e14412
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200011.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f4e48edb0a57e294286b750b6f029446
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100055.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f8acffd1cd150dd4a963753528f1cd22
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_400027.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f9aac614f3469214480f5cee5dc5cbfc
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100019.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fb87d9848f5c0e749b7643683f15c7c0
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200022.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fbd9a96d5b411f243bb01b02a5b3323c
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_200007.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - EntityRoleConfig

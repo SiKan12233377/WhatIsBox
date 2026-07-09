@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 389d2734b59a45f4b82b8b1f48accf65, type: 3}
+  m_Name: EntityRoleConfig_200043
+  m_EditorClassIdentifier: 
+  Info:
+    rid: 8273664676219584829
+  references:
+    version: 2
+    RefIds:
+    - rid: 8273664676219584829
+      type: {class: EntityRoleConfig, ns: , asm: Assembly-CSharp}
+      data:
+        modSaveName: 
+        Icon: {fileID: 0}
+        CoreName: TEXT_ROBOT
+        LoreInfo: "\u6587\u5B57\u5757-\u540D\u8BCD-ROBOT"
+        ID: 200043
+        EntityRoleParefab: {fileID: 0}
+        DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+        Category:
+        - "\u6587\u5B57"
+        - "\u6587\u5B57/\u540D\u8BCD"
+        - "\u6587\u5B57/\u540D\u8BCD/ROBOT"
+        FeatureTypeName: Feature_None

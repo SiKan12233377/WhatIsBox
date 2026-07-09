@@ -66,6 +66,7 @@
   <ItemGroup>
     <Compile Include="Assets\Tools\Serialization\Editor\MainEditor.cs" />
     <Compile Include="Assets\GamePlay\Map\Editor\LevelEditorWindow.cs" />
+    <Compile Include="Assets\GamePlay\Entity\Editor\BabaEntityConfigGenerator.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">
