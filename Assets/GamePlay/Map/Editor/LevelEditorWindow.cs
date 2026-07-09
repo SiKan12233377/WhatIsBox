@@ -193,6 +193,7 @@ public class LevelEditorWindow : EditorWindow
 
         EditorGUILayout.Space(4);
         EditorGUILayout.LabelField($"画笔: {GetBrushName()}", EditorStyles.helpBox);
+        EditorGUILayout.LabelField("左键放置 | 中键吸取 | 右键擦除", EditorStyles.miniLabel);
 
         EditorGUILayout.Space(4);
 
@@ -367,15 +368,24 @@ public class LevelEditorWindow : EditorWindow
                     Color cellColor = GetCellColor(entities);
                     EditorGUI.DrawRect(cellRect, cellColor);
 
-                    var nameStyle = new GUIStyle(EditorStyles.miniLabel)
+                    // 优先使用Icon预览图，无Icon时回退到文字
+                    Texture2D iconPreview = GetCellIconPreview(entities);
+                    if (iconPreview != null)
                     {
-                        alignment = TextAnchor.MiddleCenter,
-                        fontSize = Mathf.Max(7, cellSize / 8),
-                        normal = { textColor = Color.white }
-                    };
+                        GUI.DrawTexture(cellRect, iconPreview, ScaleMode.ScaleToFit);
+                    }
+                    else
+                    {
+                        var nameStyle = new GUIStyle(EditorStyles.miniLabel)
+                        {
+                            alignment = TextAnchor.MiddleCenter,
+                            fontSize = Mathf.Max(7, cellSize / 8),
+                            normal = { textColor = Color.white }
+                        };
 
-                    string label = GetCellLabel(entities);
-                    GUI.Label(cellRect, label, nameStyle);
+                        string label = GetCellLabel(entities);
+                        GUI.Label(cellRect, label, nameStyle);
+                    }
                 }
                 else
                 {
@@ -387,13 +397,13 @@ public class LevelEditorWindow : EditorWindow
 
     /// <summary>
     /// 处理网格鼠标输入
+    /// 左键：放置画笔 | 中键：吸取格子实体为画笔 | 右键：擦除格子
     /// </summary>
     private void HandleGridInput(Rect rect)
     {
         Event e = Event.current;
 
         if (e.type != EventType.MouseDown) return;
-        if (e.button != 0) return;
 
         float startX = rect.x + 20;
         float startY = rect.y + 20;
@@ -410,7 +420,36 @@ public class LevelEditorWindow : EditorWindow
 
         int gridY = mapHeight - 1 - displayY;
 
-        if (ApplyBrush(gridX, gridY))
+        bool changed = false;
+
+        if (e.button == 0)
+        {
+            // 左键：放置画笔
+            changed = ApplyBrush(gridX, gridY);
+        }
+        else if (e.button == 1)
+        {
+            // 右键：擦除格子最后一个实体
+            var cell = gridData[gridY][gridX];
+            if (cell.Count > 0)
+            {
+                cell.RemoveAt(cell.Count - 1);
+                changed = true;
+            }
+        }
+        else if (e.button == 2)
+        {
+            // 中键：吸取格子中第一个实体为画笔
+            var cell = gridData[gridY][gridX];
+            if (cell.Count > 0)
+            {
+                brushEntityConfigId = cell[cell.Count - 1];
+                editMode = EditMode.Place;
+                changed = true;
+            }
+        }
+
+        if (changed)
         {
             e.Use();
             needsRepaint = true;
@@ -864,6 +903,23 @@ public class LevelEditorWindow : EditorWindow
     }
 
     /// <summary>
+    /// 获取格子中第一个有Icon的实体的精灵预览图，用于网格内图标显示
+    /// 使用AssetPreview获取单个精灵预览，而非Icon.texture（图集模式下.texture会返回整张图集）
+    /// </summary>
+    private Texture2D GetCellIconPreview(List<int> entityIds)
+    {
+        foreach (var id in entityIds)
+        {
+            var config = DataDict<EntityRoleConfig>.IdToData.TryGetValue(id, out var c) ? c as EntityRoleConfig : null;
+            if (config == null || config.Icon == null) continue;
+
+            var preview = AssetPreview.GetAssetPreview(config.Icon);
+            if (preview != null) return preview;
+        }
+        return null;
+    }
+
+    /// <summary>
     /// 获取格子的显示文本
     /// </summary>
     private string GetCellLabel(List<int> entityIds)
@@ -874,7 +930,10 @@ public class LevelEditorWindow : EditorWindow
             var config = DataDict<EntityRoleConfig>.IdToData.TryGetValue(id, out var c) ? c as EntityRoleConfig : null;
             if (config != null)
             {
-                string displayName = config.CoreName.Length > 4 ? config.CoreName.Substring(0, 4) : config.CoreName;
+                // 提取显示名：TEXT_BABA → BABA，无下划线则原样显示
+                string coreName = config.CoreName;
+                int lastUnderscore = coreName.LastIndexOf('_');
+                string displayName = lastUnderscore >= 0 ? coreName.Substring(lastUnderscore + 1) : coreName;
                 names.Add(displayName);
             }
         }
