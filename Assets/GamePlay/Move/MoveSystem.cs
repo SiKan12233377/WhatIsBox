@@ -43,6 +43,12 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
         GridManager.Instance.MoveEntityTo(entity, targetPos);
         GridManager.Instance.SyncEntityWorldPos(entity);
 
+        // YOU实体移动时切换方向动画
+        if (entity.GetFeature<Feature_You>() != null && entity.SelfVisual != null)
+        {
+            entity.SelfVisual.PlayDirectionAnimation(direction);
+        }
+
         if (textBlockMoved)
         {
             RuleEngine.Instance.RescanRules();

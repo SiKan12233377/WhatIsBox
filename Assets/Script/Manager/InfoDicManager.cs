@@ -25,12 +25,9 @@ public class InfoDicManager : ManagerBaseCore<InfoDicManager>
     {
         if (ThingListIdToThing.Count > 0) return ThingListIdToThing;//如果已经初始化过了就不需要再生成了
 
-        Debug.LogWarning("重载数据" );
-        //ReLoadAllInfoOneType<BuildTypeBase.BuildData>();
-        //ReLoadAllInfoOneType<CraftingMapOneInfo>();
-        //ReLoadAllInfoOneType<ItemBase>();
-        ReLoadAllInfoOneType<MapCellConfig>();
-        ReLoadAllInfoOneType<LevelConfig>();
+        Debug.LogWarning("重载数据");
+        // ReLoadAllInfoOneType<MapCellConfig>();
+        // ReLoadAllInfoOneType<LevelConfig>();
 
         return ThingListIdToThing;
     }
@@ -40,7 +37,7 @@ public class InfoDicManager : ManagerBaseCore<InfoDicManager>
     /// 泛型静态类，替换掉字典的类型查找
     /// </summary>
     /// <typeparam name="T"></typeparam>
-    static class SaveCache<T> where T : ISaveDataSerialization,new()
+    static class SaveCache<T> where T : ISaveDataSerialization, new()
     {
         /// <summary>
         /// 该数据是否是脏的,需要重新获取
@@ -53,7 +50,7 @@ public class InfoDicManager : ManagerBaseCore<InfoDicManager>
         {
             get
             {
-                if (!ThingListIdToThing.ContainsKey(typeof(T))||
+                if (!ThingListIdToThing.ContainsKey(typeof(T)) ||
                     IsDir
                     )
                 {
@@ -132,7 +129,7 @@ public class InfoDicManager : ManagerBaseCore<InfoDicManager>
     /// </summary>
     public static void SetDir(string dirClassName)
     {
-        foreach(var item in ThingListIdToThing.Keys)
+        foreach (var item in ThingListIdToThing.Keys)
         {
             Debug.Log($"{dirClassName}类数据脏了，检测：{item.ToString()}");
             if (item.ToString() == dirClassName)

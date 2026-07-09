@@ -66,7 +66,7 @@ public static class BabaAnimationGenerator
                 if (frames.Count > 0)
                 {
                     string clipName = row == 1 ? $"BABA_{directions[dir]}" : $"BABA_{directions[dir]}_{row}";
-                    CreateAnimationClip(clipName, frames, 8);
+                    CreateAnimationClip(clipName, frames, 8, false);
                     count++;
                 }
             }
@@ -119,7 +119,7 @@ public static class BabaAnimationGenerator
 
             string entityName = kv.Key.TrimEnd('1', '2', '3', '4', '5', '6', '7', '8', '9', '0');
             string clipName = entityName + "_Idle";
-            CreateAnimationClip(clipName, kv.Value, 6);
+            CreateAnimationClip(clipName, kv.Value, 6, true);
             count++;
 
             CreateAnimatorController(entityName, new[] { "Idle" });
@@ -185,7 +185,7 @@ public static class BabaAnimationGenerator
             .ToArray();
     }
 
-    private static void CreateAnimationClip(string clipName, List<Sprite> frames, int sampleRate)
+    private static void CreateAnimationClip(string clipName, List<Sprite> frames, int sampleRate, bool loop)
     {
         string path = AnimOutput + clipName + ".anim";
 
@@ -199,7 +199,7 @@ public static class BabaAnimationGenerator
         var clip = new AnimationClip
         {
             frameRate = sampleRate,
-            wrapMode = WrapMode.Loop
+            wrapMode = loop ? WrapMode.Loop : WrapMode.Once
         };
 
         var curveBinding = new EditorCurveBinding
@@ -220,8 +220,13 @@ public static class BabaAnimationGenerator
         }
 
         AnimationUtility.SetObjectReferenceCurve(clip, curveBinding, keyframes);
+
+        var settings = AnimationUtility.GetAnimationClipSettings(clip);
+        settings.loopTime = loop;
+        AnimationUtility.SetAnimationClipSettings(clip, settings);
+
         AssetDatabase.CreateAsset(clip, path);
-        Debug.Log($"[BabaAnimGenerator] 创建动画: {clipName} ({frames.Count}帧)");
+        Debug.Log($"[BabaAnimGenerator] 创建动画: {clipName} ({frames.Count}帧, {(loop ? "循环" : "单次")})");
     }
 
     private static void CreateAnimatorController(string entityName, string[] stateNames)

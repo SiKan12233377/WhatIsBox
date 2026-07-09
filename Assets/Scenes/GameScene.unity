@@ -360,6 +360,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5478260215008846796, guid: 47341b77adcea2c43bc7084d025474b9, type: 3}
+      propertyPath: core.Info.AutoLoadLevelId
+      value: 300002
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

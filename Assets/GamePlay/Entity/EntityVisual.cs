@@ -125,22 +125,43 @@ public class EntityVisual : MonoBehaviour
 
     #region 动画控制
     /// <summary>
+    /// 缓存的Animator引用，SetupAnimator时赋值
+    /// </summary>
+    private Animator cachedAnimator;
+
+    /// <summary>
     /// 根据配置设置Animator，有AnimatorController时自动挂载并播放
     /// </summary>
     private void SetupAnimator(EntityRoleConfig roleConfig)
     {
         if (roleConfig.AnimatorController == null) return;
 
-        var animator = GetComponentInChildren<Animator>();
-        if (animator == null)
+        var target = spriteRenderer != null ? spriteRenderer.gameObject : gameObject;
+        cachedAnimator = target.GetComponent<Animator>();
+        if (cachedAnimator == null)
         {
-            var animObj = new GameObject("Animator");
-            animObj.transform.SetParent(transform, false);
-            animator = animObj.AddComponent<Animator>();
+            cachedAnimator = target.AddComponent<Animator>();
         }
 
-        animator.runtimeAnimatorController = roleConfig.AnimatorController;
-        animator.Play(0);
+        cachedAnimator.runtimeAnimatorController = roleConfig.AnimatorController;
+        cachedAnimator.Play(0);
+    }
+
+    /// <summary>
+    /// 切换到目标方向的动画状态（如BABA移动时切换Right/Up/Left/Down）
+    /// 如果Animator中没有对应状态则忽略
+    /// </summary>
+    public void PlayDirectionAnimation(MoveDirection direction)
+    {
+        if (cachedAnimator == null) return;
+
+        string stateName = direction.ToString();
+        int stateHash = UnityEngine.Animator.StringToHash(stateName);
+
+        if (cachedAnimator.HasState(0, stateHash))
+        {
+            cachedAnimator.Play(stateHash, 0, 0f);
+        }
     }
     #endregion
 
