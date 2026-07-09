@@ -11,7 +11,7 @@ using UnityEngine;
 public class LevelEditorWindow : EditorWindow
 {
     #region 菜单入口
-    [MenuItem("Tools/关卡编辑器")]
+    [MenuItem("Tools/关卡/关卡编辑器")]
     public static void OpenWindow()
     {
         var window = GetWindow<LevelEditorWindow>("关卡编辑器");

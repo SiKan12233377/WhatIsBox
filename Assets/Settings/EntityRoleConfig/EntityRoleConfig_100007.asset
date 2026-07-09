@@ -31,5 +31,4 @@ MonoBehaviour:
         Category:
         - "\u5B9E\u4F53"
         - WALL
-        - LEVEL_300003
         FeatureTypeName: Feature_None

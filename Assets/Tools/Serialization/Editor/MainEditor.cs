@@ -157,6 +157,11 @@ public class MainEditor : OdinMenuEditorWindow
                 LevelEditorWindow.OpenWindow();
             }
 
+            if (SirenixEditorGUI.ToolbarButton(new GUIContent("关卡映射")))
+            {
+                EntityLevelEditorWindow.OpenWindow();
+            }
+
             GUILayout.Space(10);
 
             // 物品创建

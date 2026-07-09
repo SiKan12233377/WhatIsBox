@@ -56,7 +56,7 @@ public class BabaAssetImporterWindow : EditorWindow
     #endregion
 
     #region 窗口初始化
-    [MenuItem("Tools/Baba相关脚本/美术资产导入")]
+    [MenuItem("Tools/美术资产导入")]
     public static void ShowWindow()
     {
         var window = GetWindow<BabaAssetImporterWindow>("Baba资产导入");

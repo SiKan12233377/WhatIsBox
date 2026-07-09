@@ -65,6 +65,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Assets\Tools\Serialization\Editor\MainEditor.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Editor\EntityLevelEditorWindow.cs" />
     <Compile Include="Assets\Script\Editor\BabaAssetImporterWindow.cs" />
     <Compile Include="Assets\Script\Editor\BabaEntityConfigGenerator.cs" />
     <Compile Include="Assets\Script\Editor\BabaAnimationGenerator.cs" />

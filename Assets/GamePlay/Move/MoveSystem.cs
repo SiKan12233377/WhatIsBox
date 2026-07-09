@@ -471,6 +471,10 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
         }
         if (youEntities == null || levelEntity == null) return;
 
+        // 同一个对象不会自己触发自己的LEVEL（如BABA IS YOU AND LEVEL时，BABA不会触发自身的LEVEL）
+        youEntities.RemoveAll(e => e == levelEntity);
+        if (youEntities.Count == 0) return;
+
         int targetLevelId = Feature_Level.ParseTargetLevelId(levelEntity);
         if (targetLevelId > 0)
         {
