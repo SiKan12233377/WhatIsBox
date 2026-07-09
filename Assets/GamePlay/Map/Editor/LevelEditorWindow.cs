@@ -27,6 +27,9 @@ public class LevelEditorWindow : EditorWindow
     /// <summary>关卡名称</summary>
     private string levelName = "新关卡";
 
+    /// <summary>关卡描述</summary>
+    private string levelDescription = "";
+
     /// <summary>地图宽度</summary>
     private int mapWidth = 12;
 
@@ -50,9 +53,6 @@ public class LevelEditorWindow : EditorWindow
 
     /// <summary>是否显示坐标</summary>
     private bool showCoordinates = true;
-
-    /// <summary>是否显示规则预览</summary>
-    private bool showRulePreview = true;
 
     /// <summary>延迟重绘标记，避免OnGUI内直接调用Repaint导致死循环</summary>
     private bool needsRepaint;
@@ -146,19 +146,16 @@ public class LevelEditorWindow : EditorWindow
     {
         wantsMouseMove = false;
 
-        // 上方主区域占据剩余空间
+        // 主区域占据剩余空间
         Rect mainArea = EditorGUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
 
         DrawLeftPanel();
 
         DrawCenterGrid();
 
-        if (showRulePreview) DrawRightPanel();
+        DrawRightPanel(); // 始终显示规则面板
 
         EditorGUILayout.EndHorizontal();
-
-        // 底部工具栏固定在窗口底部
-        DrawBottomToolbar();
 
         if (needsRepaint)
         {
@@ -268,7 +265,7 @@ public class LevelEditorWindow : EditorWindow
     {
         EditorGUILayout.BeginVertical("box", GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
 
-        EditorGUILayout.LabelField("地图编辑区", EditorStyles.boldLabel);
+        DrawTopToolbar();
 
         gridScrollPos = EditorGUILayout.BeginScrollView(gridScrollPos);
 
@@ -642,33 +639,16 @@ public class LevelEditorWindow : EditorWindow
     }
     #endregion
 
-    #region 底部工具栏
+    #region 顶部工具栏
     /// <summary>
-    /// 绘制底部工具栏
+    /// 绘制顶部工具栏（关卡信息+操作按钮+地图设置）
     /// </summary>
-    private void DrawBottomToolbar()
+    private void DrawTopToolbar()
     {
-        EditorGUILayout.BeginHorizontal("box");
+        EditorGUILayout.BeginVertical("box");
 
-        EditorGUILayout.LabelField("地图尺寸:", GUILayout.Width(60));
-        mapWidth = EditorGUILayout.IntField(mapWidth, GUILayout.Width(40));
-        EditorGUILayout.LabelField("x", GUILayout.Width(12));
-        mapHeight = EditorGUILayout.IntField(mapHeight, GUILayout.Width(40));
-
-        if (GUILayout.Button("应用尺寸", GUILayout.Width(70)))
-        {
-            ResizeGrid();
-        }
-
-        GUILayout.Space(20);
-
-        EditorGUILayout.LabelField("格子:", GUILayout.Width(36));
-        cellSize = EditorGUILayout.IntSlider(cellSize, 20, 80, GUILayout.Width(120));
-
-        showCoordinates = EditorGUILayout.Toggle("坐标", showCoordinates, GUILayout.Width(60));
-        showRulePreview = EditorGUILayout.Toggle("规则", showRulePreview, GUILayout.Width(60));
-
-        GUILayout.Space(20);
+        #region 第一行：操作按钮
+        EditorGUILayout.BeginHorizontal();
 
         if (GUILayout.Button("新建关卡", GUILayout.Width(70)))
         {
@@ -691,6 +671,43 @@ public class LevelEditorWindow : EditorWindow
         }
 
         EditorGUILayout.EndHorizontal();
+        #endregion
+
+        #region 第二行：关卡信息
+        EditorGUILayout.BeginHorizontal();
+
+        EditorGUILayout.LabelField("关卡名:", GUILayout.Width(48));
+        levelName = EditorGUILayout.TextField(levelName, GUILayout.Width(120));
+        EditorGUILayout.LabelField("描述:", GUILayout.Width(36));
+        levelDescription = EditorGUILayout.TextArea(levelDescription, GUILayout.Height(40));
+
+        EditorGUILayout.EndHorizontal();
+        #endregion
+
+        #region 第三行：地图设置
+        EditorGUILayout.BeginHorizontal();
+
+        EditorGUILayout.LabelField("尺寸:", GUILayout.Width(36));
+        mapWidth = EditorGUILayout.IntField(mapWidth, GUILayout.Width(40));
+        EditorGUILayout.LabelField("x", GUILayout.Width(12));
+        mapHeight = EditorGUILayout.IntField(mapHeight, GUILayout.Width(40));
+
+        if (GUILayout.Button("应用", GUILayout.Width(50)))
+        {
+            ResizeGrid();
+        }
+
+        GUILayout.Space(10);
+
+        EditorGUILayout.LabelField("格子:", GUILayout.Width(36));
+        cellSize = EditorGUILayout.IntSlider(cellSize, 20, 80, GUILayout.Width(120));
+
+        showCoordinates = EditorGUILayout.ToggleLeft("坐标", showCoordinates, GUILayout.Width(50));
+
+        EditorGUILayout.EndHorizontal();
+        #endregion
+
+        EditorGUILayout.EndVertical();
     }
     #endregion
 
@@ -739,6 +756,7 @@ public class LevelEditorWindow : EditorWindow
     {
         editingLevelId = -1;
         levelName = "新关卡";
+        levelDescription = "";
         mapWidth = 12;
         mapHeight = 10;
         InitGrid();
@@ -761,6 +779,7 @@ public class LevelEditorWindow : EditorWindow
         {
             ID = editingLevelId,
             LevelName = levelName,
+            LoreInfo = levelDescription,
             MapWidth = mapWidth,
             MapHeight = mapHeight,
         };
@@ -829,6 +848,7 @@ public class LevelEditorWindow : EditorWindow
 
         editingLevelId = levelConfig.ID;
         levelName = levelConfig.LevelName;
+        levelDescription = levelConfig.LoreInfo;
         mapWidth = levelConfig.MapWidth;
         mapHeight = levelConfig.MapHeight;
         InitGrid();
