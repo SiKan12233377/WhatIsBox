@@ -19,11 +19,13 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         base.Awake();
         MainManagerCore.LevelLoadEndEventHandler += OnSceneEntered;
         Camera.onPostRender += OnCameraPostRender;
+        EventCenter.GlobalEventManager.AddListener(MapEventType.LevelWin, OnLevelWin);
     }
     private void OnDestroy()
     {
         MainManagerCore.LevelLoadEndEventHandler -= OnSceneEntered;
         Camera.onPostRender -= OnCameraPostRender;
+        EventCenter.GlobalEventManager.RemoveListener(MapEventType.LevelWin, OnLevelWin);
     }
     private void OnSceneEntered()
     {
@@ -104,6 +106,96 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
             MoveSystem.Instance.HandlePlayerInput(MoveDirection.Right);
         }
     }
+
+    #region 通关UI
+    /// <summary>通关UI的Canvas</summary>
+    private GameObject winCanvasGo;
+
+    /// <summary>
+    /// 关卡胜利回调：弹出通关UI，3秒后跳转到300001关卡
+    /// </summary>
+    private void OnLevelWin()
+    {
+        ShowWinUI();
+        StartCoroutine(DelayedLoadLevel(300001, 3f));
+    }
+
+    /// <summary>
+    /// 创建并显示通关UI
+    /// </summary>
+    private void ShowWinUI()
+    {
+        if (winCanvasGo != null) return;
+
+        winCanvasGo = new GameObject("WinCanvas");
+        var canvas = winCanvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        winCanvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
+        winCanvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+
+        // 半透明黑色背景
+        var bgObj = new GameObject("Background");
+        bgObj.transform.SetParent(winCanvasGo.transform, false);
+        var bgImage = bgObj.AddComponent<UnityEngine.UI.Image>();
+        bgImage.color = new Color(0, 0, 0, 0.6f);
+        var bgRect = bgImage.GetComponent<RectTransform>();
+        bgRect.anchorMin = Vector2.zero;
+        bgRect.anchorMax = Vector2.one;
+        bgRect.sizeDelta = Vector2.zero;
+
+        // 通关文字
+        var textObj = new GameObject("WinText");
+        textObj.transform.SetParent(winCanvasGo.transform, false);
+        var textComp = textObj.AddComponent<UnityEngine.UI.Text>();
+        textComp.text = "通关！";
+        textComp.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        textComp.fontSize = 60;
+        textComp.color = Color.white;
+        textComp.alignment = TextAnchor.MiddleCenter;
+        var textRect = textComp.GetComponent<RectTransform>();
+        textRect.anchorMin = new Vector2(0.5f, 0.5f);
+        textRect.anchorMax = new Vector2(0.5f, 0.5f);
+        textRect.sizeDelta = new Vector2(400, 120);
+        textRect.anchoredPosition = Vector2.zero;
+
+        // 倒计时文字
+        var countdownObj = new GameObject("CountdownText");
+        countdownObj.transform.SetParent(winCanvasGo.transform, false);
+        var countdownComp = countdownObj.AddComponent<UnityEngine.UI.Text>();
+        countdownComp.text = "3秒后返回主关卡...";
+        countdownComp.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        countdownComp.fontSize = 28;
+        countdownComp.color = new Color(0.8f, 0.8f, 0.8f, 1f);
+        countdownComp.alignment = TextAnchor.MiddleCenter;
+        var countdownRect = countdownComp.GetComponent<RectTransform>();
+        countdownRect.anchorMin = new Vector2(0.5f, 0.5f);
+        countdownRect.anchorMax = new Vector2(0.5f, 0.5f);
+        countdownRect.sizeDelta = new Vector2(400, 60);
+        countdownRect.anchoredPosition = new Vector2(0, -80);
+    }
+
+    /// <summary>
+    /// 延迟加载关卡
+    /// </summary>
+    private IEnumerator DelayedLoadLevel(int levelId, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        HideWinUI();
+        LevelManager.Instance.LoadLevel(levelId);
+    }
+
+    /// <summary>
+    /// 隐藏并销毁通关UI
+    /// </summary>
+    private void HideWinUI()
+    {
+        if (winCanvasGo != null)
+        {
+            Destroy(winCanvasGo);
+            winCanvasGo = null;
+        }
+    }
+    #endregion
 }
 [System.Serializable]
 public class MainManager_InGameCore : ManagerBaseCore<MainManager_InGameCore>

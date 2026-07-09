@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: LevelConfig_300002
   m_EditorClassIdentifier: 
   Info:
-    rid: 8273664688014753793
+    rid: 8273664688014753796
   references:
     version: 2
     RefIds:
-    - rid: 8273664688014753793
+    - rid: 8273664688014753796
       type: {class: LevelConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
@@ -45,82 +45,74 @@ MonoBehaviour:
           PosY: 2
           EntityConfigIds: a7860100
         - ID: 4
+          PosX: 1
+          PosY: 3
+          EntityConfigIds: 420d0300
+        - ID: 5
           PosX: 2
           PosY: 3
           EntityConfigIds: e2930400
-        - ID: 5
+        - ID: 6
+          PosX: 3
+          PosY: 3
+          EntityConfigIds: 821a0600
+        - ID: 7
           PosX: 4
           PosY: 3
           EntityConfigIds: a3860100
-        - ID: 6
+        - ID: 8
           PosX: 6
           PosY: 3
           EntityConfigIds: a7860100
-        - ID: 7
+        - ID: 9
           PosX: 2
           PosY: 4
           EntityConfigIds: 460d0300
-        - ID: 8
+        - ID: 10
           PosX: 6
           PosY: 4
           EntityConfigIds: a7860100
-        - ID: 9
+        - ID: 11
           PosX: 9
           PosY: 4
           EntityConfigIds: a6860100
-        - ID: 10
+        - ID: 12
           PosX: 6
           PosY: 5
           EntityConfigIds: a7860100
-        - ID: 11
+        - ID: 13
           PosX: 0
           PosY: 6
           EntityConfigIds: a7860100
-        - ID: 12
-          PosX: 1
-          PosY: 6
-          EntityConfigIds: a7860100
-        - ID: 13
-          PosX: 2
-          PosY: 6
-          EntityConfigIds: a7860100
         - ID: 14
-          PosX: 3
+          PosX: 1
           PosY: 6
           EntityConfigIds: a7860100
         - ID: 15
-          PosX: 4
+          PosX: 2
           PosY: 6
           EntityConfigIds: a7860100
         - ID: 16
-          PosX: 5
+          PosX: 3
           PosY: 6
           EntityConfigIds: a7860100
         - ID: 17
-          PosX: 6
+          PosX: 4
           PosY: 6
           EntityConfigIds: a7860100
         - ID: 18
-          PosX: 1
-          PosY: 7
-          EntityConfigIds: 450d0300
+          PosX: 5
+          PosY: 6
+          EntityConfigIds: a7860100
         - ID: 19
-          PosX: 2
-          PosY: 7
-          EntityConfigIds: e2930400
+          PosX: 6
+          PosY: 6
+          EntityConfigIds: a7860100
         - ID: 20
-          PosX: 3
+          PosX: 6
           PosY: 7
           EntityConfigIds: 831a0600
         - ID: 21
-          PosX: 1
-          PosY: 8
-          EntityConfigIds: 420d0300
-        - ID: 22
-          PosX: 2
-          PosY: 8
-          EntityConfigIds: e2930400
-        - ID: 23
-          PosX: 3
-          PosY: 8
-          EntityConfigIds: 821a0600
+          PosX: 7
+          PosY: 7
+          EntityConfigIds: 450d0300

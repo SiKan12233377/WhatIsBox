@@ -64,6 +64,7 @@ public class GridManager : ManagerBaseCore<GridManager>
     #region 实体注册/注销
     /// <summary>
     /// 将实体放置到指定坐标
+    /// 后放入的实体排在列表末尾，渲染层级最高
     /// </summary>
     public void PlaceEntity(EmptyEntityBase entity, Vector2Int pos)
     {
@@ -74,6 +75,8 @@ public class GridManager : ManagerBaseCore<GridManager>
             cellToEntities[pos] = new List<EmptyEntityBase>();
         cellToEntities[pos].Add(entity);
         entityToPos[entity] = pos;
+
+        RefreshCellSortingOrder(pos);
     }
 
     /// <summary>
@@ -86,6 +89,7 @@ public class GridManager : ManagerBaseCore<GridManager>
         {
             list.Remove(entity);
             if (list.Count == 0) cellToEntities.Remove(pos);
+            else RefreshCellSortingOrder(pos);
         }
         entityToPos.Remove(entity);
     }
@@ -263,6 +267,34 @@ public class GridManager : ManagerBaseCore<GridManager>
     private static EntityMoveAnimator GetMoveAnimator(EmptyEntityBase entity)
     {
         return entity.SelfVisual?.MoveAnimator;
+    }
+    #endregion
+
+    #region 渲染层级
+    /// <summary>
+    /// 刷新指定格子内所有实体的渲染层级
+    /// 列表中越靠后（后进入）的实体sortingOrder越高，渲染在最上层
+    /// 被推动/移动的实体总是最后放入列表，因此自然在最上层
+    /// </summary>
+    private void RefreshCellSortingOrder(Vector2Int pos)
+    {
+        if (!cellToEntities.TryGetValue(pos, out var list)) return;
+        for (int i = 0; i < list.Count; i++)
+        {
+            SetEntitySortingOrder(list[i], i);
+        }
+    }
+
+    /// <summary>
+    /// 设置实体及其子对象中所有SpriteRenderer的sortingOrder
+    /// </summary>
+    private static void SetEntitySortingOrder(EmptyEntityBase entity, int order)
+    {
+        if (entity == null) return;
+        foreach (var sr in entity.GetComponentsInChildren<SpriteRenderer>())
+        {
+            sr.sortingOrder = order;
+        }
     }
     #endregion
 
