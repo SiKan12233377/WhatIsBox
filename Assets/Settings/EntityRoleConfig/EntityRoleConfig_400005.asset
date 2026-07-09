@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_PUSH
-        LoreInfo: "\u6587\u5B57\u5757-\u5C5E\u6027-PUSH"
+        LoreInfo: "PUSH: 可被推动"
         ID: 400005
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}

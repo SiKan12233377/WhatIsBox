@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_SINK
-        LoreInfo: "\u6587\u5B57\u5757-\u5C5E\u6027-SINK"
+        LoreInfo: "SINK: 重叠时双方销毁"
         ID: 400009
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}

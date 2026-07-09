@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_WIN
-        LoreInfo: "\u6587\u5B57\u5757-\u5C5E\u6027-WIN"
+        LoreInfo: "WIN: 碰触胜利"
         ID: 400003
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}

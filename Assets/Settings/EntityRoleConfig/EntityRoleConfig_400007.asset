@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_HOT
-        LoreInfo: "\u6587\u5B57\u5757-\u5C5E\u6027-HOT"
+        LoreInfo: "HOT: 销毁MELT(与MELT配对)"
         ID: 400007
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}

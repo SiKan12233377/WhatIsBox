@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_IDLE
-        LoreInfo: "\u6587\u5B57\u5757-\u5C5E\u6027-IDLE"
+        LoreInfo: "IDLE: 不参与任何交互"
         ID: 400022
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}

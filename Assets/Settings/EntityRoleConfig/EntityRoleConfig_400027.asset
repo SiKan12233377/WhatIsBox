@@ -13,20 +13,21 @@ MonoBehaviour:
   m_Name: EntityRoleConfig_400027
   m_EditorClassIdentifier: 
   Info:
-    rid: 8273664676219584894
+    rid: 8273664682470146048
   references:
     version: 2
     RefIds:
-    - rid: 8273664676219584894
+    - rid: 8273664682470146048
       type: {class: EntityRoleConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_REVERSE
-        LoreInfo: "\u6587\u5B57\u5757-\u5C5E\u6027-REVERSE"
+        LoreInfo: "REVERSE: 反转移动方向"
         ID: 400027
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+        AnimatorController: {fileID: 0}
         Category:
         - "\u6587\u5B57"
         - "\u6587\u5B57/\u5C5E\u6027"

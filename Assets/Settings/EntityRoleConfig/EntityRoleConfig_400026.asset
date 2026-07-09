@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_WORD
-        LoreInfo: "\u6587\u5B57\u5757-\u5C5E\u6027-WORD"
+        LoreInfo: "WORD: 视为文字块可被推动"
         ID: 400026
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
