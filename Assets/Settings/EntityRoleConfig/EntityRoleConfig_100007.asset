@@ -27,6 +27,7 @@ MonoBehaviour:
         ID: 100007
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 0, g: 1, b: 0, a: 1}
+        AnimatorController: {fileID: 9100000, guid: 05cb5fa21384052428c3b8848f838833, type: 2}
         Category:
         - "\u5B9E\u4F53"
         - WALL

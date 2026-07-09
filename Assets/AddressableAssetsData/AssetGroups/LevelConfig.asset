@@ -17,6 +17,12 @@ MonoBehaviour:
     m_SerializedData: []
   m_GUID: 415cfc7f2195e474bb0d4698fa40e9a3
   m_SerializeEntries:
+  - m_GUID: 596b5e793b697fd4d83b7279683e2914
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300002.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9e71ead7cb3303547a71369592495142
     m_Address: Assets/Settings/LevelConfig/LevelConfig_300001.asset
     m_ReadOnly: 0

@@ -35,6 +35,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - MapCellConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 167095a4eb479064d899c28e23a02d35
+    m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600021.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MapCellConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3162e2f791fe9b546ab872117ccc6312
     m_Address: Assets/Settings/MapCellConfig/MapCellConfig_-1.asset
     m_ReadOnly: 0
@@ -59,8 +65,32 @@ MonoBehaviour:
     m_SerializedLabels:
     - MapCellConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 543f8d19b35c0be45a61e1be8059e163
+    m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600018.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MapCellConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6404a12ce65131944a364e8c495fbf72
+    m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600016.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MapCellConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 670c0b61183117748a4f3c688dacd750
     m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600005.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MapCellConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6e95ca19676467b4cabdb5bec555a149
+    m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600017.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MapCellConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 704d598e8f029f2498f2b0dda19bae3e
+    m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600015.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - MapCellConfig
@@ -71,8 +101,26 @@ MonoBehaviour:
     m_SerializedLabels:
     - MapCellConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 80097f283d9cbdf4789b5a084da4e1c8
+    m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600019.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MapCellConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8bf9fe0ebc7c8e3409b43a3943f0adf4
+    m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600020.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MapCellConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: aee000f1162da4048ac5a43ac8a6a69b
     m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600009.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - MapCellConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: af44fb9f0b81f8041a4afb5bce5135ff
+    m_Address: Assets/Settings/MapCellConfig/MapCellConfig_600022.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - MapCellConfig

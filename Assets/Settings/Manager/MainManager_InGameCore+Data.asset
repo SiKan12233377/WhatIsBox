@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: MainManager_InGameCore+Data
   m_EditorClassIdentifier: 
   Info:
-    rid: 8273664657575903270
+    rid: 8273664676219584912
   references:
     version: 2
     RefIds:
-    - rid: 8273664657575903270
+    - rid: 8273664676219584912
       type: {class: MainManager_InGameCore/Data, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
         EntityDefaulthParefab: {fileID: 6156466665103503121, guid: db17ccd8e884f8a4ba1e85a70ec1a3a8, type: 3}
-        AutoLoadLevelId: 300001
+        AutoLoadLevelId: 300002
         ShowGridLines: 1
         GridLineColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.3}
         GridBorderColor: {r: 1, g: 1, b: 1, a: 0.6}

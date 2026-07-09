@@ -57,6 +57,8 @@ public class EntityVisual : MonoBehaviour
         {
             ShowText(roleConfig.CoreName, cellSize, displayColor);
         }
+
+        SetupAnimator(roleConfig);
     }
     #endregion
 
@@ -118,6 +120,27 @@ public class EntityVisual : MonoBehaviour
         {
             spriteRenderer.enabled = false;
         }
+    }
+    #endregion
+
+    #region 动画控制
+    /// <summary>
+    /// 根据配置设置Animator，有AnimatorController时自动挂载并播放
+    /// </summary>
+    private void SetupAnimator(EntityRoleConfig roleConfig)
+    {
+        if (roleConfig.AnimatorController == null) return;
+
+        var animator = GetComponentInChildren<Animator>();
+        if (animator == null)
+        {
+            var animObj = new GameObject("Animator");
+            animObj.transform.SetParent(transform, false);
+            animator = animObj.AddComponent<Animator>();
+        }
+
+        animator.runtimeAnimatorController = roleConfig.AnimatorController;
+        animator.Play(0);
     }
     #endregion
 

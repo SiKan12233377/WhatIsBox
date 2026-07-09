@@ -27,6 +27,9 @@ public class EntityRoleConfig : ISaveDataSerialization
     [HorizontalGroup("Row1"), LabelText("显示颜色")]
     public Color DisplayColor = Color.white;
 
+    [HorizontalGroup("Row1"), LabelText("动画控制器")]
+    public RuntimeAnimatorController AnimatorController;
+
     /// <summary>
     /// 高级的Tag,这个包含了限制、类型、标注等内容
     /// </summary>
