@@ -23,11 +23,11 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_STOP
-        LoreInfo: "STOP: 阻挡进入"
+        LoreInfo: "STOP: \u963B\u6321\u8FDB\u5165"
         ID: 400004
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-        AnimatorController: {fileID: 9100000, guid: 785d44e33b5973345bf70c6c164aa1f9, type: 2}
+        AnimatorController: {fileID: 9100000, guid: 050148fb7fef5eb41850e211129534ce, type: 2}
         Category:
         - "\u6587\u5B57"
         - "\u6587\u5B57/\u5C5E\u6027"

@@ -8,10 +8,10 @@ using UnityEngine;
 public static class BabaAnimationGenerator
 {
     private const string SpriteBase = "Assets/Arts/Icon/Baba is you/";
-    private const string AnimOutput = "Assets/Script/Animation/";
-    private const string ControllerOutput = "Assets/Script/Animation/Controller/";
+    private const string AnimOutput = "Assets/Arts/Animation/";
+    private const string ControllerOutput = "Assets/Arts/Animation/Controller/";
 
-    [MenuItem("Tools/生成Baba动画资源")]
+    [MenuItem("Tools/Baba相关脚本/生成Baba动画资源")]
     public static void GenerateAll()
     {
         EnsureFolder(AnimOutput);

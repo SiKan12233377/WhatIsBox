@@ -152,12 +152,20 @@ public class EntityRoleConfig : ISaveDataSerialization
     }
 
     /// <summary>
+    /// 缓存的Feature下拉列表，首次调用时构建，后续直接返回缓存
+    /// </summary>
+    private static ValueDropdownList<string> _cachedFeatureTypeNames;
+
+    /// <summary>
     /// 反射获取所有EntityRulePropertyFeature子类的类名，供ValueDropdown使用
     /// 只列出规则属性Feature，过滤掉TextBlockFeature等功能性Feature
-    /// 下拉项显示格式为"类名 (描述)"，如"Feature_You (YOU: 玩家控制移动)"
+    /// 下拉项显示格式为"描述"，如"YOU: 玩家控制移动"
+    /// 结果在首次调用后缓存，避免每次绘制Inspector都创建/销毁临时GameObject
     /// </summary>
     private static ValueDropdownList<string> GetAllFeatureTypeNames()
     {
+        if (_cachedFeatureTypeNames != null) return _cachedFeatureTypeNames;
+
         var list = new ValueDropdownList<string>();
         var tempGO = new GameObject("FeatureTypeTemp");
         tempGO.hideFlags = HideFlags.HideAndDontSave;
@@ -185,6 +193,7 @@ public class EntityRoleConfig : ISaveDataSerialization
             Object.DestroyImmediate(tempGO);
         }
         list.Sort((a, b) => a.Text.CompareTo(b.Text));
+        _cachedFeatureTypeNames = list;
         return list;
     }
     #endregion

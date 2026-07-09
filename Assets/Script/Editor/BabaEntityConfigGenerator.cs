@@ -6,7 +6,7 @@ public static class BabaEntityConfigGenerator
 {
     private const string SpriteBase = "Assets/Arts/Icon/Baba is you/";
 
-    [MenuItem("Tools/生成Baba实体配置")]
+    [MenuItem("Tools/Baba相关脚本/生成Baba拥有的实体配置")]
     public static void GenerateAll()
     {
         int count = 0;

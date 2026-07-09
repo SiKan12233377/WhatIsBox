@@ -23,11 +23,11 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_YOU
-        LoreInfo: "YOU: 玩家控制移动"
+        LoreInfo: "YOU: \u73A9\u5BB6\u63A7\u5236\u79FB\u52A8"
         ID: 400002
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-        AnimatorController: {fileID: 9100000, guid: d62d4f6443ee36a45be984da40da5fa2, type: 2}
+        AnimatorController: {fileID: 9100000, guid: e9fdc66cda3b49648b05024951ab6c90, type: 2}
         Category:
         - "\u6587\u5B57"
         - "\u6587\u5B57/\u5C5E\u6027"

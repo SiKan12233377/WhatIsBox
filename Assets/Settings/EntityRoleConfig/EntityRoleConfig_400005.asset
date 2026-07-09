@@ -23,11 +23,11 @@ MonoBehaviour:
         modSaveName: 
         Icon: {fileID: 0}
         CoreName: TEXT_PUSH
-        LoreInfo: "PUSH: 可被推动"
+        LoreInfo: "PUSH: \u53EF\u88AB\u63A8\u52A8"
         ID: 400005
         EntityRoleParefab: {fileID: 0}
         DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-        AnimatorController: {fileID: 9100000, guid: 37a389dd6856ba64c90de0d810af7087, type: 2}
+        AnimatorController: {fileID: 9100000, guid: 6341f19979b925341b3da90fa8364597, type: 2}
         Category:
         - "\u6587\u5B57"
         - "\u6587\u5B57/\u5C5E\u6027"
