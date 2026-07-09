@@ -80,6 +80,7 @@
     <Compile Include="Assets\GamePlay\Feature\EntityLevelConfig.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Right.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Chill.cs" />
+    <Compile Include="Assets\GamePlay\Feature\SparkleEffect.cs" />
     <Compile Include="Assets\GamePlay\Entity\EntityVisual.cs" />
     <Compile Include="Assets\GamePlay\Rule\RuleEngine.cs" />
     <Compile Include="Assets\Tools\StringTools\StringTools.cs" />
