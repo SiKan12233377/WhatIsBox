@@ -165,8 +165,11 @@ public class BabaAssetImporterWindow : EditorWindow
 
             if (group.HasExistingConfig)
             {
-                EditorGUILayout.LabelField("冲突:", GUILayout.Width(36));
-                group.ConflictResolution = (ConflictResolution)EditorGUILayout.EnumPopup(group.ConflictResolution, GUILayout.Width(70));
+                EditorGUILayout.LabelField("已存在:", GUILayout.Width(48));
+                group.ConflictResolution = (ConflictResolution)EditorGUILayout.Popup(
+                    (int)group.ConflictResolution,
+                    new[] { "覆盖(删旧建新)", "跳过(只更新美术资产)" },
+                    GUILayout.Width(130));
             }
             EditorGUILayout.EndHorizontal();
 
@@ -269,6 +272,8 @@ public class BabaAssetImporterWindow : EditorWindow
     {
         var fileName = Path.GetFileNameWithoutExtension(filePath);
         if (string.IsNullOrEmpty(fileName)) return null;
+
+        fileName = fileName.ToUpperInvariant();
 
         var parts = fileName.Split('_');
 
@@ -569,7 +574,10 @@ public class BabaAssetImporterWindow : EditorWindow
     #region 配置生成
     /// <summary>
     /// 根据用户选择的ItemIdSegments类型，生成或更新EntityRoleConfig
-    /// 已存在时根据ConflictResolution决定覆盖还是跳过
+    /// 
+    /// 冲突处理：
+    /// - 覆盖(Overwrite)：删除旧配置，用新ID段前缀重建（类型变更时ID和文件路径都会变）
+    /// - 跳过(Skip)：不修改已有配置，但精灵复制和动画创建仍会执行（动画资源始终更新）
     /// </summary>
     private int CreateOrUpdateConfig(EntityImportGroup group)
     {
@@ -584,13 +592,38 @@ public class BabaAssetImporterWindow : EditorWindow
 
         if (existingConfig != null)
         {
-            // 已存在：根据冲突策略处理
             if (group.ConflictResolution == ConflictResolution.Skip)
                 return 0;
 
-            // 覆盖模式：更新Icon和AnimatorController，保留其他字段
-            ApplyAssetsToConfig(existingConfig, group, entityFolder);
-            ISaveDataSerialization.CreateOrUpdate(existingConfig);
+            // 覆盖模式：删除旧配置，用新ID重建
+            // 因为类型变更会导致ID段前缀变化（如4xxxxx→1xxxxx），.asset文件路径也会变
+            existingConfig.DelInfo();
+
+            int overwriteId = MainEditor.GetNextIdInSegment<EntityRoleConfig>(prefix);
+            var overwriteConfig = new EntityRoleConfig
+            {
+                ID = overwriteId,
+                CoreName = group.EntityName,
+                LoreInfo = $"{segmentName}-{group.EntityName}",
+                DisplayColor = segmentTag.StartsWith("文字/") ? Color.yellow : Color.green,
+            };
+
+            if (segmentTag.StartsWith("文字/"))
+            {
+                overwriteConfig.Category = new List<string>
+                {
+                    "文字",
+                    segmentTag,
+                    segmentTag + "/" + group.EntityName
+                };
+            }
+            else
+            {
+                overwriteConfig.Category = new List<string> { segmentTag, group.EntityName };
+            }
+
+            ApplyAssetsToConfig(overwriteConfig, group, entityFolder);
+            ISaveDataSerialization.CreateOrUpdate(overwriteConfig);
             return 1;
         }
 
@@ -711,6 +744,11 @@ public class BabaAssetImporterWindow : EditorWindow
 
     /// <summary>
     /// 配置已存在时的冲突处理方式
+    /// </summary>
+    /// <summary>
+    /// 配置已存在时的冲突处理方式
+    /// - Overwrite: 删除旧配置，用新ID重建（精灵和动画也会更新）
+    /// - Skip: 不修改已有配置，但精灵复制和动画创建仍会执行
     /// </summary>
     public enum ConflictResolution
     {
