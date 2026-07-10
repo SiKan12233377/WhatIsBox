@@ -206,13 +206,12 @@ public class EntityRoleConfig : ISaveDataSerialization
     private List<EntityRoleConfig> _linkedEntities;
 
     /// <summary>
-    /// 当前文字名词实体所关联的普通实体列表（只读展示）
+    /// 当前文字名词实体所关联的普通实体列表
     /// 使用ValueDropdown渲染为紧凑单行，与文字实体关联选取风格一致
     /// </summary>
     [ShowIf("@IsNounTextBlock()")]
     [FoldoutGroup("关联物体"), LabelText("关联的实体"), PropertySpace(4)]
     [ValueDropdown("GetLinkedEntityConfigs", IsUniqueList = true)]
-    [DisableIf("@true")]
     [ShowInInspector]
     private List<EntityRoleConfig> LinkedEntities
     {

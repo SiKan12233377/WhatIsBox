@@ -103,11 +103,11 @@ public class MainEditor : OdinMenuEditorWindow
                 tree.Add($"{tableInfo.loadValue}/其他/{item}", item);
             }
         }
-        // All目录：显示全部
-        foreach (var item in allItems)
-        {
-            tree.Add($"{tableInfo.loadValue}/All/{item}", item);
-        }
+        // // All目录：显示全部
+        // foreach (var item in allItems)
+        // {
+        //     tree.Add($"{tableInfo.loadValue}/All/{item}", item);
+        // }
 
         // 为当前加载的菜单项设置Icon缩略图
         foreach (var menuItem in tree.EnumerateTree())

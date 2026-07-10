@@ -7,20 +7,20 @@ using UnityEditor.Animations;
 using UnityEngine;
 
 /// <summary>
-/// Baba美术资产导入器
-///
-/// 命名规范（文件名决定一切，子文件夹仅用于组织，不影响解析）：
-///
-///   {EntityName}.png             → 单帧图标（无动画）
-///   {EntityName}_{N}.png         → idle动画第N帧（N从0开始）
-///   {EntityName}_{dir}_{N}.png   → 方向动画第N帧
-///     dir可选: idle, right, up, left, down
-///
-/// 示例：
-///   WALL.png               → WALL单帧图标
-///   BABA_0.png             → BABA idle帧0
-///   BABA_right_0.png       → BABA向右走帧0
-///   TEXT_YOU_0.png         → TEXT_YOU idle帧0
+/// 美术资产导入器
+// /
+// / 命名规范（文件名决定一切，子文件夹仅用于组织，不影响解析）：
+// /
+// /   {EntityName}.png             → 单帧图标（无动画）
+// /   {EntityName}_{N}.png         → idle动画第N帧（N从0开始）
+// /   {EntityName}_{dir}_{N}.png   → 方向动画第N帧
+// /     dir可选: idle, right, up, left, down
+// /
+// / 示例：
+// /   WALL.png               → WALL单帧图标
+// /   BABA_0.png             → BABA idle帧0
+// /   BABA_right_0.png       → BABA向右走帧0
+// /   TEXT_YOU_0.png         → TEXT_YOU idle帧0
 ///
 /// 导入流程：
 /// 1. 扫描外部文件夹中所有PNG，按文件名解析分组
@@ -29,7 +29,7 @@ using UnityEngine;
 /// 4. 自动创建AnimationClip和AnimatorController
 /// 5. 自动生成EntityRoleConfig（已存在时可选覆盖或跳过）
 /// </summary>
-public class BabaAssetImporterWindow : EditorWindow
+public class AssetImporterWindow : EditorWindow
 {
     #region 常量
     private const string DefaultTargetPath = "Assets/Arts/Icon/OtherIcon/";
@@ -59,7 +59,7 @@ public class BabaAssetImporterWindow : EditorWindow
     [MenuItem("Tools/美术资产导入")]
     public static void ShowWindow()
     {
-        var window = GetWindow<BabaAssetImporterWindow>("美术资产导入");
+        var window = GetWindow<AssetImporterWindow>("美术资产导入");
         window.minSize = new Vector2(560, 500);
     }
     #endregion
@@ -82,7 +82,7 @@ public class BabaAssetImporterWindow : EditorWindow
 
         EditorGUILayout.Space(4);
 
-        EditorGUILayout.LabelField("目标路径（项目内）", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("复制到项目内路径", EditorStyles.boldLabel);
         targetPath = EditorGUILayout.TextField(targetPath);
 
         EditorGUILayout.Space(4);
@@ -440,7 +440,7 @@ public class BabaAssetImporterWindow : EditorWindow
             AssetDatabase.Refresh();
         }
 
-        Debug.Log($"[BabaAssetImporter] 导入完成: {spriteCount}个精灵, {animCount}个动画, {configCount}个配置已生成/更新");
+        Debug.Log($"[AssetImporter] 导入完成: {spriteCount}个精灵, {animCount}个动画, {configCount}个配置已生成/更新");
     }
 
     private string CopyFile(string sourceFilePath, string targetFolder)

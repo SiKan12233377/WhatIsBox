@@ -45,7 +45,9 @@ public class EntityLevelEditorWindow : EditorWindow
             .Where(c => !TextBlockParseTools.IsTextBlock(c))
             .ToList();
 
-        levelConfigs = DataDict<LevelConfig>.DataList;
+        levelConfigs = DataDict<LevelConfig>.DataList
+            .OrderBy(l => l.LevelName, System.StringComparer.OrdinalIgnoreCase)
+            .ToList();
         levelOptions = levelConfigs
             .Select(l => $"{l.ID}_{l.LevelName}")
             .ToArray();

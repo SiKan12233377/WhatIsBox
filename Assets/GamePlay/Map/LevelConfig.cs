@@ -38,6 +38,6 @@ public class LevelConfig : ISaveDataSerialization
     }
     public override long GetId() => ID;
     public override string GetTag() => this.GetType().ToString();
-    public override string ToString() => $"{ID}_{LevelName}";
+    public override string ToString() => $"{LevelName} ({ID})";
     public override IEnumerable<string> GetCategoryList() => new List<string>() { "关卡" };
 }
