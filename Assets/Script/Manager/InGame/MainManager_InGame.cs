@@ -181,91 +181,28 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     }
     #endregion
 
-    #region 关卡开始UI
-    /// <summary>关卡名称UI的Canvas</summary>
-    private GameObject levelNameCanvasGo;
+    #region 全屏遮罩UI（关卡开始/通关共用）
+    /// <summary>当前全屏遮罩UI的Canvas</summary>
+    private GameObject overlayCanvasGo;
 
     /// <summary>
-    /// 关卡开始回调：显示关卡名称，2秒后消失
+    /// 创建全屏遮罩UI：半透明黑色背景 + 居中主文字 + 可选副文字
     /// </summary>
-    private void OnLevelStart()
+    /// <param name="mainText">主文字内容</param>
+    /// <param name="mainFontSize">主文字字号</param>
+    /// <param name="subText">副文字内容，为null则不显示</param>
+    /// <param name="subFontSize">副文字字号</param>
+    /// <returns>创建的Canvas GameObject</returns>
+    private GameObject CreateOverlayUI(string mainText, int mainFontSize, string subText = null, int subFontSize = 28)
     {
-        ShowLevelNameUI();
-    }
-
-    /// <summary>
-    /// 创建并显示关卡名称UI，2秒后自动销毁
-    /// </summary>
-    private void ShowLevelNameUI()
-    {
-        if (levelNameCanvasGo != null)
-        {
-            Destroy(levelNameCanvasGo);
-        }
-
-        string name = LevelManager.Instance.CurrentLevel?.LevelName ?? "未知关卡";
-
-        levelNameCanvasGo = new GameObject("LevelNameCanvas");
-        var canvas = levelNameCanvasGo.AddComponent<Canvas>();
+        var canvasGo = new GameObject("OverlayCanvas");
+        var canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        levelNameCanvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
-
-        var textObj = new GameObject("LevelNameText");
-        textObj.transform.SetParent(levelNameCanvasGo.transform, false);
-        var textComp = textObj.AddComponent<UnityEngine.UI.Text>();
-        textComp.text = name;
-        textComp.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        textComp.fontSize = 48;
-        textComp.color = Color.white;
-        textComp.alignment = TextAnchor.MiddleCenter;
-        var textRect = textComp.GetComponent<RectTransform>();
-        textRect.anchorMin = new Vector2(0.5f, 0.5f);
-        textRect.anchorMax = new Vector2(0.5f, 0.5f);
-        textRect.sizeDelta = new Vector2(600, 80);
-        textRect.anchoredPosition = new Vector2(0, 80);
-
-        StartCoroutine(DestroyAfterSeconds(levelNameCanvasGo, 2f));
-    }
-
-    /// <summary>
-    /// 延迟销毁GameObject
-    /// </summary>
-    private System.Collections.IEnumerator DestroyAfterSeconds(GameObject go, float seconds)
-    {
-        yield return new WaitForSeconds(seconds);
-        if (go != null) Destroy(go);
-    }
-    #endregion
-
-    #region 通关UI
-    /// <summary>通关UI的Canvas</summary>
-    private GameObject winCanvasGo;
-
-    /// <summary>
-    /// 关卡胜利回调：弹出通关UI，3秒后跳转到300001关卡
-    /// </summary>
-    private void OnLevelWin()
-    {
-        ShowWinUI();
-        StartCoroutine(DelayedLoadLevel(300001, 3f));
-    }
-
-    /// <summary>
-    /// 创建并显示通关UI
-    /// </summary>
-    private void ShowWinUI()
-    {
-        if (winCanvasGo != null) return;
-
-        winCanvasGo = new GameObject("WinCanvas");
-        var canvas = winCanvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        winCanvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
-        winCanvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+        canvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
 
         // 半透明黑色背景
         var bgObj = new GameObject("Background");
-        bgObj.transform.SetParent(winCanvasGo.transform, false);
+        bgObj.transform.SetParent(canvasGo.transform, false);
         var bgImage = bgObj.AddComponent<UnityEngine.UI.Image>();
         bgImage.color = new Color(0, 0, 0, 0.6f);
         var bgRect = bgImage.GetComponent<RectTransform>();
@@ -273,35 +210,76 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         bgRect.anchorMax = Vector2.one;
         bgRect.sizeDelta = Vector2.zero;
 
-        // 通关文字
-        var textObj = new GameObject("WinText");
-        textObj.transform.SetParent(winCanvasGo.transform, false);
+        // 主文字
+        var textObj = new GameObject("MainText");
+        textObj.transform.SetParent(canvasGo.transform, false);
         var textComp = textObj.AddComponent<UnityEngine.UI.Text>();
-        textComp.text = "通关！";
+        textComp.text = mainText;
         textComp.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        textComp.fontSize = 60;
+        textComp.fontSize = mainFontSize;
         textComp.color = Color.white;
         textComp.alignment = TextAnchor.MiddleCenter;
         var textRect = textComp.GetComponent<RectTransform>();
         textRect.anchorMin = new Vector2(0.5f, 0.5f);
         textRect.anchorMax = new Vector2(0.5f, 0.5f);
-        textRect.sizeDelta = new Vector2(400, 120);
-        textRect.anchoredPosition = Vector2.zero;
+        textRect.sizeDelta = new Vector2(600, 120);
+        textRect.anchoredPosition = subText != null ? new Vector2(0, 30) : Vector2.zero;
 
-        // 倒计时文字
-        var countdownObj = new GameObject("CountdownText");
-        countdownObj.transform.SetParent(winCanvasGo.transform, false);
-        var countdownComp = countdownObj.AddComponent<UnityEngine.UI.Text>();
-        countdownComp.text = "3秒后返回主关卡...";
-        countdownComp.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        countdownComp.fontSize = 28;
-        countdownComp.color = new Color(0.8f, 0.8f, 0.8f, 1f);
-        countdownComp.alignment = TextAnchor.MiddleCenter;
-        var countdownRect = countdownComp.GetComponent<RectTransform>();
-        countdownRect.anchorMin = new Vector2(0.5f, 0.5f);
-        countdownRect.anchorMax = new Vector2(0.5f, 0.5f);
-        countdownRect.sizeDelta = new Vector2(400, 60);
-        countdownRect.anchoredPosition = new Vector2(0, -80);
+        // 副文字
+        if (subText != null)
+        {
+            var subObj = new GameObject("SubText");
+            subObj.transform.SetParent(canvasGo.transform, false);
+            var subComp = subObj.AddComponent<UnityEngine.UI.Text>();
+            subComp.text = subText;
+            subComp.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            subComp.fontSize = subFontSize;
+            subComp.color = new Color(0.8f, 0.8f, 0.8f, 1f);
+            subComp.alignment = TextAnchor.MiddleCenter;
+            var subRect = subComp.GetComponent<RectTransform>();
+            subRect.anchorMin = new Vector2(0.5f, 0.5f);
+            subRect.anchorMax = new Vector2(0.5f, 0.5f);
+            subRect.sizeDelta = new Vector2(400, 60);
+            subRect.anchoredPosition = new Vector2(0, -50);
+        }
+
+        return canvasGo;
+    }
+    #endregion
+
+    #region 关卡开始UI
+    /// <summary>
+    /// 关卡开始回调：显示关卡名称，2秒后消失
+    /// </summary>
+    private void OnLevelStart()
+    {
+        if (overlayCanvasGo != null) Destroy(overlayCanvasGo);
+
+        string name = LevelManager.Instance.CurrentLevel?.LevelName ?? "未知关卡";
+        overlayCanvasGo = CreateOverlayUI(name, 48);
+        StartCoroutine(DestroyAfterSeconds(overlayCanvasGo, 2f));
+    }
+
+    /// <summary>
+    /// 延迟销毁GameObject
+    /// </summary>
+    private IEnumerator DestroyAfterSeconds(GameObject go, float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        if (go != null) Destroy(go);
+    }
+    #endregion
+
+    #region 通关UI
+    /// <summary>
+    /// 关卡胜利回调：弹出通关UI，3秒后跳转到300001关卡
+    /// </summary>
+    private void OnLevelWin()
+    {
+        if (overlayCanvasGo != null) Destroy(overlayCanvasGo);
+
+        overlayCanvasGo = CreateOverlayUI("通关！", 60, "3秒后返回主关卡...");
+        StartCoroutine(DelayedLoadLevel(300001, 3f));
     }
 
     /// <summary>
@@ -310,20 +288,12 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     private IEnumerator DelayedLoadLevel(int levelId, float delay)
     {
         yield return new WaitForSeconds(delay);
-        HideWinUI();
-        LevelManager.Instance.LoadLevel(levelId);
-    }
-
-    /// <summary>
-    /// 隐藏并销毁通关UI
-    /// </summary>
-    private void HideWinUI()
-    {
-        if (winCanvasGo != null)
+        if (overlayCanvasGo != null)
         {
-            Destroy(winCanvasGo);
-            winCanvasGo = null;
+            Destroy(overlayCanvasGo);
+            overlayCanvasGo = null;
         }
+        LevelManager.Instance.LoadLevel(levelId);
     }
     #endregion
 }
