@@ -493,6 +493,12 @@ public class MoveSystem : ManagerBase<MoveSystem>
         int targetLevelId = Feature_Level.ParseTargetLevelId(levelEntity);
         if (targetLevelId > 0)
         {
+            // 检查目标关卡是否已解锁（前置条件是否满足）
+            if (!LevelManager.IsLevelUnlocked(targetLevelId))
+            {
+                Debug.Log($"[MoveSystem] 关卡{targetLevelId}未解锁，前置关卡未完成");
+                return;
+            }
             levelTransitionId = targetLevelId;
             string youNames = string.Join(",", youEntities.ConvertAll(e => RuleApplier.GetEntityNoun(e)));
             Debug.Log($"[MoveSystem] {youNames}(YOU) 碰触 {RuleApplier.GetEntityNoun(levelEntity)}(LEVEL) → 加载关卡{targetLevelId}");

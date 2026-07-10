@@ -27,6 +27,7 @@ MonoBehaviour:
         ID: 300010
         MapWidth: 9
         MapHeight: 7
+        PrerequisiteLevelIds: e8930400
         CellConfigs:
         - ID: 0
           PosX: 0

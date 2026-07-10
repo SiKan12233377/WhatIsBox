@@ -4,8 +4,9 @@ using UnityEngine;
 
 /// <summary>
 /// 关卡管理器，负责关卡的加载、实体初始化、关卡状态管理
+/// 继承ManagerBase_Save以自动管理关卡完成状态的存档
 /// </summary>
-public class LevelManager : ManagerBase<LevelManager>
+public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
 {
     #region 关卡状态
     /// <summary>当前关卡配置</summary>
@@ -16,6 +17,18 @@ public class LevelManager : ManagerBase<LevelManager>
     private bool isLevelActive;
     #endregion
 
+    #region 存档数据
+    /// <summary>关卡存档数据实例，由ManagerBase_Save自动管理读写</summary>
+    private LevelManagerSaveData saveData = new LevelManagerSaveData();
+
+    public override string SaveKey => "LevelManager";
+    public override LevelManagerSaveData Save_Manager() => saveData;
+    public override void Load_Manager(LevelManagerSaveData data)
+    {
+        saveData = data ?? new LevelManagerSaveData();
+    }
+    #endregion
+
     #region 调试信息
     [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("关卡激活")]
     public bool DebugIsLevelActive => isLevelActive;
@@ -23,10 +36,15 @@ public class LevelManager : ManagerBase<LevelManager>
     public string DebugCurrentLevelName => currentLevel?.LevelName ?? "无";
     [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("存活实体数")]
     public int DebugAliveEntityCount => aliveEntities.Count;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("已完成关卡数")]
+    public int DebugCompletedCount => saveData.CompletedLevelIds.Count;
     #endregion
 
     #region 初始化
-    public override void Initizlizairon() { }
+    public override void Initizlizairon()
+    {
+        base.Initizlizairon();
+    }
     #endregion
 
     #region 关卡加载
@@ -212,6 +230,44 @@ public class LevelManager : ManagerBase<LevelManager>
     }
     #endregion
 
+    #region 关卡解锁
+    /// <summary>
+    /// 检查关卡是否已完成
+    /// </summary>
+    public static bool IsLevelCompleted(int levelId)
+    {
+        return Instance.saveData.CompletedLevelIds.Contains(levelId);
+    }
+
+    /// <summary>
+    /// 检查关卡是否已解锁（前置关卡是否全部完成）
+    /// 无前置条件时默认解锁
+    /// </summary>
+    public static bool IsLevelUnlocked(int levelId)
+    {
+        var config = DataDict<LevelConfig>.IdToData.TryGetValue(levelId, out var c) ? c : default;
+        if (config == null) return false;
+        if (config.PrerequisiteLevelIds == null || config.PrerequisiteLevelIds.Count == 0) return true;
+        foreach (var prereqId in config.PrerequisiteLevelIds)
+        {
+            if (!IsLevelCompleted(prereqId)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// 标记关卡为已完成并持久化存档
+    /// </summary>
+    public static void MarkLevelCompleted(int levelId)
+    {
+        if (!Instance.saveData.CompletedLevelIds.Contains(levelId))
+        {
+            Instance.saveData.CompletedLevelIds.Add(levelId);
+        }
+        SaveManager.Instance.SaveGlobalData();
+    }
+    #endregion
+
     #region 关卡胜利
     /// <summary>
     /// 触发关卡胜利
@@ -220,8 +276,14 @@ public class LevelManager : ManagerBase<LevelManager>
     {
         if (!isLevelActive) return;
         isLevelActive = false;
-        Debug.Log("[LevelManager] 关卡胜利！");
 
+        // 标记当前关卡为已完成并持久化
+        if (currentLevel != null)
+        {
+            MarkLevelCompleted((int)currentLevel.GetId());
+        }
+
+        Debug.Log("[LevelManager] 关卡胜利！");
         EventCenter.GlobalEventManager.Dispatch(MapEventType.LevelWin);
     }
     #endregion
@@ -244,4 +306,18 @@ public class LevelManager : ManagerBase<LevelManager>
         }
     }
     #endregion
+}
+
+/// <summary>
+/// LevelManager的存档数据，记录已完成关卡ID列表
+/// </summary>
+[System.Serializable]
+public class LevelManagerSaveData : ISaveDataSerialization
+{
+    /// <summary>已完成的关卡ID列表</summary>
+    public List<int> CompletedLevelIds = new List<int>();
+
+    public override string GetUrl(long id) => "";
+    public override long GetId() => 0;
+    public override string GetTag() => "LevelManager";
 }

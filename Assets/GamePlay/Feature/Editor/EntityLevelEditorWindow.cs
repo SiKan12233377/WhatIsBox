@@ -5,7 +5,7 @@ using UnityEngine;
 
 /// <summary>
 /// 实体关卡映射编辑器窗口
-/// 可视化管理实体名词到目标关卡ID的映射关系
+/// 可视化管理实体名词到目标关卡ID的映射关系，以及关卡前置条件配置
 /// </summary>
 public class EntityLevelEditorWindow : EditorWindow
 {
@@ -20,6 +20,7 @@ public class EntityLevelEditorWindow : EditorWindow
     #endregion
 
     #region 状态
+    private int tabIndex;
     private EntityLevelConfig config;
     private Vector2 scrollPos;
     private List<EntityRoleConfig> entityConfigs = new List<EntityRoleConfig>();
@@ -49,7 +50,7 @@ public class EntityLevelEditorWindow : EditorWindow
             .OrderBy(l => l.LevelName, System.StringComparer.OrdinalIgnoreCase)
             .ToList();
         levelOptions = levelConfigs
-            .Select(l => $"{l.ID}_{l.LevelName}")
+            .Select(l => l.LevelName)
             .ToArray();
         levelIds = levelConfigs
             .Select(l => (int)l.GetId())
@@ -62,8 +63,10 @@ public class EntityLevelEditorWindow : EditorWindow
     {
         EditorGUILayout.BeginVertical("box");
 
+        // 顶部工具栏
         EditorGUILayout.BeginHorizontal();
-        EditorGUILayout.LabelField("实体关卡映射配置", EditorStyles.boldLabel);
+        string[] tabs = { "实体关卡映射", "关卡前置条件" };
+        tabIndex = GUILayout.Toolbar(tabIndex, tabs);
         if (GUILayout.Button("刷新", GUILayout.Width(50)))
         {
             DataDict<EntityRoleConfig>.RenewData();
@@ -74,6 +77,19 @@ public class EntityLevelEditorWindow : EditorWindow
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.Space(4);
+
+        if (tabIndex == 0)
+            DrawMappingTab();
+        else
+            DrawPrerequisiteTab();
+
+        EditorGUILayout.EndVertical();
+    }
+    #endregion
+
+    #region Tab1: 实体关卡映射
+    private void DrawMappingTab()
+    {
         EditorGUILayout.HelpBox("配置拥有LEVEL特性的实体碰触YOU时跳转的目标关卡\n例如：DOOR映射到500002 → BABA(YOU)碰到DOOR(LEVEL)时加载关卡500002", MessageType.Info);
         EditorGUILayout.Space(4);
 
@@ -108,11 +124,9 @@ public class EntityLevelEditorWindow : EditorWindow
         }
         if (GUILayout.Button("保存配置", GUILayout.Width(80)))
         {
-            SaveConfig();
+            SaveMappingConfig();
         }
         EditorGUILayout.EndHorizontal();
-
-        EditorGUILayout.EndVertical();
     }
 
     /// <summary>
@@ -164,13 +178,111 @@ public class EntityLevelEditorWindow : EditorWindow
     }
     #endregion
 
+    #region Tab2: 关卡前置条件
+    private void DrawPrerequisiteTab()
+    {
+        EditorGUILayout.HelpBox("配置关卡的解锁条件：所有前置关卡通关后才能进入此关卡\nLEVEL实体颜色反馈：未解锁=红色，已解锁=蓝色", MessageType.Info);
+        EditorGUILayout.Space(4);
+
+        scrollPos = EditorGUILayout.BeginScrollView(scrollPos);
+
+        foreach (var level in levelConfigs)
+        {
+            DrawPrerequisiteItem(level);
+        }
+
+        EditorGUILayout.EndScrollView();
+
+        EditorGUILayout.Space(4);
+
+        if (GUILayout.Button("保存所有关卡配置", GUILayout.Width(140)))
+        {
+            SaveLevelConfigs();
+        }
+    }
+
+    /// <summary>
+    /// 绘制单个关卡的前置条件配置
+    /// </summary>
+    private void DrawPrerequisiteItem(LevelConfig level)
+    {
+        EditorGUILayout.BeginVertical("box");
+
+        // 标题行：关卡ID + 关卡名 + 前置数量
+        EditorGUILayout.BeginHorizontal();
+        if (level.Icon != null)
+        {
+            var preview = AssetPreview.GetAssetPreview(level.Icon);
+            if (preview != null) GUILayout.Label(preview, GUILayout.Width(20), GUILayout.Height(20));
+        }
+        EditorGUILayout.LabelField($"{level.ID}", GUILayout.Width(50));
+        EditorGUILayout.LabelField(level.LevelName, EditorStyles.boldLabel, GUILayout.Width(100));
+        int prereqCount = level.PrerequisiteLevelIds?.Count ?? 0;
+        var countStyle = prereqCount > 0 ? EditorStyles.helpBox : new GUIStyle(EditorStyles.label);
+        EditorGUILayout.LabelField($"前置: {prereqCount}", countStyle, GUILayout.Width(60));
+        EditorGUILayout.EndHorizontal();
+
+        // 前置关卡列表
+        if (level.PrerequisiteLevelIds == null)
+            level.PrerequisiteLevelIds = new List<int>();
+
+        for (int i = 0; i < level.PrerequisiteLevelIds.Count; i++)
+        {
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(30);
+            EditorGUILayout.LabelField("→", GUILayout.Width(16));
+
+            // 前置关卡下拉选择（排除自身）
+            int currentPrereqId = level.PrerequisiteLevelIds[i];
+            int selectedIdx = System.Array.IndexOf(levelIds, currentPrereqId);
+            int newIdx = EditorGUILayout.Popup(selectedIdx, levelOptions, GUILayout.Width(140));
+            if (newIdx >= 0 && newIdx != selectedIdx)
+            {
+                level.PrerequisiteLevelIds[i] = levelIds[newIdx];
+            }
+
+            if (GUILayout.Button("×", GUILayout.Width(20)))
+            {
+                level.PrerequisiteLevelIds.RemoveAt(i);
+                EditorGUILayout.EndHorizontal();
+                break;
+            }
+
+            EditorGUILayout.EndHorizontal();
+        }
+
+        // 添加前置按钮
+        EditorGUILayout.BeginHorizontal();
+        GUILayout.Space(30);
+        if (GUILayout.Button("+ 添加前置关卡", GUILayout.Width(120)))
+        {
+            level.PrerequisiteLevelIds.Add(-1);
+        }
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.EndVertical();
+    }
+    #endregion
+
     #region 保存
-    private void SaveConfig()
+    private void SaveMappingConfig()
     {
         SortMappings();
         ISaveDataSerialization.CreateOrUpdate(config);
         DataDict<EntityLevelConfig>.RenewData();
-        Debug.Log("[EntityLevelEditor] 配置已保存");
+        Debug.Log("[EntityLevelEditor] 映射配置已保存");
+    }
+
+    private void SaveLevelConfigs()
+    {
+        foreach (var level in levelConfigs)
+        {
+            // 移除无效的前置ID（-1或指向自身）
+            level.PrerequisiteLevelIds?.RemoveAll(id => id <= 0 || id == level.ID);
+            ISaveDataSerialization.CreateOrUpdate(level);
+        }
+        DataDict<LevelConfig>.RenewData();
+        Debug.Log("[EntityLevelEditor] 所有关卡配置已保存");
     }
 
     /// <summary>

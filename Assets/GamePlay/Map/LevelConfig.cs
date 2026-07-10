@@ -27,6 +27,14 @@ public class LevelConfig : ISaveDataSerialization
     public int MapHeight = 10;
 
     /// <summary>
+    /// 前置关卡ID列表，所有前置关卡通关后才能进入此关卡
+    /// 为空表示无前置条件，可直接进入
+    /// </summary>
+    [FoldoutGroup("前置条件"), LabelText("前置关卡ID列表")]
+    [ListDrawerSettings(DefaultExpandedState = true, ShowItemCount = true)]
+    public List<int> PrerequisiteLevelIds = new List<int>();
+
+    /// <summary>
     /// 关卡中所有格子的配置列表（内嵌，不再依赖独立SO）
     /// </summary>
     [LabelText("格子配置列表")]

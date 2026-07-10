@@ -181,6 +181,15 @@ public class EntityVisual : MonoBehaviour
 
     #region 辅助
     /// <summary>
+    /// 设置实体视觉颜色（精灵和文字统一设置）
+    /// </summary>
+    public void SetColor(Color color)
+    {
+        if (spriteRenderer != null) spriteRenderer.color = color;
+        if (textMesh != null) textMesh.color = color;
+    }
+
+    /// <summary>
     /// 获取当前格子世界大小
     /// </summary>
     private float GetCellWorldSize()
