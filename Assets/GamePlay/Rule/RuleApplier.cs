@@ -8,7 +8,7 @@ using UnityEngine;
 /// - 属性规则（NOUN IS PROPERTY）：为该名词类型的实体动态挂载/卸载对应Feature
 /// - 变换规则（NOUN IS NOUN）：将该名词类型的实体变换为目标名词类型
 /// 
-/// 实体的"名词类型"由EntityRoleConfig.Category[0]决定
+/// 实体的"名词类型"由EntityRoleConfig.Category决定
 /// 实体的"当前属性"由TagManger中的"RuleProperty"标签追踪
 /// </summary>
 public class RuleApplier : ManagerBaseCore<RuleApplier>
@@ -117,6 +117,17 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     /// </summary>
     private void ApplyRuleAdded(Rule rule)
     {
+        // 否定规则不直接应用到实体，而是通过HasProperty查询时排除
+        if (rule.IsNegated) return;
+
+        // 条件规则暂不直接应用，需要运行时条件检查
+        if (rule.Type == RuleType.ConditionalProperty || rule.Type == RuleType.ConditionalTransform)
+            return;
+
+        // HAS/MAKE规则暂不直接应用到实体，需要特殊处理
+        if (rule.Type == RuleType.Has || rule.Type == RuleType.Make)
+            return;
+
         var entities = FindEntitiesByNoun(rule.Subject);
         foreach (var entity in entities)
         {
@@ -130,6 +141,17 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     /// </summary>
     private void ApplyRuleRemoved(Rule rule)
     {
+        // 否定规则移除时不做处理（否定规则从未直接应用到实体）
+        if (rule.IsNegated) return;
+
+        // 条件规则暂不处理
+        if (rule.Type == RuleType.ConditionalProperty || rule.Type == RuleType.ConditionalTransform)
+            return;
+
+        // HAS/MAKE规则暂不处理
+        if (rule.Type == RuleType.Has || rule.Type == RuleType.Make)
+            return;
+
         var entities = FindEntitiesByNoun(rule.Subject);
         foreach (var entity in entities)
         {
@@ -283,13 +305,10 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     /// </summary>
     private EntityRoleConfig FindEntityRoleConfigByNoun(string noun)
     {
-        var dict = InfoDicManager.GetDic<EntityRoleConfig>();
-        if (dict == null) return null;
-        foreach (var kvp in dict)
+        if (!DataDict<EntityRoleConfig>.CategoryToData.TryGetValue(noun, out var list)) return null;
+        foreach (var item in list)
         {
-            var config = kvp.Value as EntityRoleConfig;
-            if (config?.Category?.Count > 0 && config.Category[0] == noun)
-                return config;
+            if (item is EntityRoleConfig config) return config;
         }
         return null;
     }

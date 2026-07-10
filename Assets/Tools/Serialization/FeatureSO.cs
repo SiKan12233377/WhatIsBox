@@ -108,7 +108,7 @@ public static class SoManagerTools
                 SaveSoInfo(oldData);
 
                 //修改了新对象，需要重置当前字典
-                InfoDicManager.SetDir(saveAddressableTag);
+                DataDict<TypeISave>.RenewThingDict();
             }
         }
         else
@@ -124,7 +124,7 @@ public static class SoManagerTools
             EditorDevUtilities.CreateAddressableAssetReference(Url, true, newSo.Info.GetTag());
 
             //创建了新对象，需要重置当前字典
-            InfoDicManager.SetDir(saveAddressableTag);
+            DataDict<TypeISave>.RenewThingDict();
         }
 #endif
     }

@@ -631,42 +631,11 @@ public class LevelEditorWindow : EditorWindow
     }
 
     /// <summary>
-    /// 解析文字链为规则（与RuleEngine逻辑一致）
+    /// 解析文字链为规则（委托给TextBlockParseTools共享方法，与RuleEngine逻辑一致）
     /// </summary>
     private void ParseTextChainToRules(List<TextBlockInfo> chain, List<Rule> rules)
     {
-        if (chain.Count < 3) return;
-        int i = 0;
-        while (i <= chain.Count - 3)
-        {
-            var first = chain[i];
-            var second = chain[i + 1];
-            var third = chain[i + 2];
-
-            if (first.TextType == TextType.Noun
-                && second.TextType == TextType.Operator
-                && second.TextValue == "IS")
-            {
-                if (third.TextType == TextType.Property)
-                {
-                    rules.Add(new Rule(first.TextValue, third.TextValue, RuleType.Property));
-                    i += 3;
-                }
-                else if (third.TextType == TextType.Noun)
-                {
-                    rules.Add(new Rule(first.TextValue, third.TextValue, RuleType.Transform));
-                    i += 3;
-                }
-                else
-                {
-                    i++;
-                }
-            }
-            else
-            {
-                i++;
-            }
-        }
+        TextBlockParseTools.ParseTextChainToRules(chain, rules);
     }
     #endregion
 
@@ -803,7 +772,7 @@ public class LevelEditorWindow : EditorWindow
     {
         if (editingLevelId < 0)
         {
-            editingLevelId = (int)InfoDicManager.GetBigestId<LevelConfig>();
+            editingLevelId = GetNextLevelId();
         }
 
         var levelConfig = new LevelConfig
@@ -844,6 +813,19 @@ public class LevelEditorWindow : EditorWindow
     }
 
     /// <summary>
+    /// 获取下一个可用的关卡ID（当前最大ID+1）
+    /// </summary>
+    private int GetNextLevelId()
+    {
+        long max = 1;
+        foreach (var id in DataDict<LevelConfig>.IdToData.Keys)
+        {
+            if (id >= max) max = id + 1;
+        }
+        return (int)max;
+    }
+
+    /// <summary>
     /// 加载关卡对话框
     /// </summary>
     private void LoadLevelDialog()
@@ -870,7 +852,7 @@ public class LevelEditorWindow : EditorWindow
     /// </summary>
     private void LoadLevel(int levelId)
     {
-        var levelConfig = InfoDicManager.GetInfo<LevelConfig>(levelId) as LevelConfig;
+        var levelConfig = DataDict<LevelConfig>.IdToData.TryGetValue(levelId, out var lc) ? lc : default;
         if (levelConfig == null)
         {
             Debug.LogError($"[LevelEditor] 关卡配置不存在: {levelId}");

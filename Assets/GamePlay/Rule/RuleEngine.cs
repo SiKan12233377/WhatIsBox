@@ -7,8 +7,13 @@ using UnityEngine;
 /// 
 /// Baba Is You的规则由棋盘上的文字块组成：
 /// - 名词文字（如TEXT_BABA、TEXT_ROCK）
-/// - 连接词文字（如TEXT_IS）
+/// - 连接词文字（如TEXT_IS、TEXT_AND、TEXT_NOT）
 /// - 属性文字（如TEXT_YOU、TEXT_STOP、TEXT_PUSH）
+/// 
+/// 连接词分类：
+/// - 谓语连接词(Predicate)：IS、HAS、MAKE — 构成 A [PRED] B 规则骨架
+/// - 条件连接词(Condition)：ON、NEAR、FACING、BESIDE、ABOVE、BELOW — 构成 A [COND] B IS C 条件规则
+/// - 修饰连接词(Modifier)：AND（并列）、NOT（否定）— 不独立构成规则，修饰名词或补语
 /// 
 /// 扫描方式：横向从左到右、纵向从下到上，连续的文字链构成规则
 /// </summary>
@@ -34,12 +39,6 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
         var newRules = ScanAllRules();
         var changeInfo = ComputeRuleDiff(activeRules, newRules);
         activeRules = newRules;
-
-        // Debug.Log($"[RuleEngine] 扫描完成: 发现{newRules.Count}条规则, 变更: +{changeInfo.AddedRules.Count} -{changeInfo.RemovedRules.Count}");
-        // foreach (var rule in newRules)
-        // {
-        //     Debug.Log($"[RuleEngine] 规则: {rule}");
-        // }
 
         if (changeInfo.HasChange)
         {
@@ -141,47 +140,15 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
         return null;
     }
 
+    #region 文字链解析核心
     /// <summary>
-    /// 将文字链解析为规则
-    /// 有效模式：NOUN + IS + PROPERTY / NOUN + IS + NOUN
-    /// 支持链式：NOUN IS PROPERTY1 AND PROPERTY2
+    /// 将文字链解析为规则（委托给TextBlockParseTools共享方法）
     /// </summary>
     private void ParseTextChainToRules(List<TextBlockInfo> chain, HashSet<Rule> rules)
     {
-        if (chain.Count < 3) return;
-
-        int i = 0;
-        while (i <= chain.Count - 3)
-        {
-            var first = chain[i];
-            var second = chain[i + 1];
-            var third = chain[i + 2];
-
-            if (first.TextType == TextType.Noun
-                && second.TextType == TextType.Operator
-                && second.TextValue == "IS")
-            {
-                if (third.TextType == TextType.Property)
-                {
-                    rules.Add(new Rule(first.TextValue, third.TextValue, RuleType.Property));
-                    i += 3;
-                }
-                else if (third.TextType == TextType.Noun)
-                {
-                    rules.Add(new Rule(first.TextValue, third.TextValue, RuleType.Transform));
-                    i += 3;
-                }
-                else
-                {
-                    i++;
-                }
-            }
-            else
-            {
-                i++;
-            }
-        }
+        TextBlockParseTools.ParseTextChainToRules(chain, rules);
     }
+    #endregion
     #endregion
 
     #region 规则Diff
@@ -208,50 +175,76 @@ public class RuleEngine : ManagerBaseCore<RuleEngine>
 
     #region 规则查询
     /// <summary>
-    /// 查询指定名词当前拥有的所有属性
+    /// 查询指定名词当前拥有的所有属性（排除被NOT否定的属性）
     /// 同时检查ALL规则：ALL IS X 也会为该名词赋予属性X
     /// </summary>
     public List<string> GetPropertiesOf(string noun)
     {
         var properties = new List<string>();
+        var negatedProps = new HashSet<string>();
+
         foreach (var rule in activeRules)
         {
-            if (rule.Type == RuleType.Property
-                && (rule.Subject == noun || rule.Subject == Rule.NOUN_ALL))
+            if (rule.Type != RuleType.Property) continue;
+            if (rule.Subject != noun && rule.Subject != Rule.NOUN_ALL) continue;
+
+            if (rule.IsNegated)
+                negatedProps.Add(rule.Complement);
+            else
                 properties.Add(rule.Complement);
         }
+
+        // 移除被否定的属性
+        properties.RemoveAll(p => negatedProps.Contains(p));
         return properties;
     }
 
     /// <summary>
-    /// 查询指定名词是否拥有某属性
+    /// 查询指定名词是否拥有某属性（考虑NOT否定）
     /// 同时检查ALL规则：ALL IS X 也算该名词拥有属性X
     /// </summary>
     public bool HasProperty(string noun, string property)
     {
+        bool hasPositive = false;
+        bool hasNegative = false;
+
         foreach (var rule in activeRules)
         {
-            if (rule.Type == RuleType.Property
-                && rule.Complement == property
-                && (rule.Subject == noun || rule.Subject == Rule.NOUN_ALL))
-                return true;
+            if (rule.Type != RuleType.Property) continue;
+            if (rule.Complement != property) continue;
+            if (rule.Subject != noun && rule.Subject != Rule.NOUN_ALL) continue;
+
+            if (rule.IsNegated)
+                hasNegative = true;
+            else
+                hasPositive = true;
         }
-        return false;
+
+        // 有肯定且没有被否定才返回true
+        return hasPositive && !hasNegative;
     }
 
     /// <summary>
-    /// 查询指定名词的变换目标
+    /// 查询指定名词的变换目标（排除被NOT否定的变换）
     /// 同时检查ALL规则：ALL IS X 也算该名词的变换目标
     /// </summary>
     public List<string> GetTransformTargets(string noun)
     {
         var targets = new List<string>();
+        var negatedTargets = new HashSet<string>();
+
         foreach (var rule in activeRules)
         {
-            if (rule.Type == RuleType.Transform
-                && (rule.Subject == noun || rule.Subject == Rule.NOUN_ALL))
+            if (rule.Type != RuleType.Transform) continue;
+            if (rule.Subject != noun && rule.Subject != Rule.NOUN_ALL) continue;
+
+            if (rule.IsNegated)
+                negatedTargets.Add(rule.Complement);
+            else
                 targets.Add(rule.Complement);
         }
+
+        targets.RemoveAll(t => negatedTargets.Contains(t));
         return targets;
     }
 

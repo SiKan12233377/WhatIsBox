@@ -55,7 +55,7 @@ public class EntityLevelConfig : ISaveDataSerialization
     /// </summary>
     public static EntityLevelConfig GetOrCreate()
     {
-        var config = InfoDicManager.GetInfo<EntityLevelConfig>(GLOBAL_CONFIG_ID) as EntityLevelConfig;
+        var config = DataDict<EntityLevelConfig>.IdToData.TryGetValue(GLOBAL_CONFIG_ID, out var c) ? c : default;
         if (config != null) return config;
 
         config = new EntityLevelConfig();

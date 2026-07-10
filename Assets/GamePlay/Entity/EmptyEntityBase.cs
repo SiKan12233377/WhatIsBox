@@ -12,7 +12,7 @@ using UnityEngine;
 /// - 只负责事件中转与生命周期信号
 /// </summary>
 [Serializable]
-public class EmptyEntityBase :MonoBehaviour
+public class EmptyEntityBase : MonoBehaviour
 {
     #region 基础引用
 
@@ -77,7 +77,7 @@ public class EmptyEntityBase :MonoBehaviour
         feature.DeInitialize();
         //Debug.LogWarning($"{this}\t注销特性{feature}");
     }
-    public void UnRegisterFeature<T>( )where T : Entity_FeatureBase
+    public void UnRegisterFeature<T>() where T : Entity_FeatureBase
     {
         for (int index = FeatureList.Count - 1; index >= 0; index--)
         {
@@ -152,12 +152,12 @@ public class EmptyEntityBase :MonoBehaviour
     /// </summary>
     public void DelSelf()
     {
-    
+
     }
     /// <summary>
     /// 绑定到Mono，初始化创建自己
     /// </summary>
-    public void OnCreateEntityRole( EntityRoleConfig roleConfig)
+    public void OnCreateEntityRole(EntityRoleConfig roleConfig)
     {
         //Debug.LogWarning($"{this}\t尝试加载配置：{roleConfig}");
         SelfRoleConfig = roleConfig;
@@ -192,11 +192,15 @@ public class EmptyEntityBase :MonoBehaviour
     }
 
     /// <summary>
-    /// 需要清空自己的数据
+    /// 需要清空自己的数据，销毁旧预制体子对象并解绑所有特性
     /// </summary>
     public virtual void OnDelEntityRole()
     {
-        UnRegisterFeature_All();//解绑所有的特性
+        Debug.Log($"尝试删除自己");
+        Destroy(this.gameObject);
+        SelfVisual = null;
+
+        UnRegisterFeature_All();
     }
     public virtual void OnInitEnd() { }
     #endregion

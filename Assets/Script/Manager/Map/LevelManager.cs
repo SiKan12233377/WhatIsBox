@@ -25,7 +25,7 @@ public class LevelManager : ManagerBaseCore<LevelManager>
     /// </summary>
     public void LoadLevel(int levelConfigId)
     {
-        var config = InfoDicManager.GetInfo<LevelConfig>(levelConfigId);
+        var config = DataDict<LevelConfig>.IdToData.TryGetValue(levelConfigId, out var c) ? c : default;
         if (config == null)
         {
             Debug.LogError($"[LevelManager] 关卡配置不存在：{levelConfigId}");
@@ -72,7 +72,7 @@ public class LevelManager : ManagerBaseCore<LevelManager>
         Vector2Int pos = new Vector2Int(cellConfig.PosX, cellConfig.PosY);
         foreach (var entityConfigId in cellConfig.EntityConfigIds)
         {
-            var roleConfig = InfoDicManager.GetInfo<EntityRoleConfig>(entityConfigId);
+            var roleConfig = DataDict<EntityRoleConfig>.IdToData.TryGetValue(entityConfigId, out var rc) ? rc : default;
             if (roleConfig == null)
             {
                 Debug.LogError($"[LevelManager] 实体配置不存在：{entityConfigId}");
@@ -110,7 +110,7 @@ public class LevelManager : ManagerBaseCore<LevelManager>
     /// 从EntityRoleConfig的Category中解析实体的名词类型
     /// 规则匹配依赖此名词，如 "BABA IS YOU" 中的 BABA
     /// 优先取文字名词实体对应的名词值（如Category含"BABA"则取"BABA"），
-    /// 否则取第一个非通用标签，最后回退到Category[0]
+    /// 否则取第一个非通用标签，最后回退到Category
     /// </summary>
     private string ResolveEntityNoun(EntityRoleConfig roleConfig)
     {

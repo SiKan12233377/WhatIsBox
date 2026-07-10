@@ -407,7 +407,7 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
         if (!hasWin && levelTransitionId.HasValue)
         {
             int targetId = levelTransitionId.Value;
-            var targetConfig = InfoDicManager.GetInfo<LevelConfig>(targetId);
+            var targetConfig = DataDict<LevelConfig>.IdToData.TryGetValue(targetId, out var tc) ? tc : default;
             if (targetConfig != null)
             {
                 LevelManager.Instance.LoadLevel(targetId);

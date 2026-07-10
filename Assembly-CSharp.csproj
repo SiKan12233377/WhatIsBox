@@ -115,7 +115,6 @@
     <Compile Include="Assets\GamePlay\Feature\Feature_FallUp.cs" />
     <Compile Include="Assets\Tools\Event\CoreEvent.cs" />
     <Compile Include="Assets\GamePlay\Feature\TextBlockFeature.cs" />
-    <Compile Include="Assets\Script\Manager\InfoDicManager.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Pull.cs" />
     <Compile Include="Assets\Tools\Serialization\DataDict.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Move.cs" />

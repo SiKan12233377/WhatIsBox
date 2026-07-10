@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: LevelConfig_300002
   m_EditorClassIdentifier: 
   Info:
-    rid: 8273664688014753796
+    rid: 8273664698957430784
   references:
     version: 2
     RefIds:
-    - rid: 8273664688014753796
+    - rid: 8273664698957430784
       type: {class: LevelConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
@@ -116,3 +116,23 @@ MonoBehaviour:
           PosX: 7
           PosY: 7
           EntityConfigIds: 450d0300
+        - ID: 22
+          PosX: 1
+          PosY: 9
+          EntityConfigIds: 420d0300
+        - ID: 23
+          PosX: 2
+          PosY: 9
+          EntityConfigIds: e5930400
+        - ID: 24
+          PosX: 3
+          PosY: 9
+          EntityConfigIds: 450d0300
+        - ID: 25
+          PosX: 4
+          PosY: 9
+          EntityConfigIds: e2930400
+        - ID: 26
+          PosX: 5
+          PosY: 9
+          EntityConfigIds: 831a0600
