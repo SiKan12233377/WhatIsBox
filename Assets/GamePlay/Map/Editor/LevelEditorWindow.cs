@@ -560,14 +560,17 @@ public class LevelEditorWindow : EditorWindow
 
     /// <summary>
     /// 预览当前地图上的规则（模拟RuleEngine扫描逻辑）
+    /// 使用gridData的实际尺寸而非mapWidth/mapHeight，避免修改尺寸未应用时越界
     /// </summary>
     private List<Rule> PreviewRules()
     {
         var rules = new List<Rule>();
+        int h = gridData.Count;
+        int w = h > 0 ? gridData[0].Count : 0;
 
-        for (int y = mapHeight - 1; y >= 0; y--)
+        for (int y = h - 1; y >= 0; y--)
         {
-            for (int x = 0; x < mapWidth; x++)
+            for (int x = 0; x < w; x++)
             {
                 PreviewHorizontalRules(x, y, rules);
                 PreviewVerticalRules(x, y, rules);
@@ -584,7 +587,8 @@ public class LevelEditorWindow : EditorWindow
     {
         var chain = new List<TextBlockInfo>();
         int x = startX;
-        while (x < mapWidth)
+        int w = gridData.Count > 0 && y < gridData.Count ? gridData[y].Count : 0;
+        while (x < w)
         {
             var textBlock = GetTextBlockAtCell(x, y);
             if (textBlock == null) break;
@@ -601,7 +605,7 @@ public class LevelEditorWindow : EditorWindow
     {
         var chain = new List<TextBlockInfo>();
         int y = startY;
-        while (y >= 0)
+        while (y >= 0 && y < gridData.Count)
         {
             var textBlock = GetTextBlockAtCell(x, y);
             if (textBlock == null) break;
@@ -616,6 +620,8 @@ public class LevelEditorWindow : EditorWindow
     /// </summary>
     private TextBlockInfo GetTextBlockAtCell(int x, int y)
     {
+        if (y < 0 || y >= gridData.Count) return null;
+        if (x < 0 || x >= gridData[y].Count) return null;
         var cell = gridData[y][x];
         foreach (var entityId in cell)
         {

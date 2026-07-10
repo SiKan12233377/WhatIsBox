@@ -34,11 +34,16 @@ public class Feature_Move : EntityRulePropertyFeature
     #region 低速逻辑帧
     /// <summary>
     /// 由低速逻辑帧驱动自动移动
+    /// 碰到障碍时自动反转方向
     /// </summary>
     private void OnLowUpdate(object sender, System.EventArgs e)
     {
         if (SelfEntity == null || !LevelManager.Instance.IsLevelActive) return;
-        MoveSystem.Instance.TryMoveEntity(SelfEntity, currentDirection);
+        bool moved = MoveSystem.Instance.TryMoveEntity(SelfEntity, currentDirection);
+        if (!moved)
+        {
+            ReverseDirection();
+        }
     }
     #endregion
 

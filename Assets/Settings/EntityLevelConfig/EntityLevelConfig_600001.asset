@@ -29,11 +29,11 @@ MonoBehaviour:
         - EntityNoun: level_1
           TargetLevelId: 300004
         - EntityNoun: level_2
-          TargetLevelId: -1
+          TargetLevelId: 300007
         - EntityNoun: level_3
-          TargetLevelId: -1
+          TargetLevelId: 300008
         - EntityNoun: level_4
-          TargetLevelId: -1
+          TargetLevelId: 300009
         - EntityNoun: level_5
           TargetLevelId: -1
         - EntityNoun: WALL
