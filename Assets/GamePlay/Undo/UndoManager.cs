@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 /// <summary>
@@ -13,7 +14,7 @@ using UnityEngine;
 /// - 快照数据结构轻量：每个实体只存 configId + 坐标 + 标签字典
 /// - 回滚时复用 LevelManager.CreateEntity / DestroyEntity，走标准流程
 /// </summary>
-public class UndoManager : ManagerBaseCore<UndoManager>
+public class UndoManager : ManagerBase<UndoManager>
 {
     #region 快照数据结构
     /// <summary>
@@ -44,6 +45,13 @@ public class UndoManager : ManagerBaseCore<UndoManager>
     #region 历史栈
     /// <summary>历史快照栈，栈顶为最近一次操作前的状态</summary>
     private Stack<GameStateSnapshot> historyStack = new Stack<GameStateSnapshot>();
+    #endregion
+
+    #region 调试信息
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("可撤回")]
+    public bool DebugCanUndo => historyStack.Count > 0;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("历史栈深度")]
+    public int DebugHistoryCount => historyStack.Count;
     #endregion
 
     #region 初始化

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 /// <summary>
@@ -17,13 +18,28 @@ using UnityEngine;
 /// 
 /// 扫描方式：横向从左到右、纵向从下到上，连续的文字链构成规则
 /// </summary>
-public class RuleEngine : ManagerBaseCore<RuleEngine>
+public class RuleEngine : ManagerBase<RuleEngine>
 {
     #region 当前生效规则
     /// <summary>当前生效的规则集合</summary>
     private HashSet<Rule> activeRules = new HashSet<Rule>();
     /// <summary>规则变更事件</summary>
     public static event Action<RuleChangeInfo> OnRuleChanged;
+    #endregion
+
+    #region 调试信息
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("生效规则数")]
+    public int DebugActiveRuleCount => activeRules.Count;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("当前生效规则")]
+    public List<string> DebugActiveRules
+    {
+        get
+        {
+            var list = new List<string>();
+            foreach (var rule in activeRules) list.Add(rule.ToString());
+            return list;
+        }
+    }
     #endregion
 
     #region 初始化

@@ -1,10 +1,11 @@
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 /// <summary>
 /// 关卡管理器，负责关卡的加载、实体初始化、关卡状态管理
 /// </summary>
-public class LevelManager : ManagerBaseCore<LevelManager>
+public class LevelManager : ManagerBase<LevelManager>
 {
     #region 关卡状态
     /// <summary>当前关卡配置</summary>
@@ -13,6 +14,15 @@ public class LevelManager : ManagerBaseCore<LevelManager>
     private List<EmptyEntityBase> aliveEntities = new List<EmptyEntityBase>();
     /// <summary>关卡是否正在进行中</summary>
     private bool isLevelActive;
+    #endregion
+
+    #region 调试信息
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("关卡激活")]
+    public bool DebugIsLevelActive => isLevelActive;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("当前关卡")]
+    public string DebugCurrentLevelName => currentLevel?.LevelName ?? "无";
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("存活实体数")]
+    public int DebugAliveEntityCount => aliveEntities.Count;
     #endregion
 
     #region 初始化

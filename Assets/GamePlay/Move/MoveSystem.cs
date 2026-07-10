@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 /// <summary>
@@ -21,7 +22,7 @@ using UnityEngine;
 /// - FLOAT实体在推推链中无视STOP，在SINK交互中免疫
 /// - IDLE实体被推推链和移动完全忽略
 /// </summary>
-public class MoveSystem : ManagerBaseCore<MoveSystem>
+public class MoveSystem : ManagerBase<MoveSystem>
 {
     #region 初始化
     public override void Initizlizairon() { }

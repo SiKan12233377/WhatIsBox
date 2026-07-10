@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 /// <summary>
@@ -8,7 +9,7 @@ using UnityEngine;
 /// 2. 提供坐标合法性校验
 /// 3. 提供实体移动、查询接口
 /// </summary>
-public class GridManager : ManagerBaseCore<GridManager>
+public class GridManager : ManagerBase<GridManager>
 {
     #region 地图数据
     /// <summary>地图宽度</summary>
@@ -23,6 +24,19 @@ public class GridManager : ManagerBaseCore<GridManager>
     private Dictionary<Vector2Int, List<EmptyEntityBase>> cellToEntities = new();
     /// <summary>实体->坐标的反向映射</summary>
     private Dictionary<EmptyEntityBase, Vector2Int> entityToPos = new();
+    #endregion
+
+    #region 调试信息
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("地图宽度")]
+    public int DebugMapWidth => mapWidth;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("地图高度")]
+    public int DebugMapHeight => mapHeight;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("格子世界大小")]
+    public float DebugCellWorldSize => cellWorldSize;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("世界偏移")]
+    public Vector2 DebugWorldOffset => worldOffset;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("实体总数")]
+    public int DebugEntityCount => entityToPos.Count;
     #endregion
 
     #region 初始化

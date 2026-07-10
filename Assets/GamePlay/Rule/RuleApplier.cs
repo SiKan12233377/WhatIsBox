@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 /// <summary>
@@ -11,7 +12,7 @@ using UnityEngine;
 /// 实体的"名词类型"由EntityRoleConfig.Category决定
 /// 实体的"当前属性"由TagManger中的"RuleProperty"标签追踪
 /// </summary>
-public class RuleApplier : ManagerBaseCore<RuleApplier>
+public class RuleApplier : ManagerBase<RuleApplier>
 {
     #region 属性名->Feature类型映射
     /// <summary>
@@ -21,6 +22,21 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     private Dictionary<string, System.Type> propertyFeatureMap = new Dictionary<string, System.Type>();
     #endregion
 
+    #region 调试信息
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("属性映射数")]
+    public int DebugPropertyMapCount => propertyFeatureMap.Count;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("属性→Feature映射")]
+    public Dictionary<string, string> DebugPropertyFeatureMap
+    {
+        get
+        {
+            var dict = new Dictionary<string, string>();
+            foreach (var kvp in propertyFeatureMap) dict[kvp.Key] = kvp.Value.Name;
+            return dict;
+        }
+    }
+    #endregion
+
     #region 初始化
     public override void Initizlizairon()
     {
@@ -28,6 +44,13 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
         BuildPropertyFeatureMap();
     }
 
+    private void OnDestroy()
+    {
+        RuleEngine.OnRuleChanged -= OnRuleChanged;
+    }
+    #endregion
+
+    #region 属性→Feature映射构建
     /// <summary>
     /// 从所有文字/属性类型的EntityRoleConfig中自动构建属性→Feature映射
     /// 策划在EntityRoleConfig上设置FeatureTypeName字段即可
