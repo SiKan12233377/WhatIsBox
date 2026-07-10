@@ -196,7 +196,7 @@ public class EmptyEntityBase : MonoBehaviour
     /// </summary>
     public virtual void OnDelEntityRole()
     {
-        Debug.Log($"尝试删除自己");
+        // Debug.Log($"尝试删除自己");
         Destroy(this.gameObject);
         SelfVisual = null;
 

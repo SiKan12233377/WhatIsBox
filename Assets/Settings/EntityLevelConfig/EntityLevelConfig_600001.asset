@@ -26,13 +26,15 @@ MonoBehaviour:
           TargetLevelId: 300002
         - EntityNoun: ROCK
           TargetLevelId: 300003
-        - EntityNoun: 1
+        - EntityNoun: level_1
           TargetLevelId: 300004
-        - EntityNoun: 2
+        - EntityNoun: level_2
           TargetLevelId: -1
-        - EntityNoun: 
+        - EntityNoun: level_3
           TargetLevelId: -1
-        - EntityNoun: 
+        - EntityNoun: level_4
           TargetLevelId: -1
-        - EntityNoun: 
+        - EntityNoun: level_5
           TargetLevelId: -1
+        - EntityNoun: WALL
+          TargetLevelId: 300005

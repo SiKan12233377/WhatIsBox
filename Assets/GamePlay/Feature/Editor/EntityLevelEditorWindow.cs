@@ -24,7 +24,6 @@ public class EntityLevelEditorWindow : EditorWindow
     private Vector2 scrollPos;
     private List<EntityRoleConfig> entityConfigs = new List<EntityRoleConfig>();
     private List<LevelConfig> levelConfigs = new List<LevelConfig>();
-    private string[] entityNounOptions;
     private string[] levelOptions;
     private int[] levelIds;
     #endregion
@@ -42,15 +41,10 @@ public class EntityLevelEditorWindow : EditorWindow
     {
         config = EntityLevelConfig.GetOrCreate();
 
-        // 收集非文字实体配置（只有实体对象才需要映射关卡）
         entityConfigs = DataDict<EntityRoleConfig>.DataList
             .Where(c => !TextBlockParseTools.IsTextBlock(c))
             .ToList();
-        entityNounOptions = entityConfigs
-            .Select(c => c.CoreName)
-            .ToArray();
 
-        // 收集所有关卡配置
         levelConfigs = DataDict<LevelConfig>.DataList;
         levelOptions = levelConfigs
             .Select(l => $"{l.ID}_{l.LevelName}")
@@ -66,7 +60,6 @@ public class EntityLevelEditorWindow : EditorWindow
     {
         EditorGUILayout.BeginVertical("box");
 
-        // 标题栏
         EditorGUILayout.BeginHorizontal();
         EditorGUILayout.LabelField("实体关卡映射配置", EditorStyles.boldLabel);
         if (GUILayout.Button("刷新", GUILayout.Width(50)))
@@ -82,7 +75,6 @@ public class EntityLevelEditorWindow : EditorWindow
         EditorGUILayout.HelpBox("配置拥有LEVEL特性的实体碰触YOU时跳转的目标关卡\n例如：DOOR映射到500002 → BABA(YOU)碰到DOOR(LEVEL)时加载关卡500002", MessageType.Info);
         EditorGUILayout.Space(4);
 
-        // 映射列表
         scrollPos = EditorGUILayout.BeginScrollView(scrollPos);
 
         if (config.Mappings == null || config.Mappings.Count == 0)
@@ -101,7 +93,6 @@ public class EntityLevelEditorWindow : EditorWindow
 
         EditorGUILayout.Space(4);
 
-        // 底部操作栏
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("添加映射", GUILayout.Width(80)))
         {
@@ -126,7 +117,7 @@ public class EntityLevelEditorWindow : EditorWindow
 
         EditorGUILayout.BeginHorizontal("box");
 
-        // 实体名词：带icon的选择按钮，点击弹出GenericMenu
+        // 实体名词：带icon的选择按钮，点击弹出带搜索的选择弹窗
         EditorGUILayout.LabelField("实体:", GUILayout.Width(36));
         var currentEntityConfig = entityConfigs.FirstOrDefault(c => c.CoreName == mapping.EntityNoun);
         Texture2D iconPreview = currentEntityConfig?.Icon != null
@@ -139,7 +130,11 @@ public class EntityLevelEditorWindow : EditorWindow
         }
         if (GUILayout.Button(entityLabel, EditorStyles.popup, GUILayout.Width(90)))
         {
-            ShowEntityPickerMenu(mapping);
+            EntitySearchPopup.Show(new Rect(Event.current.mousePosition, Vector2.zero), entityConfigs, mapping.EntityNoun, noun =>
+            {
+                mapping.EntityNoun = noun;
+                Repaint();
+            });
         }
 
         EditorGUILayout.LabelField("→", GUILayout.Width(16));
@@ -153,7 +148,6 @@ public class EntityLevelEditorWindow : EditorWindow
             mapping.TargetLevelId = levelIds[newLevelSelected];
         }
 
-        // 删除按钮
         if (GUILayout.Button("×", GUILayout.Width(20)))
         {
             config.Mappings.RemoveAt(index);
@@ -161,39 +155,103 @@ public class EntityLevelEditorWindow : EditorWindow
 
         EditorGUILayout.EndHorizontal();
     }
-
-    /// <summary>
-    /// 弹出带icon的实体选择菜单
-    /// </summary>
-    private void ShowEntityPickerMenu(EntityLevelMapping mapping)
-    {
-        var menu = new GenericMenu();
-        for (int i = 0; i < entityConfigs.Count; i++)
-        {
-            var cfg = entityConfigs[i];
-            Texture2D preview = cfg.Icon != null ? AssetPreview.GetAssetPreview(cfg.Icon) : null;
-            var content = new GUIContent(cfg.CoreName, preview);
-            bool isSelected = cfg.CoreName == mapping.EntityNoun;
-            int capturedIndex = i;
-            menu.AddItem(content, isSelected, () =>
-            {
-                mapping.EntityNoun = entityConfigs[capturedIndex].CoreName;
-                Repaint();
-            });
-        }
-        menu.ShowAsContext();
-    }
     #endregion
 
     #region 保存
-    /// <summary>
-    /// 保存配置到SO
-    /// </summary>
     private void SaveConfig()
     {
         ISaveDataSerialization.CreateOrUpdate(config);
         DataDict<EntityLevelConfig>.RenewData();
         Debug.Log("[EntityLevelEditor] 配置已保存");
+    }
+    #endregion
+
+    #region 带搜索的实体选择弹窗
+    /// <summary>
+    /// 可搜索的实体选择弹窗
+    /// 顶部搜索框 + 带icon的实体列表，点击选择后自动关闭
+    /// </summary>
+    private class EntitySearchPopup : PopupWindowContent
+    {
+        private List<EntityRoleConfig> configs;
+        private string searchText = "";
+        private Vector2 scrollPos;
+        private string currentSelection;
+        private System.Action<string> onSelected;
+
+        public static void Show(Rect activatorRect, List<EntityRoleConfig> configs, string currentSelection, System.Action<string> onSelected)
+        {
+            PopupWindow.Show(activatorRect, new EntitySearchPopup
+            {
+                configs = configs,
+                currentSelection = currentSelection,
+                onSelected = onSelected
+            });
+        }
+
+        public override Vector2 GetWindowSize() => new Vector2(280, 320);
+
+        public override void OnGUI(Rect rect)
+        {
+            // 搜索框
+            EditorGUILayout.BeginHorizontal(EditorStyles.toolbar);
+            var newText = EditorGUILayout.TextField(searchText, EditorStyles.toolbarSearchField);
+            if (newText != searchText)
+            {
+                searchText = newText;
+            }
+            if (GUILayout.Button("×", EditorStyles.toolbarButton, GUILayout.Width(20)))
+            {
+                searchText = "";
+            }
+            EditorGUILayout.EndHorizontal();
+
+            EditorGUILayout.Space(2);
+
+            // 实体列表
+            scrollPos = EditorGUILayout.BeginScrollView(scrollPos);
+
+            string keyword = searchText.Trim().ToLower();
+            foreach (var cfg in configs)
+            {
+                // 搜索过滤
+                if (!string.IsNullOrEmpty(keyword)
+                    && !cfg.CoreName.ToLower().Contains(keyword)
+                    && !cfg.ID.ToString().Contains(keyword))
+                {
+                    continue;
+                }
+
+                EditorGUILayout.BeginHorizontal("box");
+
+                // Icon预览
+                if (cfg.Icon != null)
+                {
+                    var preview = AssetPreview.GetAssetPreview(cfg.Icon);
+                    if (preview != null)
+                    {
+                        GUILayout.Label(preview, GUILayout.Width(24), GUILayout.Height(24));
+                    }
+                }
+
+                // 选中高亮
+                bool isSelected = cfg.CoreName == currentSelection;
+                var style = new GUIStyle(isSelected ? "Button" : GUI.skin.button.name)
+                {
+                    alignment = TextAnchor.MiddleLeft
+                };
+                if (GUILayout.Button($"{cfg.CoreName} (ID:{cfg.ID})", style))
+                {
+                    currentSelection = cfg.CoreName;
+                    onSelected?.Invoke(cfg.CoreName);
+                    editorWindow.Close();
+                }
+
+                EditorGUILayout.EndHorizontal();
+            }
+
+            EditorGUILayout.EndScrollView();
+        }
     }
     #endregion
 }
