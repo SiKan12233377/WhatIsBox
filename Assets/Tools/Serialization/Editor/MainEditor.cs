@@ -208,6 +208,9 @@ public class MainEditor : OdinMenuEditorWindow
         // 新建对象标记为未实现，方便在编辑器中筛选定位
         newItem.Category.Add("未实现");
 
+        // 设置显示颜色：实体(prefix=1)为绿色，文字(prefix=2,3,4)为黄色
+        newItem.DisplayColor = prefix == 1 ? Color.green : Color.yellow;
+
         ISaveDataSerialization.CreateOrUpdate(newItem);
         Debug.Log($"[MainEditor] 创建新物品: ID={newId}, 分类={segmentName}, Tag={segmentTag}");
 
