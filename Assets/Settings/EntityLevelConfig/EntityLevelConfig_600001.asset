@@ -22,10 +22,6 @@ MonoBehaviour:
       data:
         modSaveName: 
         Mappings:
-        - EntityNoun: FLAG
-          TargetLevelId: 300002
-        - EntityNoun: ROCK
-          TargetLevelId: 300003
         - EntityNoun: level_1
           TargetLevelId: 300004
         - EntityNoun: level_2
@@ -33,8 +29,18 @@ MonoBehaviour:
         - EntityNoun: level_3
           TargetLevelId: 300008
         - EntityNoun: level_4
-          TargetLevelId: 300009
+          TargetLevelId: 300010
         - EntityNoun: level_5
+          TargetLevelId: 300009
+        - EntityNoun: level_6
+          TargetLevelId: 300002
+        - EntityNoun: level_7
           TargetLevelId: -1
+        - EntityNoun: level_8
+          TargetLevelId: -1
+        - EntityNoun: level_9
+          TargetLevelId: -1
+        - EntityNoun: ROCK
+          TargetLevelId: 300003
         - EntityNoun: WALL
           TargetLevelId: 300005

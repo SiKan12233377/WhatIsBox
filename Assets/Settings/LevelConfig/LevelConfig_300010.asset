@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 389d2734b59a45f4b82b8b1f48accf65, type: 3}
+  m_Name: LevelConfig_300010
+  m_EditorClassIdentifier: 
+  Info:
+    rid: 8273664698957430833
+  references:
+    version: 2
+    RefIds:
+    - rid: 8273664698957430833
+      type: {class: LevelConfig, ns: , asm: Assembly-CSharp}
+      data:
+        modSaveName: 
+        Icon: {fileID: 0}
+        LevelName: "level - 4 \u53E6\u8F9F\u8E4A\u5F84"
+        LoreInfo: 
+        ID: 300010
+        MapWidth: 9
+        MapHeight: 7
+        CellConfigs:
+        - ID: 0
+          PosX: 0
+          PosY: 0
+          EntityConfigIds: 460d0300
+        - ID: 1
+          PosX: 1
+          PosY: 0
+          EntityConfigIds: e2930400
+        - ID: 2
+          PosX: 2
+          PosY: 0
+          EntityConfigIds: 841a0600
+        - ID: 3
+          PosX: 3
+          PosY: 0
+          EntityConfigIds: a7860100
+        - ID: 4
+          PosX: 3
+          PosY: 1
+          EntityConfigIds: a7860100
+        - ID: 5
+          PosX: 5
+          PosY: 1
+          EntityConfigIds: 450d0300
+        - ID: 6
+          PosX: 6
+          PosY: 1
+          EntityConfigIds: e2930400
+        - ID: 7
+          PosX: 7
+          PosY: 1
+          EntityConfigIds: 831a0600
+        - ID: 8
+          PosX: 1
+          PosY: 2
+          EntityConfigIds: a6860100
+        - ID: 9
+          PosX: 3
+          PosY: 2
+          EntityConfigIds: a7860100
+        - ID: 10
+          PosX: 3
+          PosY: 3
+          EntityConfigIds: a7860100
+        - ID: 11
+          PosX: 5
+          PosY: 3
+          EntityConfigIds: 420d0300
+        - ID: 12
+          PosX: 6
+          PosY: 3
+          EntityConfigIds: e2930400
+        - ID: 13
+          PosX: 7
+          PosY: 3
+          EntityConfigIds: 821a0600
+        - ID: 14
+          PosX: 0
+          PosY: 4
+          EntityConfigIds: a7860100
+        - ID: 15
+          PosX: 1
+          PosY: 4
+          EntityConfigIds: a7860100
+        - ID: 16
+          PosX: 2
+          PosY: 4
+          EntityConfigIds: a7860100
+        - ID: 17
+          PosX: 3
+          PosY: 4
+          EntityConfigIds: a7860100
+        - ID: 18
+          PosX: 6
+          PosY: 5
+          EntityConfigIds: a3860100
