@@ -660,6 +660,11 @@ public class LevelEditorWindow : EditorWindow
             SaveLevel();
         }
 
+        if (GUILayout.Button("另存为", GUILayout.Width(60)))
+        {
+            SaveAsNewLevel();
+        }
+
         if (GUILayout.Button("加载关卡", GUILayout.Width(70)))
         {
             LoadLevelDialog();
@@ -810,6 +815,17 @@ public class LevelEditorWindow : EditorWindow
         DataDict<LevelConfig>.RenewData();
 
         Debug.Log($"[LevelEditor] 关卡已保存: ID={editingLevelId}, 名称={levelName}, 格子数={levelConfig.CellConfigs.Count}");
+    }
+
+    /// <summary>
+    /// 另存为新关卡：将当前地图保存为新ID，不覆盖原关卡
+    /// </summary>
+    private void SaveAsNewLevel()
+    {
+        int oldId = editingLevelId;
+        editingLevelId = -1;
+        SaveLevel();
+        Debug.Log($"[LevelEditor] 另存为新关卡: 原ID={oldId}, 新ID={editingLevelId}");
     }
 
     /// <summary>
