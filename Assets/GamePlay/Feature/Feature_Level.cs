@@ -26,19 +26,28 @@ public class Feature_Level : EntityRulePropertyFeature
 
     #region 关卡ID解析
     /// <summary>
-    /// 从EntityLevelConfig中查找实体名词对应的目标关卡ID
-    /// 优先从配置表查找，找不到返回-1
+    /// 从EntityLevelConfig中查找实体对应的目标关卡ID
+    /// 匹配优先级：EntityType标签 > CoreName名称
     /// </summary>
     public static int ParseTargetLevelId(EmptyEntityBase entity)
     {
         if (entity == null) return -1;
 
-        // 从实体名词查找EntityLevelConfig映射
+        var levelConfig = EntityLevelConfig.GetOrCreate();
+
+        // 优先按EntityType标签匹配
         string noun = RuleApplier.GetEntityNoun(entity);
         if (!string.IsNullOrEmpty(noun))
         {
-            var levelConfig = EntityLevelConfig.GetOrCreate();
             int targetId = levelConfig.GetTargetLevelId(noun);
+            if (targetId > 0) return targetId;
+        }
+
+        // 标签未命中时，按CoreName名称匹配
+        string coreName = entity.SelfRoleConfig?.CoreName;
+        if (!string.IsNullOrEmpty(coreName))
+        {
+            int targetId = levelConfig.GetTargetLevelId(coreName);
             if (targetId > 0) return targetId;
         }
 
