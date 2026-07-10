@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: LevelConfig_300001
   m_EditorClassIdentifier: 
   Info:
-    rid: 8273664698957430795
+    rid: 8273664698957430816
   references:
     version: 2
     RefIds:
-    - rid: 8273664698957430795
+    - rid: 8273664698957430816
       type: {class: LevelConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
@@ -42,15 +42,15 @@ MonoBehaviour:
           EntityConfigIds: 821a0600
         - ID: 3
           PosX: 2
-          PosY: 1
+          PosY: 2
           EntityConfigIds: a6860100
         - ID: 4
           PosX: 4
-          PosY: 1
+          PosY: 2
           EntityConfigIds: a7860100
         - ID: 5
           PosX: 6
-          PosY: 1
+          PosY: 2
           EntityConfigIds: aa860100
         - ID: 6
           PosX: 9
@@ -66,29 +66,37 @@ MonoBehaviour:
           EntityConfigIds: a21a0600
         - ID: 9
           PosX: 2
-          PosY: 3
-          EntityConfigIds: a3860100
+          PosY: 4
+          EntityConfigIds: ed860100
         - ID: 10
-          PosX: 10
+          PosX: 3
+          PosY: 4
+          EntityConfigIds: ee860100
+        - ID: 11
+          PosX: 6
           PosY: 4
           EntityConfigIds: e9860100
-        - ID: 11
+        - ID: 12
+          PosX: 9
+          PosY: 5
+          EntityConfigIds: a3860100
+        - ID: 13
           PosX: 2
           PosY: 6
           EntityConfigIds: ea860100
-        - ID: 12
-          PosX: 4
+        - ID: 14
+          PosX: 3
           PosY: 6
           EntityConfigIds: eb860100
-        - ID: 13
-          PosX: 6
+        - ID: 15
+          PosX: 4
           PosY: 6
           EntityConfigIds: ec860100
-        - ID: 14
-          PosX: 8
+        - ID: 16
+          PosX: 6
           PosY: 6
-          EntityConfigIds: ed860100
-        - ID: 15
+          EntityConfigIds: a7860100
+        - ID: 17
           PosX: 10
-          PosY: 6
-          EntityConfigIds: ee860100
+          PosY: 7
+          EntityConfigIds: e2930400

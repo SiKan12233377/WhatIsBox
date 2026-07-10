@@ -20,6 +20,7 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         MainManagerCore.LevelLoadEndEventHandler += OnSceneEntered;
         Camera.onPostRender += OnCameraPostRender;
         EventCenter.GlobalEventManager.AddListener(MapEventType.LevelWin, OnLevelWin);
+        EventCenter.GlobalEventManager.AddListener(MapEventType.LevelStart, OnLevelStart);
         CreateHintUI();
     }
     private void OnDestroy()
@@ -27,6 +28,7 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         MainManagerCore.LevelLoadEndEventHandler -= OnSceneEntered;
         Camera.onPostRender -= OnCameraPostRender;
         EventCenter.GlobalEventManager.RemoveListener(MapEventType.LevelWin, OnLevelWin);
+        EventCenter.GlobalEventManager.RemoveListener(MapEventType.LevelStart, OnLevelStart);
     }
     private void OnSceneEntered()
     {
@@ -176,6 +178,62 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         textRect.pivot = new Vector2(0, 0);
         textRect.sizeDelta = new Vector2(200, 70);
         textRect.anchoredPosition = new Vector2(10, 10);
+    }
+    #endregion
+
+    #region 关卡开始UI
+    /// <summary>关卡名称UI的Canvas</summary>
+    private GameObject levelNameCanvasGo;
+
+    /// <summary>
+    /// 关卡开始回调：显示关卡名称，2秒后消失
+    /// </summary>
+    private void OnLevelStart()
+    {
+        ShowLevelNameUI();
+    }
+
+    /// <summary>
+    /// 创建并显示关卡名称UI，2秒后自动销毁
+    /// </summary>
+    private void ShowLevelNameUI()
+    {
+        if (levelNameCanvasGo != null)
+        {
+            Destroy(levelNameCanvasGo);
+        }
+
+        string name = LevelManager.Instance.CurrentLevel?.LevelName ?? "未知关卡";
+
+        levelNameCanvasGo = new GameObject("LevelNameCanvas");
+        var canvas = levelNameCanvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        levelNameCanvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
+
+        var textObj = new GameObject("LevelNameText");
+        textObj.transform.SetParent(levelNameCanvasGo.transform, false);
+        var textComp = textObj.AddComponent<UnityEngine.UI.Text>();
+        textComp.text = name;
+        textComp.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        textComp.fontSize = 48;
+        textComp.color = Color.white;
+        textComp.alignment = TextAnchor.MiddleCenter;
+        var textRect = textComp.GetComponent<RectTransform>();
+        textRect.anchorMin = new Vector2(0.5f, 0.5f);
+        textRect.anchorMax = new Vector2(0.5f, 0.5f);
+        textRect.sizeDelta = new Vector2(600, 80);
+        textRect.anchoredPosition = new Vector2(0, 80);
+
+        StartCoroutine(DestroyAfterSeconds(levelNameCanvasGo, 2f));
+    }
+
+    /// <summary>
+    /// 延迟销毁GameObject
+    /// </summary>
+    private System.Collections.IEnumerator DestroyAfterSeconds(GameObject go, float seconds)
+    {
+        yield return new WaitForSeconds(seconds);
+        if (go != null) Destroy(go);
     }
     #endregion
 

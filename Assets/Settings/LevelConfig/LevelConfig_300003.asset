@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: LevelConfig_300003
   m_EditorClassIdentifier: 
   Info:
-    rid: 8273664698957430786
+    rid: 8273664698957430815
   references:
     version: 2
     RefIds:
-    - rid: 8273664698957430786
+    - rid: 8273664698957430815
       type: {class: LevelConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
         Icon: {fileID: 0}
-        LevelName: "\u56F0\u4F4F\u4E86"
+        LevelName: "EX - 2 \u56F0\u4F4F\u624D\u80FD\u8FC7\u5173"
         LoreInfo: 
         ID: 300003
         MapWidth: 15
