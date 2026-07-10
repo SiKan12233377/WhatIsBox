@@ -49,6 +49,7 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         var moveSystem = MoveSystem.Instance;
         var levelManager = LevelManager.Instance;
         var undoManager = UndoManager.Instance;
+        var bgmController = BgmManager.Instance;
         Debug.Log("[MainManager_InGame] 游戏管理器链初始化完成");
     }
 

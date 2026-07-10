@@ -379,6 +379,7 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
     {
         var entitiesToDestroy = new HashSet<EmptyEntityBase>();
         bool hasWin = false;
+        bool hasExit = false;
         int? levelTransitionId = null;
 
         foreach (var entity in GridManager.Instance.GetAllEntities())
@@ -389,6 +390,7 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
             CheckYouWinInteraction(sameCellEntities, ref hasWin);
             CheckYouDefeatInteraction(sameCellEntities, entitiesToDestroy);
             CheckYouLevelInteraction(sameCellEntities, ref levelTransitionId);
+            CheckYouExitInteraction(sameCellEntities, ref hasExit);
             CheckHotMeltInteraction(sameCellEntities, entitiesToDestroy);
             CheckOpenShutInteraction(sameCellEntities, entitiesToDestroy);
             CheckSinkInteraction(sameCellEntities, entitiesToDestroy);
@@ -405,8 +407,18 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
             LevelManager.Instance.TriggerWin();
         }
 
+        // EXIT退出优先级最高
+        if (hasExit)
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+            return;
+        }
+
         // LEVEL传送优先级低于WIN，但高于普通交互
-        // 如果没有胜利，且有LEVEL传送，则执行关卡跳转
         if (!hasWin && levelTransitionId.HasValue)
         {
             int targetId = levelTransitionId.Value;
@@ -418,7 +430,6 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
             }
             else
             {
-                // 目标关卡不存在，重新加载当前关卡
                 var currentLevel = LevelManager.Instance.CurrentLevel;
                 if (currentLevel != null)
                 {
@@ -517,6 +528,22 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
         {
             if (e.GetFeature<Feature_You>() != null) toDestroy.Add(e);
         }
+    }
+
+    /// <summary>
+    /// YOU + EXIT 交互判定
+    /// YOU实体碰触EXIT实体时关闭游戏
+    /// </summary>
+    private void CheckYouExitInteraction(List<EmptyEntityBase> entities, ref bool hasExit)
+    {
+        bool hasYou = false;
+        bool hasExitEntity = false;
+        foreach (var e in entities)
+        {
+            if (e.GetFeature<Feature_You>() != null) hasYou = true;
+            if (e.GetFeature<Feature_Exit>() != null) hasExitEntity = true;
+        }
+        if (hasYou && hasExitEntity) hasExit = true;
     }
 
     /// <summary>

@@ -10,7 +10,7 @@ using UnityEngine;
 
 public class MainEditor : OdinMenuEditorWindow
 {
-    [MenuItem("Tools/主编辑器")]
+    [MenuItem("Tools/物品编辑器")]
     public static void OpenWindow()
     {
         var window = GetWindow<MainEditor>();
@@ -60,7 +60,7 @@ public class MainEditor : OdinMenuEditorWindow
         return tree;
     }
     /// <summary>
-    /// 选中时加载：按Tag分目录，过滤掉只出现一次的标签（无筛选意义）
+    /// 选中时加载：按Tag分目录，过滤掉只出现一次的标签（"未实现"标签例外）
     /// </summary>
     private void LoadInfoByTag<T>(OdinMenuTree tree, TableInfo tableInfo) where T : ISaveDataSerialization
     {
@@ -70,7 +70,7 @@ public class MainEditor : OdinMenuEditorWindow
         var allItems = DataDict<T>.DataList;
         if (allItems.Count == 0) return;
 
-        // 统计每个标签出现的次数，过滤掉只出现一次的标签（无筛选意义）
+        // 统计每个标签出现的次数，过滤掉只出现一次的标签（"未实现"例外，始终保留）
         var tagCount = new Dictionary<string, int>();
         foreach (var item in allItems)
         {
@@ -85,7 +85,7 @@ public class MainEditor : OdinMenuEditorWindow
         foreach (var item in allItems)
         {
             var tags = item.GetCategoryList()
-                .Where(tag => tagCount.ContainsKey(tag) && tagCount[tag] > 1)
+                .Where(tag => tagCount.ContainsKey(tag) && (tagCount[tag] > 1 || tag == "未实现"))
                 .ToList();
 
             var leafTags = tags.Where(tag =>
@@ -152,18 +152,6 @@ public class MainEditor : OdinMenuEditorWindow
 
             GUILayout.Space(10);
 
-            if (SirenixEditorGUI.ToolbarButton(new GUIContent("关卡编辑器")))
-            {
-                LevelEditorWindow.OpenWindow();
-            }
-
-            if (SirenixEditorGUI.ToolbarButton(new GUIContent("关卡映射")))
-            {
-                EntityLevelEditorWindow.OpenWindow();
-            }
-
-            GUILayout.Space(10);
-
             // 物品创建
             GUILayout.Label("物品:", GUILayout.Width(36));
             var itemSegmentNames = ItemIdSegments.Select(s => $"{s.prefix}-{s.name}").ToArray();
@@ -216,6 +204,9 @@ public class MainEditor : OdinMenuEditorWindow
         {
             newItem.Category.Add(segmentTag);
         }
+
+        // 新建对象标记为未实现，方便在编辑器中筛选定位
+        newItem.Category.Add("未实现");
 
         ISaveDataSerialization.CreateOrUpdate(newItem);
         Debug.Log($"[MainEditor] 创建新物品: ID={newId}, 分类={segmentName}, Tag={segmentTag}");
