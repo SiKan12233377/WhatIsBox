@@ -97,8 +97,13 @@ public class EntityLevelEditorWindow : EditorWindow
         if (GUILayout.Button("添加映射", GUILayout.Width(80)))
         {
             config.Mappings.Add(new EntityLevelMapping());
+            SortMappings();
         }
         GUILayout.Space(10);
+        if (GUILayout.Button("排序", GUILayout.Width(50)))
+        {
+            SortMappings();
+        }
         if (GUILayout.Button("保存配置", GUILayout.Width(80)))
         {
             SaveConfig();
@@ -160,9 +165,27 @@ public class EntityLevelEditorWindow : EditorWindow
     #region 保存
     private void SaveConfig()
     {
+        SortMappings();
         ISaveDataSerialization.CreateOrUpdate(config);
         DataDict<EntityLevelConfig>.RenewData();
         Debug.Log("[EntityLevelEditor] 配置已保存");
+    }
+
+    /// <summary>
+    /// 按EntityNoun名称排序映射列表，空名称排最后
+    /// </summary>
+    private void SortMappings()
+    {
+        if (config.Mappings == null) return;
+        config.Mappings.Sort((a, b) =>
+        {
+            bool aEmpty = string.IsNullOrEmpty(a.EntityNoun);
+            bool bEmpty = string.IsNullOrEmpty(b.EntityNoun);
+            if (aEmpty && bEmpty) return 0;
+            if (aEmpty) return 1;
+            if (bEmpty) return -1;
+            return string.Compare(a.EntityNoun, b.EntityNoun, System.StringComparison.OrdinalIgnoreCase);
+        });
     }
     #endregion
 
