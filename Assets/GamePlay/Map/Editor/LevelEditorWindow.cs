@@ -859,10 +859,13 @@ public class LevelEditorWindow : EditorWindow
             return;
         }
 
+        // 按关卡名称排序
+        var sorted = new List<LevelConfig>(levels);
+        sorted.Sort((a, b) => string.Compare(a.LevelName, b.LevelName, System.StringComparison.OrdinalIgnoreCase));
+
         var menu = new GenericMenu();
-        for (int i = 0; i < levels.Count; i++)
+        foreach (var level in sorted)
         {
-            var level = levels[i];
             string option = $"{level.ID}_{level.LevelName} ({level.MapWidth}x{level.MapHeight})";
             menu.AddItem(new GUIContent(option), false, () => LoadLevel(level.ID));
         }
