@@ -152,7 +152,7 @@ public class EmptyEntityBase : MonoBehaviour
     /// </summary>
     public void DelSelf()
     {
-
+        OnDelEntityRole();
     }
     /// <summary>
     /// 绑定到Mono，初始化创建自己

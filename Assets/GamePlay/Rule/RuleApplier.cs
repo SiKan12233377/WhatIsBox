@@ -98,22 +98,32 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     /// </summary>
     private void OnRuleChanged(RuleChangeInfo changeInfo)
     {
+        // 先处理属性规则的增删
         foreach (var rule in changeInfo.RemovedRules)
         {
-            ApplyRuleRemoved(rule);
-            Debug.Log($"[RuleApplier] 规则变更: -{rule}");
+            if (rule.Type == RuleType.Property)
+            {
+                ApplyRuleRemoved(rule);
+                Debug.Log($"[RuleApplier] 规则变更: -{rule}");
+            }
         }
         foreach (var rule in changeInfo.AddedRules)
         {
-            ApplyRuleAdded(rule);
-            Debug.Log($"[RuleApplier] 规则变更: +{rule}");
+            if (rule.Type == RuleType.Property)
+            {
+                ApplyRuleAdded(rule);
+                Debug.Log($"[RuleApplier] 规则变更: +{rule}");
+            }
         }
+
+        // 变换规则需要批量处理：同一名词可能有多个变换目标
+        ApplyTransformRulesBatch(changeInfo);
     }
     #endregion
 
     #region 规则应用
     /// <summary>
-    /// 应用新增规则
+    /// 应用新增规则（仅属性规则，变换规则走批量处理）
     /// </summary>
     private void ApplyRuleAdded(Rule rule)
     {
@@ -128,6 +138,9 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
         if (rule.Type == RuleType.Has || rule.Type == RuleType.Make)
             return;
 
+        // 变换规则走批量处理，此处不处理
+        if (rule.Type == RuleType.Transform) return;
+
         var entities = FindEntitiesByNoun(rule.Subject);
         foreach (var entity in entities)
         {
@@ -137,20 +150,16 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     }
 
     /// <summary>
-    /// 应用移除规则
+    /// 应用移除规则（仅属性规则，变换规则走批量处理）
     /// </summary>
     private void ApplyRuleRemoved(Rule rule)
     {
-        // 否定规则移除时不做处理（否定规则从未直接应用到实体）
         if (rule.IsNegated) return;
-
-        // 条件规则暂不处理
         if (rule.Type == RuleType.ConditionalProperty || rule.Type == RuleType.ConditionalTransform)
             return;
-
-        // HAS/MAKE规则暂不处理
         if (rule.Type == RuleType.Has || rule.Type == RuleType.Make)
             return;
+        if (rule.Type == RuleType.Transform) return;
 
         var entities = FindEntitiesByNoun(rule.Subject);
         foreach (var entity in entities)
@@ -169,10 +178,6 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
         {
             ApplyPropertyRule(entity, rule.Complement);
         }
-        else if (rule.Type == RuleType.Transform)
-        {
-            ApplyTransformRule(entity, rule.Complement);
-        }
     }
 
     /// <summary>
@@ -183,10 +188,6 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
         if (rule.Type == RuleType.Property)
         {
             RemovePropertyRule(entity, rule.Complement);
-        }
-        else if (rule.Type == RuleType.Transform)
-        {
-            RemoveTransformRule(entity, rule.Subject);
         }
     }
     #endregion
@@ -225,43 +226,78 @@ public class RuleApplier : ManagerBaseCore<RuleApplier>
     }
     #endregion
 
-    #region 变换规则应用/移除
+    #region 变换规则批量处理
     /// <summary>
-    /// 应用变换规则：将实体变换为目标名词类型
+    /// 变换规则批量处理入口
+    /// 
+    /// 变换规则（NOUN IS NOUN）的特殊性：
+    /// - 同一名词可能同时有多条变换规则（如 FLAG IS WALL + FLAG IS BABA）
+    /// - 此时应在原位置同时生成WALL和BABA，然后销毁原始FLAG
+    /// - 因此不能逐条应用，需要批量收集所有变换目标后统一处理
+    /// 
+    /// 处理流程：
+    /// 1. 收集所有当前生效的变换规则，按名词分组
+    /// 2. 对每个有变换规则的名词，找到其所有实体
+    /// 3. 对每个实体：为每个变换目标在原位置新建实体，然后销毁原始实体
+    /// 4. 新建的实体需要应用当前生效的属性规则
     /// </summary>
-    private void ApplyTransformRule(EmptyEntityBase entity, string targetNoun)
+    private void ApplyTransformRulesBatch(RuleChangeInfo changeInfo)
     {
-        var targetConfig = FindEntityRoleConfigByNoun(targetNoun);
-        if (targetConfig == null) return;
+        var allRules = RuleEngine.Instance.GetActiveRules();
 
-        string oldNoun = GetEntityNoun(entity);
-        entity.SelfTagManger.TagSet("TransformFrom", oldNoun);
-        entity.SelfTagManger.TagSet("EntityType", targetNoun);
+        // 收集所有当前生效的变换规则，按名词分组
+        var nounToTargets = new Dictionary<string, List<string>>();
+        foreach (var rule in allRules)
+        {
+            if (rule.Type != RuleType.Transform || rule.IsNegated) continue;
+            if (!nounToTargets.ContainsKey(rule.Subject))
+                nounToTargets[rule.Subject] = new List<string>();
+            nounToTargets[rule.Subject].Add(rule.Complement);
+        }
 
-        entity.OnDelEntityRole();
-        entity.OnCreateEntityRole(targetConfig);
+        // 对每个有变换规则的名词，处理其所有实体
+        foreach (var kvp in nounToTargets)
+        {
+            string noun = kvp.Key;
+            var targets = kvp.Value;
 
-        ReapplyAllRulesForEntity(entity);
+            var entities = FindEntitiesByNoun(noun);
+            foreach (var entity in entities)
+            {
+                if (entity == null) continue;
+                ApplyTransformToEntity(entity, noun, targets);
+            }
+        }
     }
 
     /// <summary>
-    /// 移除变换规则：恢复实体原始类型
+    /// 对单个实体应用所有变换目标
+    /// 在实体原位置为每个变换目标新建实体，然后销毁原始实体
     /// </summary>
-    private void RemoveTransformRule(EmptyEntityBase entity, string noun)
+    private void ApplyTransformToEntity(EmptyEntityBase entity, string originalNoun, List<string> targetNouns)
     {
-        string originalNoun = entity.SelfTagManger.TagGet("TransformFrom");
-        if (string.IsNullOrEmpty(originalNoun)) return;
+        var pos = GridManager.Instance.GetEntityPos(entity);
+        if (pos.x < 0) return;
 
-        var originalConfig = FindEntityRoleConfigByNoun(originalNoun);
-        if (originalConfig == null) return;
+        // 为每个变换目标在原位置新建实体
+        foreach (var targetNoun in targetNouns)
+        {
+            var targetConfig = FindEntityRoleConfigByNoun(targetNoun);
+            if (targetConfig == null) continue;
 
-        entity.SelfTagManger.TagRemove("TransformFrom");
-        entity.SelfTagManger.TagSet("EntityType", originalNoun);
+            var newEntity = LevelManager.Instance.CreateEntity(targetConfig, pos);
+            if (newEntity != null)
+            {
+                // 记录变换来源，用于规则移除时还原
+                newEntity.SelfTagManger.TagSet("TransformFrom", originalNoun);
 
-        entity.OnDelEntityRole();
-        entity.OnCreateEntityRole(originalConfig);
+                // 为新实体应用当前生效的属性规则
+                ReapplyAllRulesForEntity(newEntity);
+            }
+        }
 
-        ReapplyAllRulesForEntity(entity);
+        // 销毁原始实体
+        LevelManager.Instance.DestroyEntity(entity);
     }
     #endregion
 
