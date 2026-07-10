@@ -20,6 +20,7 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         MainManagerCore.LevelLoadEndEventHandler += OnSceneEntered;
         Camera.onPostRender += OnCameraPostRender;
         EventCenter.GlobalEventManager.AddListener(MapEventType.LevelWin, OnLevelWin);
+        CreateHintUI();
     }
     private void OnDestroy()
     {
@@ -84,7 +85,19 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     }
 
     /// <summary>
+    /// R键按下的时间戳，用于长按检测
+    /// </summary>
+    private float rKeyPressTime = -1f;
+    /// <summary>R键长按触发阈值（秒）</summary>
+    private const float R_KEY_LONG_PRESS_THRESHOLD = 1f;
+
+    /// <summary>
     /// 处理玩家键盘输入，转发给MoveSystem
+    /// 
+    /// 按键绑定：
+    /// - WASD / 方向键：移动
+    /// - Z：撤回
+    /// - R长按1秒：重置关卡
     /// </summary>
     private void HandlePlayerInput()
     {
@@ -95,6 +108,26 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         {
             UndoManager.Instance.Undo();
             return;
+        }
+
+        // R键长按重置关卡
+        if (Input.GetKey(KeyCode.R))
+        {
+            if (rKeyPressTime < 0f)
+            {
+                rKeyPressTime = Time.time;
+            }
+            else if (Time.time - rKeyPressTime >= R_KEY_LONG_PRESS_THRESHOLD)
+            {
+                // 长按超过1秒，重置关卡
+                rKeyPressTime = -1f;
+                LevelManager.Instance.LoadLevel(300001);
+                return;
+            }
+        }
+        if (Input.GetKeyUp(KeyCode.R))
+        {
+            rKeyPressTime = -1f;
         }
 
         if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
@@ -114,6 +147,37 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
             MoveSystem.Instance.HandlePlayerInput(MoveDirection.Right);
         }
     }
+
+    #region 操作提示UI
+    /// <summary>操作提示UI的Canvas</summary>
+    private GameObject hintCanvasGo;
+
+    /// <summary>
+    /// 创建左下角常驻操作提示UI
+    /// </summary>
+    private void CreateHintUI()
+    {
+        hintCanvasGo = new GameObject("HintCanvas");
+        var canvas = hintCanvasGo.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        hintCanvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
+
+        var textObj = new GameObject("HintText");
+        textObj.transform.SetParent(hintCanvasGo.transform, false);
+        var textComp = textObj.AddComponent<UnityEngine.UI.Text>();
+        textComp.text = "WASD/方向键 移动\nZ 撤回\nR 长按重置";
+        textComp.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        textComp.fontSize = 18;
+        textComp.color = new Color(1f, 1f, 1f, 0.5f);
+        textComp.alignment = TextAnchor.LowerLeft;
+        var textRect = textComp.GetComponent<RectTransform>();
+        textRect.anchorMin = new Vector2(0, 0);
+        textRect.anchorMax = new Vector2(0, 0);
+        textRect.pivot = new Vector2(0, 0);
+        textRect.sizeDelta = new Vector2(200, 70);
+        textRect.anchoredPosition = new Vector2(10, 10);
+    }
+    #endregion
 
     #region 通关UI
     /// <summary>通关UI的Canvas</summary>

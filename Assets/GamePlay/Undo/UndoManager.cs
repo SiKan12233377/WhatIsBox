@@ -11,7 +11,6 @@ using UnityEngine;
 /// 
 /// 性能优化：
 /// - 快照数据结构轻量：每个实体只存 configId + 坐标 + 标签字典
-/// - 典型关卡实体数 < 100，单次快照 < 10KB，100步历史 < 1MB
 /// - 回滚时复用 LevelManager.CreateEntity / DestroyEntity，走标准流程
 /// </summary>
 public class UndoManager : ManagerBaseCore<UndoManager>
