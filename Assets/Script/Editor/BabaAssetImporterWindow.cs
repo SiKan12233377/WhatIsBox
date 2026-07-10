@@ -59,7 +59,7 @@ public class BabaAssetImporterWindow : EditorWindow
     [MenuItem("Tools/美术资产导入")]
     public static void ShowWindow()
     {
-        var window = GetWindow<BabaAssetImporterWindow>("Baba资产导入");
+        var window = GetWindow<BabaAssetImporterWindow>("美术资产导入");
         window.minSize = new Vector2(560, 500);
     }
     #endregion

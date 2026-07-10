@@ -671,6 +671,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9be3acaa1be3a1d4497fa1a7e92bdd91
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100075.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9c872a31b5cecd946b0c9d2880b4233f
     m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300005.asset
     m_ReadOnly: 0
@@ -887,6 +893,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c92082d85bf4c0f46b6cbf8813043b09
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100076.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ca3354f82d89f664a85f1b790943519a
     m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100071.asset
     m_ReadOnly: 0
@@ -907,6 +919,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cb248eca18c4ca9488f4cf9870451a78
     m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300007.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cef2a2513aa1fa64c86d1841e3d20027
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100077.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - EntityRoleConfig
@@ -983,6 +1001,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - EntityRoleConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e13b5bd8081a36a41b2409b4ea1f7869
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100074.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e1c60adc946837f4bb521521885127e7
     m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100044.asset
     m_ReadOnly: 0
@@ -1015,6 +1039,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e3b37dc7ca00c0c4d8728ed85e4ffe47
     m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_300002.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - EntityRoleConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e4868153e4b55d14791a7f798b208ff0
+    m_Address: Assets/Settings/EntityRoleConfig/EntityRoleConfig_100078.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - EntityRoleConfig

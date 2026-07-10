@@ -104,4 +104,12 @@ public class TagManger
             TagSet(pairList[i], pairList[i + 1]);
         }
     }
+
+    /// <summary>
+    /// 获取内部标签字典的浅拷贝，供快照系统使用
+    /// </summary>
+    public Dictionary<string, string> GetTagDictionary()
+    {
+        return new Dictionary<string, string>(tagStringList);
+    }
 }

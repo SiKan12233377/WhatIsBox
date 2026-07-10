@@ -24,5 +24,15 @@ MonoBehaviour:
         Mappings:
         - EntityNoun: FLAG
           TargetLevelId: 300002
-        - EntityNoun: WALL
+        - EntityNoun: ROCK
           TargetLevelId: 300003
+        - EntityNoun: 1
+          TargetLevelId: 300004
+        - EntityNoun: 2
+          TargetLevelId: -1
+        - EntityNoun: 
+          TargetLevelId: -1
+        - EntityNoun: 
+          TargetLevelId: -1
+        - EntityNoun: 
+          TargetLevelId: -1

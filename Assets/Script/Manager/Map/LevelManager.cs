@@ -43,6 +43,9 @@ public class LevelManager : ManagerBaseCore<LevelManager>
         currentLevel = config;
         isLevelActive = true;
 
+        // 关卡加载时清空撤回历史
+        UndoManager.Instance.ClearHistory();
+
         GridManager.Instance.InitMap(config.MapWidth, config.MapHeight);
 
         foreach (var cellConfig in config.CellConfigs)
@@ -217,5 +220,18 @@ public class LevelManager : ManagerBaseCore<LevelManager>
     public bool IsLevelActive => isLevelActive;
     public LevelConfig CurrentLevel => currentLevel;
     public List<EmptyEntityBase> AliveEntities => aliveEntities;
+
+    /// <summary>
+    /// 设置关卡激活状态（供UndoManager恢复时使用）
+    /// </summary>
+    public void SetLevelActive(bool active)
+    {
+        isLevelActive = active;
+        if (active && currentLevel == null && aliveEntities.Count > 0)
+        {
+            // 撤回后currentLevel被ClearLevel清空了，但关卡仍在进行
+            // isLevelActive需要为true以允许继续操作
+        }
+    }
     #endregion
 }

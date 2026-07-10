@@ -45,6 +45,7 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         var ruleApplier = RuleApplier.Instance;
         var moveSystem = MoveSystem.Instance;
         var levelManager = LevelManager.Instance;
+        var undoManager = UndoManager.Instance;
         Debug.Log("[MainManager_InGame] 游戏管理器链初始化完成");
     }
 
@@ -88,6 +89,13 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     private void HandlePlayerInput()
     {
         if (!LevelManager.Instance.IsLevelActive) return;
+
+        // Z键撤回
+        if (Input.GetKeyDown(KeyCode.Z))
+        {
+            UndoManager.Instance.Undo();
+            return;
+        }
 
         if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
         {

@@ -134,6 +134,7 @@
     <Compile Include="Assets\GamePlay\Feature\Feature_You.cs" />
     <Compile Include="Assets\GamePlay\Rule\TextBlockParseTools.cs" />
     <Compile Include="Assets\Script\Manager\MainManager.cs" />
+    <Compile Include="Assets\GamePlay\Undo\UndoManager.cs" />
     <Compile Include="Assets\Tools\Serialization\ISaveDataSerialization.cs" />
     <Compile Include="Assets\GamePlay\Map\LevelConfig.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Up.cs" />

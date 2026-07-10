@@ -142,6 +142,9 @@ public class MoveSystem : ManagerBaseCore<MoveSystem>
     {
         if (!LevelManager.Instance.IsLevelActive) return;
 
+        // 移动前拍摄快照，用于撤回
+        UndoManager.Instance.PushSnapshot();
+
         // 获取所有YOU实体，逐一尝试移动
         var youEntities = GridManager.Instance.GetAllEntitiesWithFeature<Feature_You>();
         foreach (var entity in youEntities)
