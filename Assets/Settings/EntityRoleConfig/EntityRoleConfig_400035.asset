@@ -22,7 +22,7 @@ MonoBehaviour:
       data:
         modSaveName: 
         Icon: {fileID: 0}
-        CoreName: TEXT_EXIT
+        CoreName: TEXT_CLOSE
         LoreInfo: "\u8FD9\u662F\u521A\u521A\u88AB\u521B\u5EFA\u7684\u65B0\u5EFA\u6587\u5B57-\u5C5E\u6027_400035"
         ID: 400035
         EntityRoleParefab: {fileID: 0}

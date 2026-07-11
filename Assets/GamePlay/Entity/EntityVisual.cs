@@ -215,7 +215,12 @@ public class EntityVisual : MonoBehaviour
             return;
         }
         int targetId = Feature_Level.ParseTargetLevelId(entity);
-        bool unlocked = targetId > 0 && LevelManager.IsLevelUnlocked(targetId);
+        if (targetId <= 0)
+        {
+            RestoreColor(entity);
+            return;
+        }
+        bool unlocked = LevelManager.IsLevelUnlocked(targetId);
         SetColor(unlocked ? LEVEL_UNLOCKED_COLOR : LEVEL_LOCKED_COLOR);
     }
     #endregion
