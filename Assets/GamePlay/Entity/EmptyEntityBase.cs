@@ -44,11 +44,19 @@ public class EmptyEntityBase : MonoBehaviour
     #region ————————————————特性系统
     [SerializeField]
     private List<Entity_FeatureBase> FeatureList = new();//特性组件列表
+
+    /// <summary>
+    /// 特性注册事件，当新特性被添加到实体时触发
+    /// 参数：新注册的特性
+    /// </summary>
+    public System.Action<Entity_FeatureBase> OnFeatureRegistered;
+
     public Entity_FeatureBase RegisterFeature(Entity_FeatureBase feature)
     {
         //Debug.LogWarning($"{this}\t注册特性{feature}");
         FeatureList.Add(feature);
         feature.Initialize(this);
+        OnFeatureRegistered?.Invoke(feature);
         return feature;
     }
     /// <summary>
@@ -59,6 +67,7 @@ public class EmptyEntityBase : MonoBehaviour
         var feature = this.gameObject.AddComponent<T>();
         FeatureList.Add(feature);
         feature.Initialize(this);
+        OnFeatureRegistered?.Invoke(feature);
         return feature;
     }
     /// <summary>
@@ -69,6 +78,7 @@ public class EmptyEntityBase : MonoBehaviour
         var feature = this.gameObject.AddComponent(featureType) as Entity_FeatureBase;
         FeatureList.Add(feature);
         feature.Initialize(this);
+        OnFeatureRegistered?.Invoke(feature);
         return feature;
     }
     public void UnRegisterFeature(Entity_FeatureBase feature)

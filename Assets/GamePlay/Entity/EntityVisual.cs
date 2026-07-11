@@ -179,7 +179,12 @@ public class EntityVisual : MonoBehaviour
     }
     #endregion
 
-    #region 辅助
+    #region 颜色控制
+    /// <summary>LEVEL实体未解锁时的颜色</summary>
+    public static readonly Color LEVEL_LOCKED_COLOR =  new Color(1,0.5f,0);
+    /// <summary>LEVEL实体已解锁时的颜色</summary>
+    public static readonly Color LEVEL_UNLOCKED_COLOR =new Color(0,1,1);
+
     /// <summary>
     /// 设置实体视觉颜色（精灵和文字统一设置）
     /// </summary>
@@ -190,6 +195,32 @@ public class EntityVisual : MonoBehaviour
     }
 
     /// <summary>
+    /// 恢复为配置表中的原始颜色
+    /// </summary>
+    public void RestoreColor(EmptyEntityBase entity)
+    {
+        if (entity?.SelfRoleConfig != null) SetColor(entity.SelfRoleConfig.DisplayColor);
+    }
+
+    /// <summary>
+    /// 应用LEVEL特性的视觉颜色反馈
+    /// 仅对非YOU实体生效：YOU实体是玩家操控对象，不应改变颜色
+    /// 未解锁→红色，已解锁→蓝色
+    /// </summary>
+    public void ApplyLevelVisual(EmptyEntityBase entity)
+    {
+        if (entity.GetFeature<Feature_You>() != null)
+        {
+            RestoreColor(entity);
+            return;
+        }
+        int targetId = Feature_Level.ParseTargetLevelId(entity);
+        bool unlocked = targetId > 0 && LevelManager.IsLevelUnlocked(targetId);
+        SetColor(unlocked ? LEVEL_UNLOCKED_COLOR : LEVEL_LOCKED_COLOR);
+    }
+    #endregion
+
+    #region 辅助
     /// 获取当前格子世界大小
     /// </summary>
     private float GetCellWorldSize()

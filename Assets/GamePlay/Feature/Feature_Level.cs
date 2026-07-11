@@ -6,46 +6,43 @@ using UnityEngine;
 /// 例如：DOOR IS LEVEL，且EntityLevelConfig中DOOR映射到500002，则YOU碰到DOOR时加载关卡500002
 /// 如果目标关卡不存在，则重新加载当前关卡
 /// 
-/// 视觉反馈：
-/// - 目标关卡未解锁（前置条件未满足）→ 实体显示红色
-/// - 目标关卡已解锁 → 实体显示蓝色
+/// 视觉反馈由EmptyEntityBase.ApplyLevelVisual()处理：
+/// - 非YOU实体：未解锁→红色，已解锁→蓝色
+/// - YOU实体：恢复原始颜色
 /// </summary>
 public class Feature_Level : EntityRulePropertyFeature
 {
-    /// <summary>LEVEL实体未解锁时的颜色</summary>
-    private static readonly Color LOCKED_COLOR = Color.red;
-    /// <summary>LEVEL实体已解锁时的颜色</summary>
-    private static readonly Color UNLOCKED_COLOR = Color.blue;
-
     #region 初始化
     public override string GetDisplayName() => "LEVEL: 碰触传送关卡";
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);
         SelfEntity.SelfTagManger.TagSet("Level", "1");
-        UpdateLevelVisual();
+        SelfEntity.OnFeatureRegistered += OnEntityFeatureRegistered;
+        if (SelfEntity.SelfVisual != null) SelfEntity.SelfVisual.ApplyLevelVisual(SelfEntity);
     }
 
     public override void DeInitialize()
     {
         if (SelfEntity != null)
+        {
+            SelfEntity.OnFeatureRegistered -= OnEntityFeatureRegistered;
             SelfEntity.SelfTagManger.TagRemove("Level");
+        }
         base.DeInitialize();
     }
     #endregion
 
-    #region 视觉更新
+    #region 特性注册回调
     /// <summary>
-    /// 根据目标关卡的解锁状态更新实体视觉颜色
-    /// 未解锁→红色，已解锁→蓝色
+    /// 监听实体上新特性注册事件
+    /// 当Feature_You被添加时，重新评估LEVEL视觉（YOU实体不应显示LEVEL颜色）
     /// </summary>
-    private void UpdateLevelVisual()
+    private void OnEntityFeatureRegistered(Entity_FeatureBase newFeature)
     {
-        int targetId = ParseTargetLevelId(SelfEntity);
-        bool unlocked = targetId > 0 && LevelManager.IsLevelUnlocked(targetId);
-        if (SelfEntity.SelfVisual != null)
+        if (newFeature is Feature_You && SelfEntity.SelfVisual != null)
         {
-            SelfEntity.SelfVisual.SetColor(unlocked ? UNLOCKED_COLOR : LOCKED_COLOR);
+            SelfEntity.SelfVisual.ApplyLevelVisual(SelfEntity);
         }
     }
     #endregion
