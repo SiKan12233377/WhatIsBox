@@ -440,6 +440,15 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
             // isLevelActive需要为true以允许继续操作
         }
     }
+
+    /// <summary>
+    /// 恢复关卡配置引用（供UndoManager撤回后恢复currentLevel）
+    /// ClearLevel会置空currentLevel，撤回后需恢复以确保TriggerWin能正确记录通关
+    /// </summary>
+    public void RestoreLevelConfig(LevelConfig config)
+    {
+        currentLevel = config;
+    }
     #endregion
 }
 

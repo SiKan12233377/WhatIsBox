@@ -23,7 +23,7 @@ MonoBehaviour:
         modSaveName: 
         Mappings:
         - EntityNoun: BABA
-          TargetLevelId: -1
+          TargetLevelId: 300014
         - EntityNoun: level_1
           TargetLevelId: 300004
         - EntityNoun: level_2
@@ -39,7 +39,7 @@ MonoBehaviour:
         - EntityNoun: level_7
           TargetLevelId: 300012
         - EntityNoun: level_8
-          TargetLevelId: -1
+          TargetLevelId: 300015
         - EntityNoun: level_9
           TargetLevelId: -1
         - EntityNoun: MENU

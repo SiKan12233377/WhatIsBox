@@ -124,12 +124,17 @@ public class UndoManager : ManagerBase<UndoManager>
     /// </summary>
     private void RestoreFromSnapshot(GameStateSnapshot snapshot)
     {
-        // 清空当前场景（ClearLevel会重置GridManager，需要先保存地图配置）
+        // 清空当前场景前保存当前关卡配置（ClearLevel会置空currentLevel）
+        var savedLevel = LevelManager.Instance.CurrentLevel;
+
         int mapWidth = GridManager.Instance.MapWidth;
         int mapHeight = GridManager.Instance.MapHeight;
         float cellSize = GridManager.Instance.CellWorldSize;
 
         LevelManager.Instance.ClearLevel();
+
+        // 恢复关卡配置引用，确保后续TriggerWin能正确记录通关
+        LevelManager.Instance.RestoreLevelConfig(savedLevel);
 
         // 重新初始化地图（ClearLevel会清空GridManager）
         GridManager.Instance.InitMap(mapWidth, mapHeight, cellSize);

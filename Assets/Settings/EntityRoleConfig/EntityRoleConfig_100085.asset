@@ -21,8 +21,8 @@ MonoBehaviour:
       type: {class: EntityRoleConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
-        Icon: {fileID: 0}
-        CoreName: Box
+        Icon: {fileID: 224705406, guid: d3b156d38ff20884cac00d6680e5fe45, type: 3}
+        CoreName: BOX
         LoreInfo: "\u8FD9\u662F\u521A\u521A\u88AB\u521B\u5EFA\u7684\u65B0\u5EFA\u5B9E\u4F53_100085"
         ID: 100085
         EntityRoleParefab: {fileID: 0}
@@ -30,4 +30,5 @@ MonoBehaviour:
         AnimatorController: {fileID: 0}
         Category:
         - "\u5B9E\u4F53"
+        - BOX
         FeatureTypeName: Feature_None

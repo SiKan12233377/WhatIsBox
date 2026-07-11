@@ -29,6 +29,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - LevelConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 52d60d277b650624bbae897569b36669
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300015.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 596b5e793b697fd4d83b7279683e2914
     m_Address: Assets/Settings/LevelConfig/LevelConfig_300002.asset
     m_ReadOnly: 0
@@ -49,6 +55,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7fd06558dd59d1143aea242a511703ff
     m_Address: Assets/Settings/LevelConfig/LevelConfig_300012.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 97ad08a6fff02654f87a7cb13fe10f40
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300014.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - LevelConfig

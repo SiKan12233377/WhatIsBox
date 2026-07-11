@@ -18,7 +18,6 @@ public class Feature_Level : EntityRulePropertyFeature
     {
         base.Initialize(SelfThing);
         SelfEntity.SelfTagManger.TagSet("Level", "1");
-        SelfEntity.OnFeatureRegistered += OnEntityFeatureRegistered;
         if (SelfEntity.SelfVisual != null) SelfEntity.SelfVisual.ApplyLevelVisual(SelfEntity);
     }
 
@@ -26,24 +25,9 @@ public class Feature_Level : EntityRulePropertyFeature
     {
         if (SelfEntity != null)
         {
-            SelfEntity.OnFeatureRegistered -= OnEntityFeatureRegistered;
             SelfEntity.SelfTagManger.TagRemove("Level");
         }
         base.DeInitialize();
-    }
-    #endregion
-
-    #region 特性注册回调
-    /// <summary>
-    /// 监听实体上新特性注册事件
-    /// 当Feature_You被添加时，重新评估LEVEL视觉（YOU实体不应显示LEVEL颜色）
-    /// </summary>
-    private void OnEntityFeatureRegistered(Entity_FeatureBase newFeature)
-    {
-        if (newFeature is Feature_You && SelfEntity.SelfVisual != null)
-        {
-            SelfEntity.SelfVisual.ApplyLevelVisual(SelfEntity);
-        }
     }
     #endregion
 
