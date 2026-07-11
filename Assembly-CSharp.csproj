@@ -74,6 +74,7 @@
     <Compile Include="Assets\Script\Manager\Map\GridManager.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Idle.cs" />
     <Compile Include="Assets\GamePlay\Entity\EmptyEntityBase.cs" />
+    <Compile Include="Assets\GamePlay\Feature\DestroyEffect.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_FallRight.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Swap.cs" />
     <Compile Include="Assets\Tools\Serialization\FeatureSO.cs" />
@@ -96,6 +97,7 @@
     <Compile Include="Assets\GamePlay\Feature\Feature_Word.cs" />
     <Compile Include="Assets\GamePlay\Map\MapCellConfig.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Open.cs" />
+    <Compile Include="Assets\GamePlay\Feature\ScreenShake.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Defeat.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Hot.cs" />
     <Compile Include="Assets\Script\Manager\EasyCoreEventManager.cs" />

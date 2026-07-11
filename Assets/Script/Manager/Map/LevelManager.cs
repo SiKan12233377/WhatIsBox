@@ -292,11 +292,19 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
 
     #region 实体销毁
     /// <summary>
-    /// 销毁指定实体
+    /// 销毁指定实体，播放爆散粒子特效和屏幕抖动
     /// </summary>
     public void DestroyEntity(EmptyEntityBase entity)
     {
         if (entity == null) return;
+
+        // 播放销毁特效：从视觉子对象获取实际世界位置（实体根对象可能停留在原点）
+        Vector3 destroyPos = entity.SelfVisual != null ? entity.SelfVisual.transform.position : entity.transform.position;
+        Color? effectColor = entity.SelfRoleConfig?.DisplayColor;
+        DestroyEffect.Play(destroyPos, effectColor);
+
+        // 屏幕抖动
+        ScreenShake.Play();
 
         EventCenter.GlobalEventManager.Dispatch(MapEventType.EntityDestroyed, entity);
 

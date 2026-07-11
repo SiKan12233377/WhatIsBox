@@ -24,7 +24,6 @@ public class SparkleEffect : MonoBehaviour
     #region 运行时
     private ParticleSystem ps;
     private static Texture2D sharedCircleTexture;
-    private static Sprite sharedCircleSprite;
     #endregion
 
     #region 生命周期
@@ -86,7 +85,6 @@ public class SparkleEffect : MonoBehaviour
             }
         }
         sharedCircleTexture.Apply();
-        sharedCircleSprite = Sprite.Create(sharedCircleTexture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
     }
     #endregion
 

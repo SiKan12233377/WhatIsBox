@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Sirenix.OdinInspector;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -335,12 +336,6 @@ public class MainManager_InGameCore : ManagerBaseCore<MainManager_InGameCore>
     #region Url读取产生so，此条用以全局配置
     public Data Info = new();
     public static Data Infos { get { return MainManager_InGameCore.Instance.Info; } }
-    [Button("运行时全局数据存入", ButtonSizes.Large)]
-    public void SaveInfo()
-    {
-        ISaveDataSerialization.CreateOrUpdate(Info);
-        //Info.UpdateInfo();//存储
-    }
     //数据本身
     [System.Serializable]
     public class Data : ISaveDataSerialization
@@ -349,9 +344,26 @@ public class MainManager_InGameCore : ManagerBaseCore<MainManager_InGameCore>
         [FoldoutGroup("玩法设置"), LabelText("物体没有预制体时,默认预制体")]
         public GameObject EntityDefaulthParefab;
 
-        [FoldoutGroup("关卡设置"), LabelText("启动时自动加载关卡ID")]
+        [FoldoutGroup("关卡设置"), LabelText("启动时自动加载关卡")]
+        [ValueDropdown("GetLevelOptions")]
         [Sirenix.OdinInspector.InfoBox("设为0则不自动加载", Sirenix.OdinInspector.InfoMessageType.None)]
         public int AutoLoadLevelId = 0;
+
+        private static IEnumerable<ValueDropdownItem<int>> GetLevelOptions()
+        {
+            yield return new ValueDropdownItem<int> { Text = "不自动加载", Value = 0 };
+            if (DataDict<LevelConfig>.DataList == null) yield break;
+            var sorted = DataDict<LevelConfig>.DataList
+                .OrderBy(l => l.LevelName, System.StringComparer.OrdinalIgnoreCase);
+            foreach (var level in sorted)
+            {
+                yield return new ValueDropdownItem<int>
+                {
+                    Text = $"{level.LevelName} (ID:{level.ID})",
+                    Value = level.ID
+                };
+            }
+        }
 
         [FoldoutGroup("网格显示"), LabelText("显示网格线")]
         public bool ShowGridLines = true;

@@ -10,27 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 389d2734b59a45f4b82b8b1f48accf65, type: 3}
-  m_Name: EntityRoleConfig_300013
+  m_Name: EntityRoleConfig_100085
   m_EditorClassIdentifier: 
   Info:
-    rid: 8273664698957430845
+    rid: 8273664721564991492
   references:
     version: 2
     RefIds:
-    - rid: 8273664698957430845
+    - rid: 8273664721564991492
       type: {class: EntityRoleConfig, ns: , asm: Assembly-CSharp}
       data:
         modSaveName: 
         Icon: {fileID: 0}
-        CoreName: "\u65B0\u5EFA\u6587\u5B57-\u8FDE\u63A5\u8BCD_300013"
-        LoreInfo: "\u8FD9\u662F\u521A\u521A\u88AB\u521B\u5EFA\u7684\u65B0\u5EFA\u6587\u5B57-\u8FDE\u63A5\u8BCD_300013"
-        ID: 300013
+        CoreName: Box
+        LoreInfo: "\u8FD9\u662F\u521A\u521A\u88AB\u521B\u5EFA\u7684\u65B0\u5EFA\u5B9E\u4F53_100085"
+        ID: 100085
         EntityRoleParefab: {fileID: 0}
-        DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+        DisplayColor: {r: 0, g: 1, b: 0, a: 1}
         AnimatorController: {fileID: 0}
         Category:
-        - "\u6587\u5B57"
-        - "\u6587\u5B57/\u8FDE\u63A5\u8BCD"
-        - "\u6587\u5B57/\u8FDE\u63A5\u8BCD/\u65B0\u5EFA\u6587\u5B57-\u8FDE\u63A5\u8BCD_300013"
-        - "\u672A\u5B9E\u73B0"
+        - "\u5B9E\u4F53"
         FeatureTypeName: Feature_None

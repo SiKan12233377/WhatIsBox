@@ -65,6 +65,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - LevelConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e13ae35e131c51047908d64327117285
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300011.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f19a1db982a2a8a4183bc1b5e2700541
     m_Address: Assets/Settings/LevelConfig/LevelConfig_300010.asset
     m_ReadOnly: 0

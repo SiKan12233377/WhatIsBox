@@ -26,7 +26,7 @@ MonoBehaviour:
         LoreInfo: "\u8FD9\u662F\u521A\u521A\u88AB\u521B\u5EFA\u7684\u65B0\u5EFA\u5B9E\u4F53_100084"
         ID: 100084
         EntityRoleParefab: {fileID: 0}
-        DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+        DisplayColor: {r: 0, g: 1, b: 0, a: 1}
         AnimatorController: {fileID: 0}
         Category:
         - "\u5B9E\u4F53"

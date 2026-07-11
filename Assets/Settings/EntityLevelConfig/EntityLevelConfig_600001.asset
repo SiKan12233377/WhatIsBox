@@ -22,6 +22,8 @@ MonoBehaviour:
       data:
         modSaveName: 
         Mappings:
+        - EntityNoun: BABA
+          TargetLevelId: -1
         - EntityNoun: level_1
           TargetLevelId: 300004
         - EntityNoun: level_2
@@ -35,12 +37,16 @@ MonoBehaviour:
         - EntityNoun: level_6
           TargetLevelId: 300002
         - EntityNoun: level_7
-          TargetLevelId: -1
+          TargetLevelId: 300006
         - EntityNoun: level_8
           TargetLevelId: -1
         - EntityNoun: level_9
           TargetLevelId: -1
+        - EntityNoun: MENU
+          TargetLevelId: 300011
         - EntityNoun: ROCK
           TargetLevelId: 300003
+        - EntityNoun: STAR
+          TargetLevelId: 300001
         - EntityNoun: WALL
           TargetLevelId: 300005
