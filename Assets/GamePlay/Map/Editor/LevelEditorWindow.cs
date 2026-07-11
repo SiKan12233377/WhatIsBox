@@ -489,7 +489,7 @@ public class LevelEditorWindow : EditorWindow
     /// </summary>
     private bool ApplyBrush(int x, int y)
     {
-        if (x < 0 || x >= mapWidth || y < 0 || y >= mapHeight) return false;
+        if (y < 0 || y >= gridData.Count || x < 0 || x >= gridData[y].Count) return false;
 
         var cell = gridData[y][x];
 
@@ -543,9 +543,11 @@ public class LevelEditorWindow : EditorWindow
         EditorGUILayout.LabelField("格子统计", EditorStyles.boldLabel);
         int totalEntities = 0;
         int nonEmptyCells = 0;
-        for (int y = 0; y < mapHeight; y++)
+        int gridH = gridData.Count;
+        for (int y = 0; y < gridH; y++)
         {
-            for (int x = 0; x < mapWidth; x++)
+            int gridW = gridData[y].Count;
+            for (int x = 0; x < gridW; x++)
             {
                 var cell = gridData[y][x];
                 if (cell.Count > 0) nonEmptyCells++;
