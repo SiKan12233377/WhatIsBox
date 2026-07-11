@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 389d2734b59a45f4b82b8b1f48accf65, type: 3}
+  m_Name: EntityRoleConfig_400036
+  m_EditorClassIdentifier: 
+  Info:
+    rid: 8273664721564991530
+  references:
+    version: 2
+    RefIds:
+    - rid: 8273664721564991530
+      type: {class: EntityRoleConfig, ns: , asm: Assembly-CSharp}
+      data:
+        modSaveName: 
+        Icon: {fileID: 0}
+        CoreName: SAVE
+        LoreInfo: "\u8FD9\u662F\u521A\u521A\u88AB\u521B\u5EFA\u7684\u65B0\u5EFA\u6587\u5B57-\u5C5E\u6027_400036"
+        ID: 400036
+        EntityRoleParefab: {fileID: 0}
+        DisplayColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+        AnimatorController: {fileID: 0}
+        Category:
+        - "\u6587\u5B57"
+        - "\u6587\u5B57/\u5C5E\u6027"
+        - "\u6587\u5B57/\u5C5E\u6027/\u65B0\u5EFA\u6587\u5B57-\u5C5E\u6027_400036"
+        - "\u672A\u5B9E\u73B0"
+        FeatureTypeName: Feature_Save

@@ -114,6 +114,7 @@
     <Compile Include="Assets\GamePlay\Feature\Feature_Weak.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Fall.cs" />
     <Compile Include="Assets\Tools\StringTools\ListToJson_StringTools.cs" />
+    <Compile Include="Assets\GamePlay\Feature\Feature_Save.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_None.cs" />
     <Compile Include="Assets\Tools\Serialization\FeatureBase.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_FallUp.cs" />
