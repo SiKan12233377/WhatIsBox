@@ -330,7 +330,7 @@ public class GridManager : ManagerBase<GridManager>
 
         if (lineMaterial == null)
         {
-            lineMaterial = new Material(Shader.Find("Hidden/Internal-Colored"));
+            lineMaterial = new Material(ShaderCache.GetInternalColoredShader());
             lineMaterial.hideFlags = HideFlags.HideAndDontSave;
             lineMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             lineMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);

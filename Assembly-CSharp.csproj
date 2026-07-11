@@ -92,6 +92,7 @@
     <Compile Include="Assets\GamePlay\Feature\Feature_Left.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Shut.cs" />
     <Compile Include="Assets\GamePlay\Move\MoveDirection.cs" />
+    <Compile Include="Assets\Script\Manager\ShaderCache.cs" />
     <Compile Include="Assets\Script\Manager\ManagerBaseCore.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Level.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Word.cs" />
@@ -148,7 +149,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\Shaders\CircleWipe.shader" />
-    <None Include="Assets\AddressableAssetsData\link.xml" />
     <None Include="Assets\设计思路.txt" />
   </ItemGroup>
   <ItemGroup>

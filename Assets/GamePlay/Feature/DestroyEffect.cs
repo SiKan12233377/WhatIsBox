@@ -60,7 +60,7 @@ public class DestroyEffect : MonoBehaviour
         ps = gameObject.AddComponent<ParticleSystem>();
 
         var renderer = ps.GetComponent<ParticleSystemRenderer>();
-        renderer.material = new Material(Shader.Find("Particles/Standard Unlit"));
+        renderer.material = new Material(ShaderCache.GetParticlesShader());
         renderer.material.mainTexture = sharedCircleTexture;
         renderer.material.color = Color.white;
         renderer.sortingOrder = 50;
