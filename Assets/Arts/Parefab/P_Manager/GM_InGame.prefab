@@ -137,6 +137,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0f189ce24df68f4ea944a99d6b26605, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  transitionDuration: 0.4
+  circleWipeShader: {fileID: 4800000, guid: 327e3e03e6a044e42a994191ca7f256b, type: 3}
 --- !u!1 &1304046801234505937
 GameObject:
   m_ObjectHideFlags: 0

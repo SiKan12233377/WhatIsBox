@@ -59,6 +59,9 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
     [LabelText("过场动画时长(秒)")]
     public float transitionDuration = 0.4f;
 
+    /// <summary>过场动画用的CircleWipe Shader，拖入引用以确保打包时被包含</summary>
+    [LabelText("过场动画Shader"), Required]
+    public Shader circleWipeShader;
     /// <summary>过场动画用的材质</summary>
     private Material transitionMaterial;
     /// <summary>过场动画用的Canvas</summary>
@@ -150,8 +153,7 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
         transitionCanvas.AddComponent<UnityEngine.UI.CanvasScaler>();
 
         var image = transitionCanvas.AddComponent<UnityEngine.UI.Image>();
-        var shader = Shader.Find("Hidden/CircleWipe");
-        transitionMaterial = new Material(shader);
+        transitionMaterial = new Material(circleWipeShader);
         image.material = transitionMaterial;
         transitionMaterial.SetFloat("_Radius", 0f);
 
