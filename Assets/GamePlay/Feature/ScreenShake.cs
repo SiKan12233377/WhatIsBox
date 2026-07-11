@@ -15,26 +15,27 @@ public class ScreenShake : MonoBehaviour
     #endregion
 
     #region 运行时
-    private Vector3 originalLocalPos;
+    private Vector3 shakeOrigin;
     private Coroutine shakeCoroutine;
-    #endregion
-
-    #region 生命周期
-    private void Awake()
-    {
-        originalLocalPos = transform.localPosition;
-    }
     #endregion
 
     #region 抖动控制
     /// <summary>
-    /// 触发屏幕抖动，如果已在抖动则重置
+    /// 触发屏幕抖动，如果已在抖动则先恢复位置再重新开始
+    /// 每次抖动开始时记录当前位置作为恢复基准
     /// </summary>
-    /// <param name="intensity">抖动强度，为0则使用默认值</param>
-    /// <param name="duration">抖动时长，为0则使用默认值</param>
     public void Shake(float intensity = 0f, float duration = 0f)
     {
-        if (shakeCoroutine != null) StopCoroutine(shakeCoroutine);
+        // 如果正在抖动，先恢复到本次抖动的起点
+        if (shakeCoroutine != null)
+        {
+            StopCoroutine(shakeCoroutine);
+            transform.localPosition = shakeOrigin;
+        }
+
+        // 记录当前位置作为本次抖动的恢复基准
+        shakeOrigin = transform.localPosition;
+
         shakeCoroutine = StartCoroutine(ShakeCoroutine(
             intensity > 0 ? intensity : shakeIntensity,
             duration > 0 ? duration : shakeDuration
@@ -50,10 +51,10 @@ public class ScreenShake : MonoBehaviour
             float t = 1f - Mathf.Clamp01(elapsed / duration);
             Vector3 offset = Random.insideUnitSphere * intensity * t;
             offset.z = 0f;
-            transform.localPosition = originalLocalPos + offset;
+            transform.localPosition = shakeOrigin + offset;
             yield return null;
         }
-        transform.localPosition = originalLocalPos;
+        transform.localPosition = shakeOrigin;
         shakeCoroutine = null;
     }
     #endregion

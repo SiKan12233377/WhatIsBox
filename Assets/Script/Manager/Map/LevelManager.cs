@@ -293,6 +293,7 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
     #region 实体销毁
     /// <summary>
     /// 销毁指定实体，播放爆散粒子特效和屏幕抖动
+    /// 如果实体名词有HAS规则（如BABA HAS ROCK），销毁时在同位置生成补语实体
     /// </summary>
     public void DestroyEntity(EmptyEntityBase entity)
     {
@@ -306,12 +307,41 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
         // 屏幕抖动
         ScreenShake.Play();
 
+        // HAS规则：销毁前在同位置生成补语实体
+        ApplyHasRules(entity);
+
         EventCenter.GlobalEventManager.Dispatch(MapEventType.EntityDestroyed, entity);
 
         GridManager.Instance.RemoveEntity(entity);
         aliveEntities.Remove(entity);
         entity.OnDelEntityRole();
         if (entity.gameObject != null) GameObject.Destroy(entity.gameObject);
+    }
+
+    /// <summary>
+    /// 应用HAS规则：实体被销毁时，在其位置生成HAS补语指定的实体
+    /// 例如 BABA HAS ROCK → BABA被销毁时在原位置生成ROCK
+    /// </summary>
+    private void ApplyHasRules(EmptyEntityBase entity)
+    {
+        string noun = RuleApplier.GetEntityNoun(entity);
+        var hasTargets = RuleEngine.Instance.GetHasTargets(noun);
+        if (hasTargets == null || hasTargets.Count == 0) return;
+
+        var pos = GridManager.Instance.GetEntityPos(entity);
+        if (pos.x < 0) return;
+
+        foreach (var targetNoun in hasTargets)
+        {
+            var targetConfig = RuleApplier.FindEntityRoleConfigByNoun(targetNoun);
+            if (targetConfig == null) continue;
+
+            var newEntity = CreateEntity(targetConfig, pos);
+            if (newEntity != null)
+            {
+                RuleApplier.ReapplyAllRulesForEntity(newEntity);
+            }
+        }
     }
     #endregion
 

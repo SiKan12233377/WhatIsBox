@@ -37,7 +37,7 @@ MonoBehaviour:
         - EntityNoun: level_6
           TargetLevelId: 300002
         - EntityNoun: level_7
-          TargetLevelId: 300006
+          TargetLevelId: 300012
         - EntityNoun: level_8
           TargetLevelId: -1
         - EntityNoun: level_9

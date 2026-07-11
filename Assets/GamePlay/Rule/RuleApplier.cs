@@ -311,10 +311,8 @@ public class RuleApplier : ManagerBase<RuleApplier>
             var newEntity = LevelManager.Instance.CreateEntity(targetConfig, pos);
             if (newEntity != null)
             {
-                // 记录变换来源，用于规则移除时还原
                 newEntity.SelfTagManger.TagSet("TransformFrom", originalNoun);
 
-                // 为新实体应用当前生效的属性规则
                 ReapplyAllRulesForEntity(newEntity);
             }
         }
@@ -362,7 +360,7 @@ public class RuleApplier : ManagerBase<RuleApplier>
     /// <summary>
     /// 根据名词类型查找EntityRoleConfig
     /// </summary>
-    private EntityRoleConfig FindEntityRoleConfigByNoun(string noun)
+    public static EntityRoleConfig FindEntityRoleConfigByNoun(string noun)
     {
         if (!DataDict<EntityRoleConfig>.CategoryToData.TryGetValue(noun, out var list)) return null;
         foreach (var item in list)
@@ -376,15 +374,16 @@ public class RuleApplier : ManagerBase<RuleApplier>
     /// 为实体重新应用所有当前生效规则
     /// 同时检查ALL规则：ALL IS X 也会应用到该实体
     /// </summary>
-    private void ReapplyAllRulesForEntity(EmptyEntityBase entity)
+    public static void ReapplyAllRulesForEntity(EmptyEntityBase entity)
     {
         string noun = GetEntityNoun(entity);
         var allRules = RuleEngine.Instance.GetActiveRules();
+        var self = Instance;
         foreach (var rule in allRules)
         {
             if (rule.Subject == noun || rule.Subject == Rule.NOUN_ALL)
             {
-                ApplyRuleToEntity(entity, rule);
+                self.ApplyRuleToEntity(entity, rule);
             }
         }
     }

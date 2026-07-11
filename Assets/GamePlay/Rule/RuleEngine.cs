@@ -265,6 +265,30 @@ public class RuleEngine : ManagerBase<RuleEngine>
     }
 
     /// <summary>
+    /// 查询指定名词的HAS目标（如 BABA HAS ROCK → BABA被销毁时生成ROCK）
+    /// 排除被NOT否定的HAS规则，同时检查ALL规则
+    /// </summary>
+    public List<string> GetHasTargets(string noun)
+    {
+        var targets = new List<string>();
+        var negatedTargets = new HashSet<string>();
+
+        foreach (var rule in activeRules)
+        {
+            if (rule.Type != RuleType.Has) continue;
+            if (rule.Subject != noun && rule.Subject != Rule.NOUN_ALL) continue;
+
+            if (rule.IsNegated)
+                negatedTargets.Add(rule.Complement);
+            else
+                targets.Add(rule.Complement);
+        }
+
+        targets.RemoveAll(t => negatedTargets.Contains(t));
+        return targets;
+    }
+
+    /// <summary>
     /// 获取所有当前生效规则
     /// </summary>
     public HashSet<Rule> GetActiveRules() => new HashSet<Rule>(activeRules);

@@ -835,7 +835,7 @@ TextureImporter:
         width: 22
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -856,7 +856,7 @@ TextureImporter:
         width: 22
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -877,7 +877,7 @@ TextureImporter:
         width: 22
         height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -885,6 +885,69 @@ TextureImporter:
       bones: []
       spriteID: fd05fb074fc6cc345872edbc573d70af
       internalID: 1710966931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dir
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 0
+        width: 24
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73bab925aa10d144489b9bdf1ccc5950
+      internalID: -473384428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stone
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 1057
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4cda726caffd188438bed599f4bde99e
+      internalID: -721925506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gui
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 1058
+        width: 22
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d990baa842f9dff48a3d49cb97398c39
+      internalID: -1190618204
       vertices: []
       indices: 
       edges: []
@@ -900,12 +963,14 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
+      dir: -473384428
       f1: -8904244264174888085
       f2: -4230949124020946483
       f3: 6242669341847710219
       green1: -3478623745988105360
       green2: 8789725702507124967
       green3: 8173531449206046288
+      gui: -1190618204
       key1: -1924544892
       key2: 1278567430
       key3: 1710966931
@@ -915,6 +980,7 @@ TextureImporter:
       push1: 4196558427627701382
       push2: 5591262968270434900
       push3: 1995961622510160804
+      stone: -721925506
       stop1: -8575882032745044456
       stop2: 3156191730759695270
       stop3: 5953798134948544801
