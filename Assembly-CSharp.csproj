@@ -143,6 +143,7 @@
     <Compile Include="Assets\GamePlay\Feature\Feature_Down.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Assets\Shaders\CircleWipe.shader" />
     <None Include="Assets\设计思路.txt" />
   </ItemGroup>
   <ItemGroup>

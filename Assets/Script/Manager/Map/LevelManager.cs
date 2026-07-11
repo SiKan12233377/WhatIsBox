@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -15,6 +16,8 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
     private List<EmptyEntityBase> aliveEntities = new List<EmptyEntityBase>();
     /// <summary>关卡是否正在进行中</summary>
     private bool isLevelActive;
+    /// <summary>是否正在播放过场动画</summary>
+    private bool isTransitioning;
     #endregion
 
     #region 存档数据
@@ -38,6 +41,8 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
     public int DebugAliveEntityCount => aliveEntities.Count;
     [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("已完成关卡数")]
     public int DebugCompletedCount => saveData.CompletedLevelIds.Count;
+    [FoldoutGroup("调试信息"), ShowInInspector, ReadOnly, LabelText("过场动画中")]
+    public bool DebugIsTransitioning => isTransitioning;
     #endregion
 
     #region 初始化
@@ -49,7 +54,18 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
 
     #region 关卡加载
     /// <summary>
-    /// 根据关卡配置ID加载关卡
+    /// 过场动画时长（秒），单程
+    /// </summary>
+    [LabelText("过场动画时长(秒)")]
+    public float transitionDuration = 0.4f;
+
+    /// <summary>过场动画用的材质</summary>
+    private Material transitionMaterial;
+    /// <summary>过场动画用的Canvas</summary>
+    private GameObject transitionCanvas;
+
+    /// <summary>
+    /// 根据关卡配置ID加载关卡（带过场动画）
     /// </summary>
     public void LoadLevel(int levelConfigId)
     {
@@ -63,9 +79,89 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
     }
 
     /// <summary>
-    /// 根据关卡配置加载关卡
+    /// 根据关卡配置加载关卡（带过场动画）
+    /// 过场流程：黑圆扩大→加载关卡→黑圆缩小消失
     /// </summary>
     public void LoadLevel(LevelConfig config)
+    {
+        if (isTransitioning) return;
+        StartCoroutine(TransitionAndLoadLevel(config));
+    }
+
+    /// <summary>
+    /// 过场动画协程：黑圆扩大→加载关卡→黑圆缩小
+    /// </summary>
+    private IEnumerator TransitionAndLoadLevel(LevelConfig config)
+    {
+        isTransitioning = true;
+        isLevelActive = false;
+
+        EnsureTransitionOverlay();
+        transitionCanvas.SetActive(true);
+        transitionMaterial.SetFloat("_Radius", 0f);
+        transitionMaterial.SetFloat("_AspectRatio", (float)Screen.width / Screen.height);
+
+        // 阶段1：黑圆扩大，覆盖屏幕
+        yield return AnimateRadius(0f, 1.05f, transitionDuration);
+
+        // 阶段2：屏幕已全黑，执行实际加载
+        LoadLevelImmediate(config);
+
+        // 等待一帧确保渲染完成
+        yield return null;
+
+        // 阶段3：黑圆缩小，揭示新关卡
+        yield return AnimateRadius(1.05f, 0f, transitionDuration);
+
+        transitionCanvas.SetActive(false);
+        isTransitioning = false;
+    }
+
+    /// <summary>
+    /// 动画半径从start到end
+    /// </summary>
+    private IEnumerator AnimateRadius(float start, float end, float duration)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            // SmoothStep实现缓入缓出
+            float smoothT = t * t * (3f - 2f * t);
+            float radius = Mathf.Lerp(start, end, smoothT);
+            transitionMaterial.SetFloat("_Radius", radius);
+            yield return null;
+        }
+        transitionMaterial.SetFloat("_Radius", end);
+    }
+
+    /// <summary>
+    /// 确保过场动画的Canvas和Material已创建
+    /// </summary>
+    private void EnsureTransitionOverlay()
+    {
+        if (transitionCanvas != null) return;
+
+        transitionCanvas = new GameObject("LevelTransitionCanvas");
+        var canvas = transitionCanvas.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 9999;
+        transitionCanvas.AddComponent<UnityEngine.UI.CanvasScaler>();
+
+        var image = transitionCanvas.AddComponent<UnityEngine.UI.Image>();
+        var shader = Shader.Find("Hidden/CircleWipe");
+        transitionMaterial = new Material(shader);
+        image.material = transitionMaterial;
+        transitionMaterial.SetFloat("_Radius", 0f);
+
+        transitionCanvas.SetActive(false);
+    }
+
+    /// <summary>
+    /// 实际加载关卡逻辑（无过场动画，由协程调用）
+    /// </summary>
+    private void LoadLevelImmediate(LevelConfig config)
     {
         ClearLevel();
         currentLevel = config;
@@ -289,7 +385,8 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
     #endregion
 
     #region 辅助
-    public bool IsLevelActive => isLevelActive;
+    public bool IsLevelActive => isLevelActive && !isTransitioning;
+    public bool IsTransitioning => isTransitioning;
     public LevelConfig CurrentLevel => currentLevel;
     public List<EmptyEntityBase> AliveEntities => aliveEntities;
 

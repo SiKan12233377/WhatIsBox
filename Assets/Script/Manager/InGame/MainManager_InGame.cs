@@ -182,6 +182,7 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         var canvasGo = new GameObject("OverlayCanvas");
         var canvas = canvasGo.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 10001;
         canvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
 
         // 半透明黑色背景
@@ -232,8 +233,11 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     #endregion
 
     #region 关卡开始UI
+    /// <summary>关卡名称文字淡出时长（秒）</summary>
+    private const float LEVEL_TEXT_FADE_DURATION = 0.5f;
+
     /// <summary>
-    /// 关卡开始回调：显示关卡名称，2秒后消失
+    /// 关卡开始回调：显示关卡名称，1.5秒后开始淡出，0.5秒淡出完毕后销毁
     /// </summary>
     private void OnLevelStart()
     {
@@ -241,15 +245,47 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
 
         string name = LevelManager.Instance.CurrentLevel?.LevelName ?? "未知关卡";
         overlayCanvasGo = CreateOverlayUI(name, 48);
-        StartCoroutine(DestroyAfterSeconds(overlayCanvasGo, 2f));
+        StartCoroutine(FadeOutAndDestroy(overlayCanvasGo, 1.5f, LEVEL_TEXT_FADE_DURATION));
     }
 
     /// <summary>
-    /// 延迟销毁GameObject
+    /// 延迟后淡出销毁GameObject（包括子对象的所有Text和Image组件）
     /// </summary>
-    private IEnumerator DestroyAfterSeconds(GameObject go, float seconds)
+    private IEnumerator FadeOutAndDestroy(GameObject go, float delay, float fadeDuration)
     {
-        yield return new WaitForSeconds(seconds);
+        yield return new WaitForSeconds(delay);
+
+        if (go == null) yield break;
+
+        // 收集所有可淡化的组件
+        var texts = go.GetComponentsInChildren<UnityEngine.UI.Text>();
+        var images = go.GetComponentsInChildren<UnityEngine.UI.Image>();
+
+        // 记录原始颜色
+        var textColors = new Color[texts.Length];
+        for (int i = 0; i < texts.Length; i++) textColors[i] = texts[i].color;
+        var imageColors = new Color[images.Length];
+        for (int i = 0; i < images.Length; i++) imageColors[i] = images[i].color;
+
+        // 淡出动画
+        float elapsed = 0f;
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float alpha = 1f - Mathf.Clamp01(elapsed / fadeDuration);
+            for (int i = 0; i < texts.Length; i++)
+            {
+                if (texts[i] != null)
+                    texts[i].color = new Color(textColors[i].r, textColors[i].g, textColors[i].b, textColors[i].a * alpha);
+            }
+            for (int i = 0; i < images.Length; i++)
+            {
+                if (images[i] != null)
+                    images[i].color = new Color(imageColors[i].r, imageColors[i].g, imageColors[i].b, imageColors[i].a * alpha);
+            }
+            yield return null;
+        }
+
         if (go != null) Destroy(go);
     }
     #endregion
@@ -262,8 +298,19 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     {
         if (overlayCanvasGo != null) Destroy(overlayCanvasGo);
 
-        overlayCanvasGo = CreateOverlayUI("通关！", 60, "3秒后返回主关卡...");
-        StartCoroutine(DelayedLoadLevel(300001, 3f));
+        overlayCanvasGo = CreateOverlayUI("通关！", 60);
+        StartCoroutine(WinFlowCoroutine());
+    }
+
+    /// <summary>
+    /// 胜利流程：0.5s后过场动画开始
+    /// 通关UI由过场动画的黑圆自然遮盖，无需手动销毁
+    /// 新关卡的LevelStart事件会创建新的overlay并淡出
+    /// </summary>
+    private IEnumerator WinFlowCoroutine()
+    {
+        yield return new WaitForSeconds(0.5f);
+        LevelManager.Instance.LoadLevel(300001);
     }
 
     /// <summary>
