@@ -34,6 +34,7 @@ public class MainManager : ManagerBase<MainManager>
     protected override void Awake()
     {
         base.Awake();
+        FileLogger.Initialize();
         Debug.Log("游戏尝试开始载入");
         core = MainManagerCore.Instance; //展示单例
     }
@@ -55,6 +56,8 @@ public class MainManager : ManagerBase<MainManager>
         {
             Debug.Log("游戏关闭了！不需要存档");
         }
+
+        FileLogger.Shutdown();
     }
 }
 
