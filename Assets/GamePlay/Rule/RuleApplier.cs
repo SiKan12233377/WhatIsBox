@@ -395,5 +395,36 @@ public class RuleApplier : ManagerBase<RuleApplier>
     {
         return entity?.GetFeature<T>() != null;
     }
+
+    /// <summary>
+    /// 应用HAS规则：实体被销毁时，在其位置生成HAS补语指定的实体
+    /// 例如 BABA HAS ROCK → BABA被销毁时在原位置生成ROCK
+    /// 
+    /// 此方法属于规则系统的职责，从LevelManager中迁移至此
+    /// LevelManager只负责实体的创建/销毁生命周期，HAS规则的业务逻辑应由规则系统驱动
+    /// </summary>
+    /// <param name="entity">即将被销毁的实体</param>
+    /// <param name="levelManager">关卡管理器引用，用于创建补语实体</param>
+    public static void ApplyHasRulesOnDestroy(EmptyEntityBase entity, LevelManager levelManager)
+    {
+        string noun = GetEntityNoun(entity);
+        var hasTargets = RuleEngine.Instance.GetHasTargets(noun);
+        if (hasTargets == null || hasTargets.Count == 0) return;
+
+        var pos = GridManager.Instance.GetEntityPos(entity);
+        if (pos.x < 0) return;
+
+        foreach (var targetNoun in hasTargets)
+        {
+            var targetConfig = FindEntityRoleConfigByNoun(targetNoun);
+            if (targetConfig == null) continue;
+
+            var newEntity = levelManager.CreateEntity(targetConfig, pos);
+            if (newEntity != null)
+            {
+                ReapplyAllRulesForEntity(newEntity);
+            }
+        }
+    }
     #endregion
 }
