@@ -41,7 +41,7 @@ MonoBehaviour:
         - EntityNoun: level_8
           TargetLevelId: 300015
         - EntityNoun: level_9
-          TargetLevelId: -1
+          TargetLevelId: 300016
         - EntityNoun: MENU
           TargetLevelId: 300011
         - EntityNoun: ROCK

@@ -262,14 +262,14 @@ public class LevelEditorWindow : EditorWindow
     {
         EditorGUILayout.BeginHorizontal("box");
 
-        if (config.Icon != null)
+        var preview = config.Icon != null ? AssetPreview.GetAssetPreview(config.Icon) : null;
+        if (preview != null)
         {
-            // 使用AssetPreview获取单个精灵预览，而非Icon.texture（图集模式下.texture会返回整张图集）
-            var preview = AssetPreview.GetAssetPreview(config.Icon);
-            if (preview != null)
-            {
-                GUILayout.Label(preview, GUILayout.Width(30), GUILayout.Height(30));
-            }
+            GUILayout.Label(preview, GUILayout.Width(30), GUILayout.Height(30));
+        }
+        else
+        {
+            GUILayout.Space(34);
         }
 
         bool isSelected = brushEntityConfigId == config.ID && editMode == EditMode.Place;
