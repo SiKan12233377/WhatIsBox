@@ -34,9 +34,6 @@ public class MainManager : ManagerBase<MainManager>
     protected override void Awake()
     {
         base.Awake();
-        // 确保ShaderCache在最早时机初始化，解决Shader.Find打包后返回null的问题
-        if (GetComponent<ShaderCache>() == null)
-            gameObject.AddComponent<ShaderCache>();
         FileLogger.Initialize();
         Debug.Log("游戏尝试开始载入");
         core = MainManagerCore.Instance; //展示单例
