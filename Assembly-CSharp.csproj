@@ -101,7 +101,6 @@
     <Compile Include="Assets\GamePlay\Feature\ScreenShake.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Defeat.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Hot.cs" />
-    <Compile Include="Assets\Script\Manager\EasyCoreEventManager.cs" />
     <Compile Include="Assets\Tools\Addressable\AddressableTools.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_FallLeft.cs" />
     <Compile Include="Assets\GamePlay\Feature\Feature_Sink.cs" />

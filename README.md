@@ -21,8 +21,6 @@
   - [存档系统](#存档系统)
   - [事件系统](#事件系统)
 - [配置数据体系](#配置数据体系)
-- [编辑器工具](#编辑器工具)
-- [设计模式与原则](#设计模式与原则)
 
 ---
 
@@ -30,12 +28,15 @@
 
 > 本项目配备了完整的编辑器工具链，以下文档包含各编辑器的详细使用说明与演示：
 
-| 编辑器 | 说明 | 文档链接 |
-|--------|------|----------|
-| 美术资产导入 | 外部 PNG 批量导入，自动创建动画/控制器/配置 | [快速上手](https://my.feishu.cn/wiki/WoJZwEpTximW6VkBdTQcuskon7b?from=from_copylink) |
-| 物品编辑器 | Odin 树形编辑所有 EntityRoleConfig，按分类浏览与创建 | [快速上手](https://my.feishu.cn/wiki/HW6mwSjPmiynBnkiWpIcGuYWn3b?from=from_copylink) |
-| 关卡编辑器 | 可视化网格编辑，实体放置/擦除，规则实时预览 | [使用文档](https://my.feishu.cn/wiki/Si9Vw61gOi1lkRkgoNBczdX0nfg?from=from_copylink) |
-| 关卡映射工具 | LEVEL 特性映射 + 关卡前置条件配置 | [使用文档](https://my.feishu.cn/wiki/RRevwiwS9ieEijkqIaFcuvsJnsg?from=from_copylink) |
+| 编辑器 | 菜单路径 | 功能 | 文档链接 |
+|--------|----------|------|----------|
+| 美术资产导入 | Tools/美术资产导入 | 外部 PNG 批量导入，自动创建动画/控制器/配置 | [快速上手](https://my.feishu.cn/wiki/WoJZwEpTximW6VkBdTQcuskon7b?from=from_copylink) |
+| 物品编辑器 | Tools/物品编辑器 | 树形编辑所有 EntityRoleConfig，按分类浏览与创建 | [快速上手](https://my.feishu.cn/wiki/HW6mwSjPmiynBnkiWpIcGuYWn3b?from=from_copylink) |
+| 关卡编辑器 | Tools/关卡/关卡编辑器 | 可视化网格编辑，实体放置/擦除，规则实时预览 | [使用文档](https://my.feishu.cn/wiki/Si9Vw61gOi1lkRkgoNBczdX0nfg?from=from_copylink) |
+| 关卡映射工具 | Tools/关卡/实体关卡映射编辑器 | LEVEL 特性映射 + 关卡前置条件配置 | [使用文档](https://my.feishu.cn/wiki/RRevwiwS9ieEijkqIaFcuvsJnsg?from=from_copylink) |
+| Baba 动画生成 | Tools/Baba相关脚本/生成Baba动画资源 | 从图集自动生成动画 | |
+| Baba 配置生成 | Tools/Baba相关脚本/生成Baba拥有的实体配置 | 批量生成baba中的实体配置 | |
+| 清除存档 | 存档/清除存档 | 删除 PlayerSave 目录 | |
 
 ---
 
@@ -43,16 +44,14 @@
 
 **核心玩法**：玩家在网格棋盘上控制带有 `YOU` 属性的实体移动，通过推动文字块来改变规则。文字块按 `名词 + 连接词 + 补语` 的语法排列，形成如 `BABA IS YOU`、`WALL IS STOP`、`FLAG IS WIN` 等规则。推动文字块可以打破旧规则、建立新规则，从而改变实体的行为和属性。
 
-**项目定位**：侧重可拓展性展示，具备产品级框架，包括完整的数据管理、存档系统、编辑器工具链，而非仅展示核心玩法的 demo。
+**项目定位**：侧重可拓展性展示，具备框架，包括完整的数据管理、存档系统、编辑器工具链，而非仅展示核心玩法的 demo。
+ **注意**：Feature 中只有前几个（YOU、WIN、STOP、PUSH 等核心特性）经过实际游戏验证，其余均为自动生成的，用以检验编辑器工具链的完整体验。
 
 ## 环境与依赖
 
 | 项目 | 说明 |
 |------|------|
-| 引擎 | Unity |
-| 插件 | Odin Inspector (Sirenix) |
-| 资源管理 | Addressables |
-| 序列化 | ScriptableObject + JSON 混合方案 |
+| 引擎 | Unity 2022.3.62f2 |
 
 ## 项目结构
 
@@ -259,10 +258,10 @@ Assets/
 
 | Prefix | 类型 | 示例 ID |
 |--------|------|---------|
-| 1 | 实体对象 | 100003 ~ 100085 |
-| 2 | 文字名词 | 200002 ~ 200079 |
-| 3 | 文字连接词 | 300002 ~ 300012 |
-| 4 | 文字属性 | 400002 ~ 400036 |
+| 1 | 实体对象 | 100003 等 |
+| 2 | 文字名词 | 200002 等 |
+| 3 | 文字连接词 | 300002 等 |
+| 4 | 文字属性 | 400002 等 |
 
 **Category 格式**（用于规则解析）：
 - `"实体"` — 实体对象
@@ -411,6 +410,8 @@ Assets/
 
 #### Feature 列表
 
+> **注意**：Feature 中只有前几个（YOU、WIN、STOP、PUSH 等核心特性）经过实际游戏验证，其余均为自动生成的，用以检验编辑器工具链的完整体验。
+
 | Feature | 显示名 | 功能 |
 |---------|--------|------|
 | `Feature_You` | YOU | 玩家控制移动 |
@@ -496,18 +497,11 @@ Assets/
 
 ### 事件系统
 
-项目包含两套事件系统：
-
-| 系统 | 文件 | 特点 |
-|------|------|------|
-| `EventCenter` | `Tools/Event/` | 基于 Enum 的高性能事件系统，对象池 + 脏数据清理，0~4 参数泛型 |
-| `EasyCoreEventManager` | `Script/Manager/EasyCoreEventManager.cs` | 基于字符串的通用事件系统 |
-
-此外还有 C# 原生 event 用于特定场景（如 `RuleEngine.OnRuleChanged`、`MainManagerCore.LevelLoadEndEventHandler`）。
+项目使用 `Tools/Event/` 中的 `EventCenter` 作为事件系统，基于 Enum 索引，支持对象池和脏数据清理，提供 0~4 参数泛型。
 
 ## 配置数据体系
 
-### 数据驱动架构
+### 数据架构
 
 所有配置数据继承自 `ISaveDataSerialization`（`Tools/Serialization/ISaveDataSerialization.cs`），通过 `FeatureSO`（ScriptableObject）持久化，通过 `DataDict<T>` 提供运行时查询索引。
 
@@ -515,8 +509,8 @@ Assets/
 
 | 配置类 | 路径 | ID 段 | 说明 |
 |--------|------|-------|------|
-| `EntityRoleConfig` | `Settings/EntityRoleConfig/` | 1xxxxx/2xxxxx/3xxxxx/4xxxxx | 实体角色配置（200+） |
-| `LevelConfig` | `Settings/LevelConfig/` | 300xxx | 关卡配置（14） |
+| `EntityRoleConfig` | `Settings/EntityRoleConfig/` | 1xxxxx/2xxxxx/3xxxxx/4xxxxx | 实体角色配置 |
+| `LevelConfig` | `Settings/LevelConfig/` | 300xxx | 关卡配置 |
 | `EntityLevelConfig` | `Settings/EntityLevelConfig/` | 600001 | 实体关卡映射配置 |
 | `MainManagerCore+Data` | `Settings/Manager/` | 0 | 主管理器配置 |
 | `MainManager_InGameCore+Data` | `Settings/Manager/` | 0 | 游戏内管理器配置 |
@@ -560,46 +554,3 @@ EntityRoleConfig
 | `TagManger` | `Tools/Serialization/TagManger.cs` | 键值标签管理器，JSON 序列化 |
 | `AddressableTools` | `Tools/Addressable/AddressableTools.cs` | Addressable 加载缓存 |
 | `StringTools` | `Tools/StringTools/StringTools.cs` | 字符串工具 |
-
-## 编辑器工具
-
-| 工具 | 菜单路径 | 功能 |
-|------|----------|------|
-| 物品编辑器 | Tools/物品编辑器 | Odin 树形编辑所有 EntityRoleConfig，按分类浏览，创建新物品 |
-| 关卡编辑器 | Tools/关卡/关卡编辑器 | 可视化网格编辑，实体放置/擦除，规则实时预览 |
-| 实体关卡映射编辑器 | Tools/关卡/实体关卡映射编辑器 | LEVEL 特性映射 + 关卡前置条件配置 |
-| 美术资产导入 | Tools/美术资产导入 | 外部 PNG 批量导入，自动创建动画/控制器/配置 |
-| Baba 动画生成 | Tools/Baba相关脚本/生成Baba动画资源 | 从图集自动生成动画 |
-| Baba 配置生成 | Tools/Baba相关脚本/生成Baba拥有的实体配置 | 批量生成 70+ 实体配置 |
-| 清除存档 | 存档/清除存档 | 删除 PlayerSave 目录 |
-
-### 关卡编辑器详解 (`LevelEditorWindow`)
-
-- **左侧**：实体调色板（分类 + 搜索 + 画笔选择）
-- **中央**：网格编辑区（左键放置 / 中键吸取 / 右键擦除）
-- **右侧**：规则预览（实时扫描当前网格的文字链规则）
-- **顶部**：工具栏（关卡加载/保存/地图尺寸调整）
-
-### 美术资产导入器详解 (`AssetImporterWindow`)
-
-**命名规范**：
-- `{Name}.png` — 单帧精灵
-- `{Name}_{N}.png` — idle 帧动画
-- `{Name}_{dir}_{N}.png` — 方向帧动画
-
-**导入流程**：扫描外部 PNG → 选择类型 → 复制到项目 → 配置精灵设置 → 创建动画/控制器 → 生成 EntityRoleConfig
-
-## 设计模式与原则
-
-| 模式 | 说明 |
-|------|------|
-| **管理器模式** | 双层架构：`ManagerBaseCore<T>`（纯逻辑）+ `ManagerBase<T>`（MonoBehaviour） |
-| **特性/组件模式** | 实体通过动态挂载 Feature 获得行为，规则变更时动态增删 Feature |
-| **数据驱动** | 所有配置通过 SO + Addressable 管理，运行时通过 DataDict 查询 |
-| **事件驱动** | Enum 高性能事件 + 字符串通用事件 + C# 原生 event 三套并存 |
-| **快照撤回** | 每次操作前拍摄完整状态快照，撤回时重建场景 |
-| **服务定位器** | `ServiceLocator` 静态类，支持接口注册、MonoBehaviour 自动清理 |
-| **规则引擎** | 扫描 → 解析 → Diff → 应用 四阶段流水线，增量更新避免全量重建 |
-| **ID 分段策略** | EntityRoleConfig 的 ID 按 prefix 分段（prefix * 100000），便于分类创建和查询 |
-| **标签系统** | `TagManger` 键值对标签，用于实体分类、规则属性追踪、存档数据组织 |
-| **SO + Addressable 统一管理** | 所有配置数据通过 FeatureSO 包装，Addressable 按 Tag 分组加载 |
