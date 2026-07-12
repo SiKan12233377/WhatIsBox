@@ -7,9 +7,22 @@
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
 
-
+# IDE / 编辑器
 .vs/
 .gradle/
 .idea/
 .vscode/
+
+# 玩家存档
 /PlayerSave
+
+# Unity 自动生成的 csproj / sln（IDE 打开时自动重建）
+/*.csproj
+/*.sln
+
+# Addressables 构建产物（本地生成，不应提交）
+/ServerData/
+/Assets/AddressableAssetsData/Windows/
+
+# Odin Inspector Demo（非项目代码）
+/Assets/Plugins/Sirenix/Demos/
