@@ -475,9 +475,8 @@ Assets/
 - `LoadLevel()` — 带过场动画加载（CircleWipe Shader，SmoothStep 缓入缓出）
 - `LoadLevelImmediate()` — 实际加载逻辑
 - `CreateEntity()` — 创建实体
-- `DestroyEntity()` — 销毁实体 + 特效 + HAS 规则处理
+- `DestroyEntity()` — 销毁实体 + 特效 
 - `TriggerWin()` — 触发胜利
-- `ApplyHasRules()` — HAS 规则生成补语实体
 
 ### 存档系统
 
@@ -519,7 +518,7 @@ LevelConfig
 ├── LevelName: 关卡名
 ├── MapWidth / MapHeight: 地图尺寸
 ├── PrerequisiteLevelIds: 前置关卡 ID 列表
-└── CellConfigs: List<MapCellConfig>  (内嵌，非独立 SO)
+└── CellConfigs: List<MapCellConfig>
     └── MapCellConfig
         ├── PosX / PosY: 格子坐标
         └── EntityConfigIds: List<int> (该格子的实体配置 ID 列表)
