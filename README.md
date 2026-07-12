@@ -4,6 +4,7 @@
 
 ## 目录
 
+- [编辑器工具](#编辑器工具)
 - [项目概述](#项目概述)
 - [环境与依赖](#环境与依赖)
 - [项目结构](#项目结构)
@@ -22,6 +23,19 @@
 - [配置数据体系](#配置数据体系)
 - [编辑器工具](#编辑器工具)
 - [设计模式与原则](#设计模式与原则)
+
+---
+
+## 编辑器工具
+
+> 本项目配备了完整的编辑器工具链，以下文档包含各编辑器的详细使用说明与演示：
+
+| 编辑器 | 说明 | 文档链接 |
+|--------|------|----------|
+| 美术资产导入 | 外部 PNG 批量导入，自动创建动画/控制器/配置 | [快速上手](https://my.feishu.cn/wiki/WoJZwEpTximW6VkBdTQcuskon7b?from=from_copylink) |
+| 物品编辑器 | Odin 树形编辑所有 EntityRoleConfig，按分类浏览与创建 | [快速上手](https://my.feishu.cn/wiki/HW6mwSjPmiynBnkiWpIcGuYWn3b?from=from_copylink) |
+| 关卡编辑器 | 可视化网格编辑，实体放置/擦除，规则实时预览 | [使用文档](https://my.feishu.cn/wiki/Si9Vw61gOi1lkRkgoNBczdX0nfg?from=from_copylink) |
+| 关卡映射工具 | LEVEL 特性映射 + 关卡前置条件配置 | [使用文档](https://my.feishu.cn/wiki/RRevwiwS9ieEijkqIaFcuvsJnsg?from=from_copylink) |
 
 ---
 
@@ -558,15 +572,6 @@ EntityRoleConfig
 | Baba 动画生成 | Tools/Baba相关脚本/生成Baba动画资源 | 从图集自动生成动画 |
 | Baba 配置生成 | Tools/Baba相关脚本/生成Baba拥有的实体配置 | 批量生成 70+ 实体配置 |
 | 清除存档 | 存档/清除存档 | 删除 PlayerSave 目录 |
-
-### 编辑器详细文档
-
-以下飞书文档提供了编辑器的详细使用说明：
-
-1. [物品编辑器使用文档](https://my.feishu.cn/wiki/WoJZwEpTximW6VkBdTQcuskon7b?from=from_copylink)
-2. [关卡编辑器使用文档](https://my.feishu.cn/wiki/HW6mwSjPmiynBnkiWpIcGuYWn3b?from=from_copylink)
-3. [实体关卡映射编辑器使用文档](https://my.feishu.cn/wiki/Si9Vw61gOi1lkRkgoNBczdX0nfg?from=from_copylink)
-4. [美术资产导入器使用文档](https://my.feishu.cn/wiki/RRevwiwS9ieEijkqIaFcuvsJnsg?from=from_copylink)
 
 ### 关卡编辑器详解 (`LevelEditorWindow`)
 
