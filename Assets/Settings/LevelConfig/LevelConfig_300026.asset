@@ -1,0 +1,175 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 389d2734b59a45f4b82b8b1f48accf65, type: 3}
+  m_Name: LevelConfig_300026
+  m_EditorClassIdentifier: 
+  Info:
+    rid: 6878671883593056262
+  references:
+    version: 2
+    RefIds:
+    - rid: 6878671883593056262
+      type: {class: LevelConfig, ns: , asm: Assembly-CSharp}
+      data:
+        modSaveName: 
+        Icon: {fileID: 0}
+        LevelName: "level - 15 \u4E07\u7269\u7686\u8A00"
+        LoreInfo: "\u5148\u8BA9KEKE\u5236\u9020\u77F3\u5934\u586B\u5E73\u6CB3\u6D41\uFF0C\u518D\u8BA9\u81EA\u5DF1\u5316\u8EAB\u4E3A\u6587\u5B57\u4EB2\u624B\u62FC\u51FA\u80DC\u5229\uFF01"
+        ID: 300026
+        MapWidth: 13
+        MapHeight: 9
+        PrerequisiteLevelIds: f9930400
+        CellConfigs:
+        - ID: 0
+          PosX: 0
+          PosY: 8
+          EntityConfigIds: 470d0300
+        - ID: 1
+          PosX: 1
+          PosY: 8
+          EntityConfigIds: e2930400
+        - ID: 2
+          PosX: 2
+          PosY: 8
+          EntityConfigIds: 891a0600
+        - ID: 3
+          PosX: 3
+          PosY: 8
+          EntityConfigIds: 440d0300
+        - ID: 4
+          PosX: 4
+          PosY: 8
+          EntityConfigIds: e2930400
+        - ID: 5
+          PosX: 5
+          PosY: 8
+          EntityConfigIds: 851a0600
+        - ID: 6
+          PosX: 6
+          PosY: 8
+          EntityConfigIds: a7860100
+        - ID: 7
+          PosX: 7
+          PosY: 8
+          EntityConfigIds: a7860100
+        - ID: 8
+          PosX: 8
+          PosY: 8
+          EntityConfigIds: a7860100
+        - ID: 9
+          PosX: 9
+          PosY: 8
+          EntityConfigIds: a7860100
+        - ID: 10
+          PosX: 10
+          PosY: 8
+          EntityConfigIds: a7860100
+        - ID: 11
+          PosX: 11
+          PosY: 8
+          EntityConfigIds: a7860100
+        - ID: 12
+          PosX: 12
+          PosY: 8
+          EntityConfigIds: a7860100
+        - ID: 13
+          PosX: 0
+          PosY: 0
+          EntityConfigIds: 420d0300
+        - ID: 14
+          PosX: 1
+          PosY: 0
+          EntityConfigIds: e2930400
+        - ID: 15
+          PosX: 2
+          PosY: 0
+          EntityConfigIds: 821a0600
+        - ID: 16
+          PosX: 10
+          PosY: 0
+          EntityConfigIds: 460d0300
+        - ID: 17
+          PosX: 11
+          PosY: 0
+          EntityConfigIds: e2930400
+        - ID: 18
+          PosX: 12
+          PosY: 0
+          EntityConfigIds: 841a0600
+        - ID: 19
+          PosX: 6
+          PosY: 1
+          EntityConfigIds: a8860100
+        - ID: 20
+          PosX: 6
+          PosY: 2
+          EntityConfigIds: a8860100
+        - ID: 21
+          PosX: 6
+          PosY: 3
+          EntityConfigIds: a8860100
+        - ID: 22
+          PosX: 6
+          PosY: 4
+          EntityConfigIds: a8860100
+        - ID: 23
+          PosX: 6
+          PosY: 5
+          EntityConfigIds: a8860100
+        - ID: 24
+          PosX: 6
+          PosY: 6
+          EntityConfigIds: a8860100
+        - ID: 25
+          PosX: 6
+          PosY: 7
+          EntityConfigIds: a8860100
+        - ID: 26
+          PosX: 1
+          PosY: 5
+          EntityConfigIds: a3860100
+        - ID: 27
+          PosX: 3
+          PosY: 5
+          EntityConfigIds: a4860100
+        - ID: 28
+          PosX: 1
+          PosY: 2
+          EntityConfigIds: 430d0300
+        - ID: 29
+          PosX: 2
+          PosY: 2
+          EntityConfigIds: ec930400
+        - ID: 30
+          PosX: 3
+          PosY: 3
+          EntityConfigIds: 440d0300
+        - ID: 31
+          PosX: 7
+          PosY: 7
+          EntityConfigIds: 420d0300
+        - ID: 32
+          PosX: 8
+          PosY: 7
+          EntityConfigIds: e2930400
+        - ID: 33
+          PosX: 9
+          PosY: 6
+          EntityConfigIds: 9a1a0600
+        - ID: 34
+          PosX: 10
+          PosY: 3
+          EntityConfigIds: e2930400
+        - ID: 35
+          PosX: 11
+          PosY: 3
+          EntityConfigIds: 831a0600

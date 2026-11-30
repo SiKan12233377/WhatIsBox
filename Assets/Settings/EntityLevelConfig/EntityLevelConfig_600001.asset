@@ -24,6 +24,16 @@ MonoBehaviour:
         Mappings:
         - EntityNoun: BABA
           TargetLevelId: 300014
+        - EntityNoun: CROWN
+          TargetLevelId: 300026
+        - EntityNoun: GHOST
+          TargetLevelId: 300024
+        - EntityNoun: GRASS
+          TargetLevelId: 300025
+        - EntityNoun: KEY
+          TargetLevelId: 300022
+        - EntityNoun: LAVA
+          TargetLevelId: 300021
         - EntityNoun: level_1
           TargetLevelId: 300004
         - EntityNoun: level_2
@@ -44,6 +54,10 @@ MonoBehaviour:
           TargetLevelId: 300016
         - EntityNoun: MENU
           TargetLevelId: 300011
+        - EntityNoun: MOON
+          TargetLevelId: 300020
+        - EntityNoun: RING
+          TargetLevelId: 300023
         - EntityNoun: ROCK
           TargetLevelId: 300003
         - EntityNoun: STAR

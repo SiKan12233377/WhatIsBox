@@ -35,6 +35,24 @@ MonoBehaviour:
     m_SerializedLabels:
     - LevelConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0b46204ca3974094ab5e7764853bdac2
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300020.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1c6c963bf21834e46b972440911542da
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300025.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2540ffb309f2320438f16ae4b5b79d4b
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300021.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 52d60d277b650624bbae897569b36669
     m_Address: Assets/Settings/LevelConfig/LevelConfig_300015.asset
     m_ReadOnly: 0
@@ -47,8 +65,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - LevelConfig
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 597ecb0e8f069f0499f074ec38d72bc7
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300023.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5f51e041a6abf0546971f088f560055b
     m_Address: Assets/Settings/LevelConfig/LevelConfig_300006.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 755bc477e96e0a645847a7cc08cbfabd
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300026.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - LevelConfig
@@ -73,6 +103,18 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9e71ead7cb3303547a71369592495142
     m_Address: Assets/Settings/LevelConfig/LevelConfig_300001.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a6b303e9d9fcb6246a0e5ce86e989a86
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300022.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - LevelConfig
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a87e26ba1c696794e9b20bc545a05ed0
+    m_Address: Assets/Settings/LevelConfig/LevelConfig_300024.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - LevelConfig

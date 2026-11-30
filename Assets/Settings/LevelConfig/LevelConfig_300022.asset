@@ -1,0 +1,227 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 389d2734b59a45f4b82b8b1f48accf65, type: 3}
+  m_Name: LevelConfig_300022
+  m_EditorClassIdentifier: 
+  Info:
+    rid: 6878671883593056258
+  references:
+    version: 2
+    RefIds:
+    - rid: 6878671883593056258
+      type: {class: LevelConfig, ns: , asm: Assembly-CSharp}
+      data:
+        modSaveName: 
+        Icon: {fileID: 0}
+        LevelName: "level - 11 \u7275\u5F15\u89E3\u9501"
+        LoreInfo: "\u5229\u7528PULL\u5C06\u56F0\u5728\u6B7B\u80E1\u540C\u91CC\u7684\u94A5\u5319\u62C9\u51FA\uFF0C\u518D\u6539\u4E3APUSH\u5F00\u542F\u5927\u95E8"
+        ID: 300022
+        MapWidth: 11
+        MapHeight: 9
+        PrerequisiteLevelIds: f5930400
+        CellConfigs:
+        - ID: 0
+          PosX: 0
+          PosY: 8
+          EntityConfigIds: 460d0300
+        - ID: 1
+          PosX: 1
+          PosY: 8
+          EntityConfigIds: e2930400
+        - ID: 2
+          PosX: 2
+          PosY: 8
+          EntityConfigIds: 841a0600
+        - ID: 3
+          PosX: 4
+          PosY: 8
+          EntityConfigIds: 4e0d0300
+        - ID: 4
+          PosX: 5
+          PosY: 8
+          EntityConfigIds: e2930400
+        - ID: 5
+          PosX: 6
+          PosY: 8
+          EntityConfigIds: 8b1a0600
+        - ID: 6
+          PosX: 8
+          PosY: 8
+          EntityConfigIds: 4d0d0300
+        - ID: 7
+          PosX: 9
+          PosY: 8
+          EntityConfigIds: e2930400
+        - ID: 8
+          PosX: 10
+          PosY: 8
+          EntityConfigIds: 8a1a0600
+        - ID: 9
+          PosX: 0
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 10
+          PosX: 1
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 11
+          PosX: 2
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 12
+          PosX: 3
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 13
+          PosX: 4
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 14
+          PosX: 5
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 15
+          PosX: 6
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 16
+          PosX: 7
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 17
+          PosX: 8
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 18
+          PosX: 9
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 19
+          PosX: 10
+          PosY: 7
+          EntityConfigIds: a7860100
+        - ID: 20
+          PosX: 0
+          PosY: 0
+          EntityConfigIds: 4e0d0300
+        - ID: 21
+          PosX: 1
+          PosY: 0
+          EntityConfigIds: e2930400
+        - ID: 22
+          PosX: 2
+          PosY: 0
+          EntityConfigIds: 841a0600
+        - ID: 23
+          PosX: 8
+          PosY: 0
+          EntityConfigIds: 450d0300
+        - ID: 24
+          PosX: 9
+          PosY: 0
+          EntityConfigIds: e2930400
+        - ID: 25
+          PosX: 10
+          PosY: 0
+          EntityConfigIds: 831a0600
+        - ID: 26
+          PosX: 7
+          PosY: 1
+          EntityConfigIds: a7860100
+        - ID: 27
+          PosX: 7
+          PosY: 2
+          EntityConfigIds: a7860100
+        - ID: 28
+          PosX: 7
+          PosY: 3
+          EntityConfigIds: a7860100
+        - ID: 29
+          PosX: 7
+          PosY: 4
+          EntityConfigIds: af860100
+        - ID: 30
+          PosX: 7
+          PosY: 5
+          EntityConfigIds: a7860100
+        - ID: 31
+          PosX: 7
+          PosY: 6
+          EntityConfigIds: a7860100
+        - ID: 32
+          PosX: 9
+          PosY: 4
+          EntityConfigIds: a6860100
+        - ID: 33
+          PosX: 0
+          PosY: 3
+          EntityConfigIds: a7860100
+        - ID: 34
+          PosX: 1
+          PosY: 3
+          EntityConfigIds: a7860100
+        - ID: 35
+          PosX: 2
+          PosY: 3
+          EntityConfigIds: a7860100
+        - ID: 36
+          PosX: 0
+          PosY: 4
+          EntityConfigIds: a7860100
+        - ID: 37
+          PosX: 0
+          PosY: 5
+          EntityConfigIds: a7860100
+        - ID: 38
+          PosX: 1
+          PosY: 5
+          EntityConfigIds: a7860100
+        - ID: 39
+          PosX: 2
+          PosY: 5
+          EntityConfigIds: a7860100
+        - ID: 40
+          PosX: 1
+          PosY: 4
+          EntityConfigIds: ae860100
+        - ID: 41
+          PosX: 4
+          PosY: 4
+          EntityConfigIds: a3860100
+        - ID: 42
+          PosX: 3
+          PosY: 6
+          EntityConfigIds: 420d0300
+        - ID: 43
+          PosX: 4
+          PosY: 6
+          EntityConfigIds: e2930400
+        - ID: 44
+          PosX: 5
+          PosY: 6
+          EntityConfigIds: 821a0600
+        - ID: 45
+          PosX: 3
+          PosY: 2
+          EntityConfigIds: 4d0d0300
+        - ID: 46
+          PosX: 4
+          PosY: 2
+          EntityConfigIds: e2930400
+        - ID: 47
+          PosX: 5
+          PosY: 2
+          EntityConfigIds: 911a0600
+        - ID: 48
+          PosX: 5
+          PosY: 1
+          EntityConfigIds: 851a0600

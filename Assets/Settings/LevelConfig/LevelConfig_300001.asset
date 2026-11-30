@@ -133,3 +133,7 @@ MonoBehaviour:
           PosX: 11
           PosY: 7
           EntityConfigIds: a31a0600
+        - ID: 26
+          PosX: 8
+          PosY: 4
+          EntityConfigIds: b7860100
