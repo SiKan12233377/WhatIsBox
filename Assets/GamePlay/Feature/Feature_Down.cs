@@ -2,17 +2,17 @@ using UnityEngine;
 
 /// <summary>
 /// 朝下特性：拥有此特性的实体强制面朝下方
-/// 规则 "X IS DOWN" 会让X类型的实体获得此特性
-/// 影响MOVE/SHIFT等自动移动的方向
+/// 影响FACING条件判定以及MOVE/SHIFT的移动方向
 /// </summary>
 public class Feature_Down : EntityRulePropertyFeature
 {
-    #region 初始化
     public override string GetDisplayName() => "DOWN: 强制朝下移动";
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);
         SelfEntity.SelfTagManger.TagSet("Down", "1");
+        SelfEntity.SetFacingDirection(MoveDirection.Down);
+        SelfEntity.SelfVisual?.PlayDirectionAnimation(MoveDirection.Down);
         var moveFeature = SelfEntity.GetFeature<Feature_Move>();
         if (moveFeature != null) moveFeature.SetDirection(MoveDirection.Down);
         var shiftFeature = SelfEntity.GetFeature<Feature_Shift>();
@@ -25,5 +25,4 @@ public class Feature_Down : EntityRulePropertyFeature
             SelfEntity.SelfTagManger.TagRemove("Down");
         base.DeInitialize();
     }
-    #endregion
 }

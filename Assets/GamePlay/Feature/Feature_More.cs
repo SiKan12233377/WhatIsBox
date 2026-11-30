@@ -1,13 +1,13 @@
 using UnityEngine;
 
 /// <summary>
-/// 复制特性：拥有此特性的实体被推动时，在原位置生成一个自身的副本
+/// 蔓延复制特性：每回合向四周可通行的相邻格子复制自身
 /// 规则 "X IS MORE" 会让X类型的实体获得此特性
 /// </summary>
 public class Feature_More : EntityRulePropertyFeature
 {
     #region 初始化
-    public override string GetDisplayName() => "MORE: 被推动时复制自身";
+    public override string GetDisplayName() => "MORE: 每回合向四周扩散复制自身";
     public override void Initialize(EmptyEntityBase SelfThing)
     {
         base.Initialize(SelfThing);

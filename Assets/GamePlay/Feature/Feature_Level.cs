@@ -26,6 +26,10 @@ public class Feature_Level : EntityRulePropertyFeature
         if (SelfEntity != null)
         {
             SelfEntity.SelfTagManger.TagRemove("Level");
+            if (SelfEntity.SelfVisual != null)
+            {
+                SelfEntity.SelfVisual.RestoreColor(SelfEntity);
+            }
         }
         base.DeInitialize();
     }
