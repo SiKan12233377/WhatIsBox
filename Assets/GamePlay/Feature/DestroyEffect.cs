@@ -55,6 +55,11 @@ public class DestroyEffect : MonoBehaviour
     #region 粒子系统配置
     private void ConfigureParticleSystem()
     {
+        if (ShaderCache.Instance == null || ShaderCache.GetParticlesShader() == null)
+        {
+            Destroy(gameObject);
+            return;
+        }
         EnsureCircleTexture();
 
         ps = gameObject.AddComponent<ParticleSystem>();

@@ -74,12 +74,13 @@ public class EntityVisual : MonoBehaviour
     /// </summary>
     public void ShowSprite(Sprite sprite, float cellSize, Color color)
     {
+        baseColor = color;
         if (spriteRenderer != null)
         {
             spriteRenderer.sprite = sprite;
-            spriteRenderer.color = color;
             spriteRenderer.enabled = true;
         }
+        ApplyCurrentColor();
         if (textMesh != null)
         {
             textMesh.gameObject.SetActive(false);
@@ -91,10 +92,11 @@ public class EntityVisual : MonoBehaviour
     /// </summary>
     private void ScaleSpriteRendererToCell(float cellSize, Color color)
     {
+        baseColor = color;
         if (spriteRenderer == null) return;
 
-        spriteRenderer.color = color;
         spriteRenderer.enabled = true;
+        ApplyCurrentColor();
 
         if (textMesh != null)
         {
@@ -108,14 +110,15 @@ public class EntityVisual : MonoBehaviour
     /// </summary>
     public void ShowText(string content, float cellSize, Color color)
     {
+        baseColor = color;
         if (textMesh != null)
         {
             textMesh.fontSize = textRenderFontSize;
             textMesh.text = content;
-            textMesh.color = color;
             textMesh.characterSize = 1;
             textMesh.anchor = TextAnchor.MiddleCenter;
             textMesh.gameObject.SetActive(true);
+            ApplyCurrentColor();
 
             // 文字需要缩放适配格子，因为TextMesh不像Sprite天然对齐像素
             Renderer textRenderer = textMesh.GetComponent<Renderer>();
@@ -179,19 +182,87 @@ public class EntityVisual : MonoBehaviour
     }
     #endregion
 
-    #region 颜色控制
-    /// <summary>LEVEL实体未解锁时的颜色</summary>
-    public static readonly Color LEVEL_LOCKED_COLOR =  new Color(1,0.5f,0);
-    /// <summary>LEVEL实体已解锁时的颜色</summary>
-    public static readonly Color LEVEL_UNLOCKED_COLOR =new Color(0,1,1);
+    #region 颜色与视觉状态控制
+    /// <summary>LEVEL实体未解锁时的颜色（橙红）</summary>
+    public static readonly Color LEVEL_LOCKED_COLOR = new Color(1f, 0.42f, 0.25f, 1f);
+    /// <summary>LEVEL实体已解锁但未通关时的颜色（青蓝）</summary>
+    public static readonly Color LEVEL_UNLOCKED_COLOR = new Color(0.25f, 0.92f, 1f, 1f);
+    /// <summary>LEVEL实体已通关时的颜色（翠绿金）</summary>
+    public static readonly Color LEVEL_COMPLETED_COLOR = new Color(0.38f, 1f, 0.55f, 1f);
+
+    /// <summary>基础颜色（不含亮度缩放）</summary>
+    private Color baseColor = Color.white;
+    /// <summary>亮度倍率（用于活跃规则文字块高亮 / 非活跃文字块变暗）</summary>
+    private float brightnessMultiplier = 1f;
+    /// <summary>是否处于FLOAT悬浮上下浮动状态</summary>
+    private bool isFloating;
+    private float floatPhaseOffset;
+    private Vector3 spriteInitialLocalPos;
+    private bool spriteInitialPosRecorded;
+
+    private void Update()
+    {
+        if (!isFloating || spriteRenderer == null) return;
+        if (!spriteInitialPosRecorded)
+        {
+            spriteInitialLocalPos = spriteRenderer.transform.localPosition;
+            spriteInitialPosRecorded = true;
+        }
+        float bob = Mathf.Sin(Time.time * 4.2f + floatPhaseOffset) * 0.018f;
+        spriteRenderer.transform.localPosition = spriteInitialLocalPos + new Vector3(0f, bob, 0f);
+    }
 
     /// <summary>
-    /// 设置实体视觉颜色（精灵和文字统一设置）
+    /// 设置实体基础颜色（自动叠加当前亮度倍率）
     /// </summary>
     public void SetColor(Color color)
     {
-        if (spriteRenderer != null) spriteRenderer.color = color;
-        if (textMesh != null) textMesh.color = color;
+        baseColor = color;
+        ApplyCurrentColor();
+    }
+
+    /// <summary>
+    /// 设置亮度倍率（例如活跃规则=1.0，非活跃文字块=0.52）
+    /// </summary>
+    public void SetBrightness(float multiplier)
+    {
+        brightnessMultiplier = Mathf.Clamp(multiplier, 0.2f, 1.5f);
+        ApplyCurrentColor();
+    }
+
+    private void ApplyCurrentColor()
+    {
+        Color finalColor = new Color(
+            Mathf.Clamp01(baseColor.r * brightnessMultiplier),
+            Mathf.Clamp01(baseColor.g * brightnessMultiplier),
+            Mathf.Clamp01(baseColor.b * brightnessMultiplier),
+            baseColor.a
+        );
+        if (spriteRenderer != null) spriteRenderer.color = finalColor;
+        if (textMesh != null) textMesh.color = finalColor;
+    }
+
+    /// <summary>
+    /// 设置是否播放FLOAT悬浮上下轻晃动画
+    /// </summary>
+    public void SetFloating(bool floating)
+    {
+        if (isFloating == floating) return;
+        isFloating = floating;
+        floatPhaseOffset = (GetInstanceID() & 0xFF) * 0.1f;
+
+        if (spriteRenderer != null)
+        {
+            if (!spriteInitialPosRecorded)
+            {
+                spriteInitialLocalPos = spriteRenderer.transform.localPosition;
+                spriteInitialPosRecorded = true;
+            }
+            if (!isFloating)
+            {
+                spriteRenderer.transform.localPosition = spriteInitialLocalPos;
+            }
+        }
     }
 
     /// <summary>
@@ -204,11 +275,15 @@ public class EntityVisual : MonoBehaviour
 
     /// <summary>
     /// 应用LEVEL特性的视觉颜色反馈
-    /// 仅对非YOU实体生效：YOU实体是玩家操控对象，不应改变颜色
-    /// 未解锁→红色，已解锁→蓝色
+    /// 仅对非YOU实体生效：
+    /// - 未解锁 → 橙红
+    /// - 已解锁未通关 → 青蓝
+    /// - 已通关 → 翠绿（并附加柔和通关星光）
     /// </summary>
     public void ApplyLevelVisual(EmptyEntityBase entity)
     {
+        if (entity == null) return;
+
         if (entity.GetFeature<Feature_You>() != null)
         {
             RestoreColor(entity);
@@ -220,8 +295,22 @@ public class EntityVisual : MonoBehaviour
             RestoreColor(entity);
             return;
         }
-        bool unlocked = LevelManager.IsLevelUnlocked(targetId);
-        SetColor(unlocked ? LEVEL_UNLOCKED_COLOR : LEVEL_LOCKED_COLOR);
+
+        if (LevelManager.IsLevelCompleted(targetId))
+        {
+            SetColor(LEVEL_COMPLETED_COLOR);
+            if (entity.GetComponent<SparkleEffect>() == null && Application.isPlaying)
+            {
+                var sp = entity.gameObject.AddComponent<SparkleEffect>();
+                sp.particleColor = new Color(0.5f, 1f, 0.65f, 1f);
+                sp.emissionRate = 4f;
+            }
+        }
+        else
+        {
+            bool unlocked = LevelManager.IsLevelUnlocked(targetId);
+            SetColor(unlocked ? LEVEL_UNLOCKED_COLOR : LEVEL_LOCKED_COLOR);
+        }
     }
     #endregion
 

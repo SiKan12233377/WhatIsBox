@@ -15,6 +15,9 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     public MainManager_InGameCore core;
     public static MainManager_InGameCore.Data GameSetting => MainManager_InGameCore.Infos;
 
+    private int lastScreenWidth;
+    private int lastScreenHeight;
+
     protected override void Awake()
     {
         base.Awake();
@@ -23,7 +26,10 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         EventCenter.GlobalEventManager.AddListener(MapEventType.LevelWin, OnLevelWin);
         EventCenter.GlobalEventManager.AddListener(MapEventType.LevelStart, OnLevelStart);
         SfxManager.EnsureInstance(transform);
+        RuleVisualController.EnsureInstance(transform);
         CreateHintUI();
+        lastScreenWidth = Screen.width;
+        lastScreenHeight = Screen.height;
     }
     private void OnDestroy()
     {
@@ -55,6 +61,15 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
 
     private void Update()
     {
+        if (Screen.width != lastScreenWidth || Screen.height != lastScreenHeight)
+        {
+            lastScreenWidth = Screen.width;
+            lastScreenHeight = Screen.height;
+            if (GridManager.Instance != null && GridManager.Instance.MapWidth > 0 && Camera.main != null)
+            {
+                GridManager.Instance.FitCameraToMap(Camera.main);
+            }
+        }
         HandlePlayerInput();
     }
 

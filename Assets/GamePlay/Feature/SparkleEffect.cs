@@ -95,6 +95,7 @@ public class SparkleEffect : MonoBehaviour
     /// </summary>
     private void ConfigureParticleSystem()
     {
+        if (ShaderCache.Instance == null || ShaderCache.GetParticlesShader() == null) return;
         EnsureCircleTexture();
 
         var renderer = ps.GetComponent<ParticleSystemRenderer>();

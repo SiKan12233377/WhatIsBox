@@ -284,23 +284,72 @@ public class GridManager : ManagerBase<GridManager>
     }
     #endregion
 
-    #region 渲染层级
+    #region 渲染层级（解决同格图层遮挡问题）
     /// <summary>
     /// 刷新指定格子内所有实体的渲染层级
-    /// 列表中越靠后（后进入）的实体sortingOrder越高，渲染在最上层
-    /// 被推动/移动的实体总是最后放入列表，因此自然在最上层
+    /// 采用语义分层优先级 + 同层内按到达顺序排列：
+    /// - 00~09：地形/危险底层（WATER/LAVA/GRASS/SINK/HOT/SHIFT）
+    /// - 10~19：静态结构/关卡入口（WALL/DOOR/STOP/LEVEL）
+    /// - 20~29：可交互物体（PUSH/PULL/SWAP/OPEN/WIN/TELE/MORE）
+    /// - 30~39：文字块与WORD实体
+    /// - 40~49：玩家操控实体（YOU，永远处于最顶层不被遮挡）
     /// </summary>
-    private void RefreshCellSortingOrder(Vector2Int pos)
+    public void RefreshCellSortingOrder(Vector2Int pos)
     {
         if (!cellToEntities.TryGetValue(pos, out var list)) return;
+
         for (int i = 0; i < list.Count; i++)
         {
-            SetEntitySortingOrder(list[i], i);
+            var entity = list[i];
+            if (entity == null) continue;
+            int band = GetEntityLayerBand(entity);
+            int order = band * 10 + (i % 10);
+            SetEntitySortingOrder(entity, order);
         }
     }
 
     /// <summary>
-    /// 设置实体及其子对象中所有SpriteRenderer的sortingOrder
+    /// 刷新全图所有格子的渲染层级（规则变更后调用，确保刚获得YOU/PUSH等特性的实体立刻浮到顶层）
+    /// </summary>
+    public void RefreshAllSortingOrders()
+    {
+        foreach (var pos in cellToEntities.Keys)
+        {
+            RefreshCellSortingOrder(pos);
+        }
+    }
+
+    /// <summary>
+    /// 计算实体的语义渲染层段（0~4）
+    /// </summary>
+    private static int GetEntityLayerBand(EmptyEntityBase entity)
+    {
+        if (entity.GetFeature<Feature_You>() != null) return 4;
+        if (entity.GetFeature<TextBlockFeature>() != null || entity.GetFeature<Feature_Word>() != null) return 3;
+
+        if (entity.GetFeature<Feature_Win>() != null
+            || entity.GetFeature<Feature_Push>() != null
+            || entity.GetFeature<Feature_Pull>() != null
+            || entity.GetFeature<Feature_Swap>() != null
+            || entity.GetFeature<Feature_Open>() != null
+            || entity.GetFeature<Feature_Tele>() != null
+            || entity.GetFeature<Feature_More>() != null)
+            return 2;
+
+        if (entity.GetFeature<Feature_Sink>() != null
+            || entity.GetFeature<Feature_Hot>() != null
+            || entity.GetFeature<Feature_Shift>() != null)
+            return 0;
+
+        string noun = RuleApplier.GetEntityNoun(entity);
+        if (noun == "WATER" || noun == "LAVA" || noun == "GRASS" || noun == "TILE" || noun == "ALGAE" || noun == "BELT")
+            return 0;
+
+        return 1;
+    }
+
+    /// <summary>
+    /// 设置实体及其子对象中所有SpriteRenderer与TextMesh渲染器的sortingOrder
     /// </summary>
     private static void SetEntitySortingOrder(EmptyEntityBase entity, int order)
     {
@@ -308,6 +357,11 @@ public class GridManager : ManagerBase<GridManager>
         foreach (var sr in entity.GetComponentsInChildren<SpriteRenderer>())
         {
             sr.sortingOrder = order;
+        }
+        foreach (var tm in entity.GetComponentsInChildren<TextMesh>())
+        {
+            var r = tm.GetComponent<Renderer>();
+            if (r != null) r.sortingOrder = order;
         }
     }
     #endregion
