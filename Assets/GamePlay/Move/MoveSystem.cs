@@ -244,7 +244,8 @@ public class MoveSystem : ManagerBase<MoveSystem>
 
         // ===== 推推链计算 =====
         bool moverIsFloat = entity.GetFeature<Feature_Float>() != null;
-        var pushChain = CalculatePushChain(targetPos, direction, moverIsFloat);
+        bool moverIsOpen = entity.GetFeature<Feature_Open>() != null;
+        var pushChain = CalculatePushChain(targetPos, direction, moverIsFloat, moverIsOpen);
         if (pushChain == null) return false;
 
         if (IsRuleParticipant(entity)) textBlockMoved = true;
@@ -268,14 +269,15 @@ public class MoveSystem : ManagerBase<MoveSystem>
     }
 
     /// <summary>
-    /// 计算推推链
+    /// 计算推推链（支持OPEN实体进入SHUT+STOP的锁门格完成开锁互销）
     /// </summary>
-    private List<PushInfo> CalculatePushChain(Vector2Int startPos, MoveDirection direction, bool moverIsFloat)
+    private List<PushInfo> CalculatePushChain(Vector2Int startPos, MoveDirection direction, bool moverIsFloat, bool moverIsOpen)
     {
         var chain = new List<PushInfo>();
         var offset = direction.ToOffset();
         var checkPos = startPos;
         bool currentFloat = moverIsFloat;
+        bool incomingHasOpen = moverIsOpen;
 
         while (GridManager.Instance.IsValidPos(checkPos))
         {
@@ -283,6 +285,7 @@ public class MoveSystem : ManagerBase<MoveSystem>
             bool hasStopEntity = false;
             bool hasPushEntity = false;
             bool nextFloat = currentFloat;
+            bool nextHasOpen = false;
 
             foreach (var entity in entitiesAtPos)
             {
@@ -293,7 +296,14 @@ public class MoveSystem : ManagerBase<MoveSystem>
                     || entity.GetFeature<TextBlockFeature>() != null
                     || entity.GetFeature<Feature_Word>() != null;
                 bool isStop = entity.GetFeature<Feature_Stop>() != null;
+                bool isShut = entity.GetFeature<Feature_Shut>() != null;
                 bool entityIsFloat = entity.GetFeature<Feature_Float>() != null;
+
+                // OPEN实体可以进入同层的SHUT+STOP门格（进入后由CheckOpenShutInteraction互销开锁）
+                if (isStop && isShut && incomingHasOpen && currentFloat == entityIsFloat)
+                {
+                    isStop = false;
+                }
 
                 // 被CHILL冻结的实体不可被推动，视为阻挡
                 if (isPush && IsFrozenByChill(entity))
@@ -322,6 +332,7 @@ public class MoveSystem : ManagerBase<MoveSystem>
                 {
                     hasPushEntity = true;
                     nextFloat = entityIsFloat;
+                    if (entity.GetFeature<Feature_Open>() != null) nextHasOpen = true;
                     chain.Add(new PushInfo
                     {
                         Entity = entity,
@@ -335,6 +346,7 @@ public class MoveSystem : ManagerBase<MoveSystem>
             if (!hasPushEntity) break;
 
             currentFloat = nextFloat;
+            incomingHasOpen = nextHasOpen;
             checkPos += offset;
         }
 
