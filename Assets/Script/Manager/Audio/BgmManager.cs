@@ -13,8 +13,10 @@ public class BgmManager : ManagerBase<BgmManager>
     #endregion
 
     #region 运行时状态
+    private const string SAVE_KEY_BGM_VOLUME = "Audio_BgmVolume";
     private AudioSource audioSource;
     private int lastIndex = -1;
+    public float Volume => audioSource != null ? audioSource.volume : 0.5f;
     #endregion
 
     #region 初始化
@@ -23,9 +25,24 @@ public class BgmManager : ManagerBase<BgmManager>
         audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.loop = true;
         audioSource.playOnAwake = false;
-        audioSource.volume = 0.5f;
+        audioSource.volume = LoadSavedVolume();
 
         EventCenter.GlobalEventManager.AddListener(MapEventType.LevelStart, OnLevelStart);
+    }
+
+    private static float LoadSavedVolume()
+    {
+        try
+        {
+            string saved = SaveManager.GetGlobalSave(SAVE_KEY_BGM_VOLUME);
+            if (!string.IsNullOrEmpty(saved) && float.TryParse(saved, System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out float v))
+            {
+                return Mathf.Clamp01(v);
+            }
+        }
+        catch { }
+        return 0.5f;
     }
 
     private void OnDestroy()
@@ -86,11 +103,18 @@ public class BgmManager : ManagerBase<BgmManager>
     }
 
     /// <summary>
-    /// 设置BGM音量（0~1）
+    /// 设置BGM音量（0~1）并持久化到全局存档
     /// </summary>
     public void SetVolume(float volume)
     {
-        audioSource.volume = Mathf.Clamp01(volume);
+        float clamped = Mathf.Clamp01(volume);
+        if (audioSource != null) audioSource.volume = clamped;
+        try
+        {
+            SaveManager.SetGlobalSave(SAVE_KEY_BGM_VOLUME,
+                clamped.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
+        }
+        catch { }
     }
     #endregion
 }

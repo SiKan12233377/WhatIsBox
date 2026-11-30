@@ -22,6 +22,7 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         Camera.onPostRender += OnCameraPostRender;
         EventCenter.GlobalEventManager.AddListener(MapEventType.LevelWin, OnLevelWin);
         EventCenter.GlobalEventManager.AddListener(MapEventType.LevelStart, OnLevelStart);
+        SfxManager.EnsureInstance(transform);
         CreateHintUI();
     }
     private void OnDestroy()
