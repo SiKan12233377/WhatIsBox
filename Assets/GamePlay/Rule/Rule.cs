@@ -39,6 +39,8 @@ public struct Rule : IEquatable<Rule>
     #region 特殊名词常量
     /// <summary>特殊名词ALL，代表地图上所有非文字块实体</summary>
     public const string NOUN_ALL = "ALL";
+    /// <summary>特殊名词TEXT，代表地图上所有文字块实体</summary>
+    public const string NOUN_TEXT = "TEXT";
     #endregion
 
     #region 字段
@@ -113,10 +115,24 @@ public struct Rule : IEquatable<Rule>
     public static bool operator !=(Rule left, Rule right) => !left.Equals(right);
     #endregion
 
-    public override string ToString()
+    /// <summary>
+    /// 面向玩家显示的可读规则文本（如 BABA ON GRASS IS WIN / BABA HAS ROCK）
+    /// </summary>
+    public string ToDisplayString()
     {
         string neg = IsNegated ? "NOT " : "";
         string cond = !string.IsNullOrEmpty(ConditionOp) ? $" {ConditionOp} {ConditionNoun}" : "";
-        return $"{Subject}{cond} IS {neg}{Complement} ({Type})";
+        string pred = Type switch
+        {
+            RuleType.Has => "HAS",
+            RuleType.Make => "MAKE",
+            _ => "IS"
+        };
+        return $"{Subject}{cond} {pred} {neg}{Complement}";
+    }
+
+    public override string ToString()
+    {
+        return $"{ToDisplayString()} ({Type})";
     }
 }

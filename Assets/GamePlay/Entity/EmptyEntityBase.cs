@@ -38,6 +38,33 @@ public class EmptyEntityBase : MonoBehaviour
     [NonSerialized]
     public EntityVisual SelfVisual;
 
+    /// <summary>
+    /// 实体当前朝向（供FACING条件规则、MOVE/SHIFT自动移动和视觉动画使用）
+    /// </summary>
+    [NonSerialized]
+    public MoveDirection FacingDirection = MoveDirection.Right;
+
+    /// <summary>
+    /// 设置实体朝向，并同步记录到Tag中以便UndoManager快照自动保存与恢复
+    /// </summary>
+    public void SetFacingDirection(MoveDirection dir)
+    {
+        FacingDirection = dir;
+        SelfTagManger.TagSet("Facing", dir.ToString());
+    }
+
+    /// <summary>
+    /// 从Tag恢复实体朝向（用于UndoManager还原快照）
+    /// </summary>
+    public void SyncFacingFromTag()
+    {
+        string facingStr = SelfTagManger.TagGet("Facing");
+        if (!string.IsNullOrEmpty(facingStr) && Enum.TryParse(facingStr, out MoveDirection parsed))
+        {
+            FacingDirection = parsed;
+        }
+    }
+
     #endregion
 
 
@@ -179,9 +206,9 @@ public class EmptyEntityBase : MonoBehaviour
             var go = GameObject.Instantiate(roleConfig.EntityRoleParefab);
             BindParefab(go);
         }
-        else
+        else if (MainManager_InGameCore.Infos != null && MainManager_InGameCore.Infos.EntityDefaulthParefab != null)
         {
-            var go = GameObject.Instantiate(MainManager_InGameCore.Instance.Info.EntityDefaulthParefab);
+            var go = GameObject.Instantiate(MainManager_InGameCore.Infos.EntityDefaulthParefab);
             BindParefab(go);
         }
 
@@ -207,10 +234,15 @@ public class EmptyEntityBase : MonoBehaviour
     public virtual void OnDelEntityRole()
     {
         // Debug.Log($"尝试删除自己");
-        Destroy(this.gameObject);
-        SelfVisual = null;
-
         UnRegisterFeature_All();
+        SelfVisual = null;
+        if (this != null && this.gameObject != null)
+        {
+            if (Application.isPlaying)
+                Destroy(this.gameObject);
+            else
+                DestroyImmediate(this.gameObject);
+        }
     }
     public virtual void OnInitEnd() { }
     #endregion

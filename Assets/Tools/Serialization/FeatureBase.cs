@@ -83,7 +83,10 @@ public class Entity_FeatureBase : MonoBehaviour
             allFeatureDic[this.GetType()].Remove(this);
 
         UnityTimeEventManager.UnUpdateregister(this);
-        Destroy(this);
+        if (Application.isPlaying)
+            Destroy(this);
+        else
+            DestroyImmediate(this);
     }
     /// <summary>
     /// 此控制物体存档加载，重载时注意

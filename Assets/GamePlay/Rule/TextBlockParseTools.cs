@@ -90,11 +90,26 @@ public static class TextBlockParseTools
     /// </summary>
     public static void ParseTextChainToRules(List<TextBlockInfo> chain, HashSet<Rule> rules)
     {
-        if (chain.Count < 3) return;
+        ParseTextChainToRulesWithSpans(chain, rules, null);
+    }
+
+    /// <summary>
+    /// 将文字链解析为规则集合，并记录参与构成有效规则的文字块下标（用于视觉高亮）
+    /// </summary>
+    public static void ParseTextChainToRulesWithSpans(List<TextBlockInfo> chain, HashSet<Rule> rules, HashSet<int> matchedIndices)
+    {
+        if (chain == null || chain.Count < 3) return;
 
         for (int start = 0; start <= chain.Count - 3; start++)
         {
-            ParseFromPosition(chain, start, rules);
+            int consumed = ParseFromPosition(chain, start, rules);
+            if (consumed > 0 && matchedIndices != null)
+            {
+                for (int i = start; i < start + consumed && i < chain.Count; i++)
+                {
+                    matchedIndices.Add(i);
+                }
+            }
         }
     }
 
@@ -103,7 +118,7 @@ public static class TextBlockParseTools
     /// </summary>
     public static void ParseTextChainToRules(List<TextBlockInfo> chain, List<Rule> rules)
     {
-        if (chain.Count < 3) return;
+        if (chain == null || chain.Count < 3) return;
 
         var ruleSet = new HashSet<Rule>();
         for (int start = 0; start <= chain.Count - 3; start++)
@@ -128,6 +143,8 @@ public static class TextBlockParseTools
         // 阶段1：收集主语名词段（可能含AND并列和条件连接词）
         pos = CollectSubjectsWithConditions(chain, pos, subjects, ref conditionOp, ref conditionNoun);
         if (subjects.Count == 0) return 0;
+        // 如果存在条件连接词但后面没有跟有效条件名词，则无效
+        if (!string.IsNullOrEmpty(conditionOp) && string.IsNullOrEmpty(conditionNoun)) return 0;
 
         // 阶段2：查找谓语连接词(IS/HAS/MAKE)
         if (pos >= chain.Count) return 0;
@@ -143,17 +160,21 @@ public static class TextBlockParseTools
         if (complements.Count == 0) return 0;
 
         // 阶段4：笛卡尔展开生成规则
+        int addedCount = 0;
         foreach (var subject in subjects)
         {
             foreach (var comp in complements)
             {
                 var rule = BuildRule(subject, predicate, comp, conditionOp, conditionNoun);
                 if (rule != null)
+                {
                     rules.Add(rule.Value);
+                    addedCount++;
+                }
             }
         }
 
-        return pos - start;
+        return addedCount > 0 ? pos - start : 0;
     }
 
     /// <summary>
@@ -233,9 +254,14 @@ public static class TextBlockParseTools
             && chain[pos].TextType == TextType.Operator
             && chain[pos].TextValue == Op_AND)
         {
+            int savedPos = pos;
             pos++;
             var next = ParseSingleComplement(chain, ref pos);
-            if (next == null) break;
+            if (next == null)
+            {
+                pos = savedPos;
+                break;
+            }
             result.Add(next.Value);
         }
 
@@ -243,25 +269,34 @@ public static class TextBlockParseTools
     }
 
     /// <summary>
-    /// 解析单个补语（可能带NOT前缀）
-    /// 模式：[NOT] PROPERTY 或 [NOT] NOUN
+    /// 解析单个补语（可能带NOT前缀，支持多重NOT翻转）
+    /// 模式：[NOT]* PROPERTY 或 [NOT]* NOUN
     /// </summary>
     private static ComplementInfo? ParseSingleComplement(List<TextBlockInfo> chain, ref int pos)
     {
         if (pos >= chain.Count) return null;
 
+        int savedPos = pos;
         bool negated = false;
 
-        if (chain[pos].TextType == TextType.Operator && chain[pos].TextValue == Op_NOT)
+        while (pos < chain.Count && chain[pos].TextType == TextType.Operator && chain[pos].TextValue == Op_NOT)
         {
-            negated = true;
+            negated = !negated;
             pos++;
-            if (pos >= chain.Count) return null;
+        }
+
+        if (pos >= chain.Count)
+        {
+            pos = savedPos;
+            return null;
         }
 
         var block = chain[pos];
         if (block.TextType != TextType.Property && block.TextType != TextType.Noun)
+        {
+            pos = savedPos;
             return null;
+        }
 
         pos++;
         return new ComplementInfo
@@ -290,10 +325,14 @@ public static class TextBlockParseTools
         }
         else if (predicate == "HAS")
         {
+            // HAS只接受名词作为补语（如 BABA HAS ROCK）
+            if (comp.TextType != TextType.Noun) return null;
             type = RuleType.Has;
         }
         else if (predicate == "MAKE")
         {
+            // MAKE只接受名词作为补语（如 BABA MAKE ROCK）
+            if (comp.TextType != TextType.Noun) return null;
             type = RuleType.Make;
         }
         else
