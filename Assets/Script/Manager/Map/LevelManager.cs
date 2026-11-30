@@ -294,27 +294,35 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
     /// 销毁指定实体，播放爆散粒子特效和屏幕抖动
     /// 如果实体名词有HAS规则（如BABA HAS ROCK），销毁时在同位置生成补语实体
     /// </summary>
-    public void DestroyEntity(EmptyEntityBase entity)
+    /// <param name="entity">要销毁的实体</param>
+    /// <param name="triggerHas">是否触发HAS规则（变换规则销毁旧实体时不触发HAS）</param>
+    /// <param name="playEffect">是否播放粒子爆散与屏幕抖动特效</param>
+    public void DestroyEntity(EmptyEntityBase entity, bool triggerHas = true, bool playEffect = true)
     {
         if (entity == null) return;
 
-        // 播放销毁特效：从视觉子对象获取实际世界位置（实体根对象可能停留在原点）
-        Vector3 destroyPos = entity.SelfVisual != null ? entity.SelfVisual.transform.position : entity.transform.position;
-        Color? effectColor = entity.SelfRoleConfig?.DisplayColor;
-        DestroyEffect.Play(destroyPos, effectColor);
+        if (playEffect && Application.isPlaying)
+        {
+            // 播放销毁特效：从视觉子对象获取实际世界位置（实体根对象可能停留在原点）
+            Vector3 destroyPos = entity.SelfVisual != null ? entity.SelfVisual.transform.position : entity.transform.position;
+            Color? effectColor = entity.SelfRoleConfig?.DisplayColor;
+            DestroyEffect.Play(destroyPos, effectColor);
 
-        // 屏幕抖动
-        ScreenShake.Play();
+            // 屏幕抖动
+            ScreenShake.Play();
+        }
 
         // HAS规则：销毁前在同位置生成补语实体
-        RuleApplier.ApplyHasRulesOnDestroy(entity, this);
+        if (triggerHas)
+        {
+            RuleApplier.ApplyHasRulesOnDestroy(entity, this);
+        }
 
         EventCenter.GlobalEventManager.Dispatch(MapEventType.EntityDestroyed, entity);
 
         GridManager.Instance.RemoveEntity(entity);
         aliveEntities.Remove(entity);
         entity.OnDelEntityRole();
-        if (entity.gameObject != null) GameObject.Destroy(entity.gameObject);
     }
     #endregion
 
@@ -328,12 +336,15 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
         for (int i = aliveEntities.Count - 1; i >= 0; i--)
         {
             var entity = aliveEntities[i];
-            entity.OnDelEntityRole();
-            if (entity.gameObject != null) GameObject.Destroy(entity.gameObject);
+            if (entity != null)
+            {
+                entity.OnDelEntityRole();
+            }
         }
         aliveEntities.Clear();
         currentLevel = null;
-        RuleEngine.Instance.ClearAllRules();
+        if (RuleEngine.Instance != null)
+            RuleEngine.Instance.ClearAllRules();
     }
     #endregion
 

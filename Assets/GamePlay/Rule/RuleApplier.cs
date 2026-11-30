@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -5,21 +6,21 @@ using UnityEngine;
 /// <summary>
 /// 规则应用器，监听规则变更事件，将规则动态应用到实体
 /// 
-/// 核心逻辑：
-/// - 属性规则（NOUN IS PROPERTY）：为该名词类型的实体动态挂载/卸载对应Feature
-/// - 变换规则（NOUN IS NOUN）：将该名词类型的实体变换为目标名词类型
-/// 
-/// 实体的"名词类型"由EntityRoleConfig.Category决定
-/// 实体的"当前属性"由TagManger中的"RuleProperty"标签追踪
+/// 完整支持的规则类型：
+/// - 属性规则（NOUN IS PROPERTY / ALL IS PROPERTY / TEXT IS PROPERTY / NOT 否定覆盖）
+/// - 变换规则（NOUN IS NOUN / 自身锁定 X IS X / NOT 否定阻止变换 / 同时多目标变换）
+/// - 条件属性规则（NOUN [ON/NEAR/FACING/BESIDE/ABOVE/BELOW] NOUN IS [NOT] PROPERTY）
+/// - 条件变换规则（NOUN [ON/NEAR/FACING/BESIDE/ABOVE/BELOW] NOUN IS [NOT] NOUN）
+/// - 包含规则（NOUN HAS NOUN：销毁时生成目标）
+/// - 生成规则（NOUN MAKE NOUN：回合结束时在所在格生成目标）
 /// </summary>
 public class RuleApplier : ManagerBase<RuleApplier>
 {
     #region 属性名->Feature类型映射
     /// <summary>
     /// 属性名到Feature类型的映射，运行时从所有文字/属性实体的EntityRoleConfig中自动构建
-    /// 策划在EntityRoleConfig上设置FeatureTypeName即可，无需额外配置表
     /// </summary>
-    private Dictionary<string, System.Type> propertyFeatureMap = new Dictionary<string, System.Type>();
+    private Dictionary<string, Type> propertyFeatureMap = new Dictionary<string, Type>();
     #endregion
 
     #region 调试信息
@@ -40,6 +41,7 @@ public class RuleApplier : ManagerBase<RuleApplier>
     #region 初始化
     public override void Initizlizairon()
     {
+        RuleEngine.OnRuleChanged -= OnRuleChanged;
         RuleEngine.OnRuleChanged += OnRuleChanged;
         BuildPropertyFeatureMap();
     }
@@ -53,7 +55,6 @@ public class RuleApplier : ManagerBase<RuleApplier>
     #region 属性→Feature映射构建
     /// <summary>
     /// 从所有文字/属性类型的EntityRoleConfig中自动构建属性→Feature映射
-    /// 策划在EntityRoleConfig上设置FeatureTypeName字段即可
     /// </summary>
     public void BuildPropertyFeatureMap()
     {
@@ -69,9 +70,7 @@ public class RuleApplier : ManagerBase<RuleApplier>
             if (textInfo == null || textInfo.TextType != TextType.Property) continue;
 
             if (string.IsNullOrEmpty(config.FeatureTypeName) || config.FeatureTypeName == nameof(Feature_None))
-            {
                 continue;
-            }
 
             var featureType = FindFeatureType(config.FeatureTypeName);
             if (featureType == null)
@@ -81,21 +80,24 @@ public class RuleApplier : ManagerBase<RuleApplier>
             }
 
             propertyFeatureMap[textInfo.TextValue] = featureType;
-            Debug.Log($"[RuleApplier] 属性绑定: {textInfo.TextValue} → {config.FeatureTypeName}");
-        }
-
-        if (propertyFeatureMap.Count == 0)
-        {
-            Debug.LogWarning("[RuleApplier] 未找到任何属性绑定，请在文字/属性实体的EntityRoleConfig中设置FeatureTypeName");
         }
     }
 
     /// <summary>
-    /// 通过类名查找Feature类型（在所有已加载程序集中搜索）
+    /// 手动注册属性映射（供单元测试在无Addressables环境下使用）
     /// </summary>
-    private System.Type FindFeatureType(string typeName)
+    public void RegisterPropertyMapping(string propertyName, Type featureType)
     {
-        foreach (var assembly in System.AppDomain.CurrentDomain.GetAssemblies())
+        if (string.IsNullOrEmpty(propertyName) || featureType == null) return;
+        propertyFeatureMap[propertyName.ToUpperInvariant()] = featureType;
+    }
+
+    /// <summary>
+    /// 通过类名查找Feature类型
+    /// </summary>
+    private Type FindFeatureType(string typeName)
+    {
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
             try
             {
@@ -117,192 +119,336 @@ public class RuleApplier : ManagerBase<RuleApplier>
 
     #region 规则变更处理
     /// <summary>
-    /// 规则变更回调，处理新增和移除的规则
+    /// 规则变更回调：全量同步所有实体的有效属性（含NOT和条件规则），再批量处理变换规则
     /// </summary>
     private void OnRuleChanged(RuleChangeInfo changeInfo)
     {
-        // 先处理属性规则的增删
         foreach (var rule in changeInfo.RemovedRules)
         {
-            if (rule.Type == RuleType.Property)
-            {
-                ApplyRuleRemoved(rule);
-                Debug.Log($"[RuleApplier] 规则变更: -{rule}");
-            }
+            Debug.Log($"[RuleApplier] 规则变更: -{rule}");
         }
         foreach (var rule in changeInfo.AddedRules)
         {
-            if (rule.Type == RuleType.Property)
+            Debug.Log($"[RuleApplier] 规则变更: +{rule}");
+        }
+
+        // 1. 同步所有实体的属性（同时正确处理新增、移除、NOT否定、ALL、TEXT及条件属性）
+        SyncAllEntityProperties();
+
+        // 2. 批量应用变换规则（含条件变换、自身锁定 X IS X、NOT否定与多目标同时变换）
+        ApplyTransformRulesBatch();
+    }
+
+    /// <summary>
+    /// 移动或回合结束后调用：重新评估所有条件属性与条件变换规则
+    /// 即使没有文字块移动，实体位置/朝向变化也可能导致 ON/NEAR/FACING/BESIDE/ABOVE/BELOW 条件翻转
+    /// </summary>
+    public void EvaluateConditionalRules()
+    {
+        if (RuleEngine.Instance == null) return;
+        var conditionalRules = RuleEngine.Instance.GetConditionalRules();
+        if (conditionalRules.Count == 0) return;
+
+        bool hasConditionalTransform = false;
+        foreach (var rule in conditionalRules)
+        {
+            if (rule.Type == RuleType.ConditionalTransform)
             {
-                ApplyRuleAdded(rule);
-                Debug.Log($"[RuleApplier] 规则变更: +{rule}");
+                hasConditionalTransform = true;
+                break;
             }
         }
 
-        // 变换规则需要批量处理：同一名词可能有多个变换目标
-        ApplyTransformRulesBatch(changeInfo);
-    }
-    #endregion
+        SyncAllEntityProperties();
 
-    #region 规则应用
-    /// <summary>
-    /// 应用新增规则（仅属性规则，变换规则走批量处理）
-    /// </summary>
-    private void ApplyRuleAdded(Rule rule)
-    {
-        // 否定规则不直接应用到实体，而是通过HasProperty查询时排除
-        if (rule.IsNegated) return;
-
-        // 条件规则暂不直接应用，需要运行时条件检查
-        if (rule.Type == RuleType.ConditionalProperty || rule.Type == RuleType.ConditionalTransform)
-            return;
-
-        // HAS/MAKE规则暂不直接应用到实体，需要特殊处理
-        if (rule.Type == RuleType.Has || rule.Type == RuleType.Make)
-            return;
-
-        // 变换规则走批量处理，此处不处理
-        if (rule.Type == RuleType.Transform) return;
-
-        var entities = FindEntitiesByNoun(rule.Subject);
-        foreach (var entity in entities)
+        if (hasConditionalTransform)
         {
-            if (entity == null) continue;
-            ApplyRuleToEntity(entity, rule);
-        }
-    }
-
-    /// <summary>
-    /// 应用移除规则（仅属性规则，变换规则走批量处理）
-    /// </summary>
-    private void ApplyRuleRemoved(Rule rule)
-    {
-        if (rule.IsNegated) return;
-        if (rule.Type == RuleType.ConditionalProperty || rule.Type == RuleType.ConditionalTransform)
-            return;
-        if (rule.Type == RuleType.Has || rule.Type == RuleType.Make)
-            return;
-        if (rule.Type == RuleType.Transform) return;
-
-        var entities = FindEntitiesByNoun(rule.Subject);
-        foreach (var entity in entities)
-        {
-            if (entity == null) continue;
-            RemoveRuleFromEntity(entity, rule);
-        }
-    }
-
-    /// <summary>
-    /// 将规则应用到单个实体
-    /// </summary>
-    private void ApplyRuleToEntity(EmptyEntityBase entity, Rule rule)
-    {
-        if (rule.Type == RuleType.Property)
-        {
-            ApplyPropertyRule(entity, rule.Complement);
-        }
-    }
-
-    /// <summary>
-    /// 从单个实体移除规则
-    /// </summary>
-    private void RemoveRuleFromEntity(EmptyEntityBase entity, Rule rule)
-    {
-        if (rule.Type == RuleType.Property)
-        {
-            RemovePropertyRule(entity, rule.Complement);
+            ApplyTransformRulesBatch();
         }
     }
     #endregion
 
-    #region 属性规则应用/移除
+    #region 属性同步（含NOT与条件属性）
     /// <summary>
-    /// 应用属性规则：为实体挂载对应Feature
+    /// 同步地图上所有存活实体的规则属性
+    /// 计算公式：Effective = (UnconditionalPositives ∪ SatisfiedConditionalPositives) \ (UnconditionalNegatives ∪ SatisfiedConditionalNegatives)
     /// </summary>
-    private void ApplyPropertyRule(EmptyEntityBase entity, string property)
+    public void SyncAllEntityProperties()
     {
-        if (!propertyFeatureMap.TryGetValue(property, out var featureType)) return;
+        if (GridManager.Instance == null || RuleEngine.Instance == null) return;
 
-        var existing = entity.GetFeature(featureType) as Entity_FeatureBase;
-        if (existing != null) return;
+        var activeRules = RuleEngine.Instance.GetActiveRules();
+        var entities = new List<EmptyEntityBase>(GridManager.Instance.GetAllEntities());
 
-        var feature = entity.RegisterFeature(featureType);
-        if (feature != null)
+        foreach (var entity in entities)
         {
-            entity.SelfTagManger.TagSet($"RuleProp_{property}", "1");
+            if (entity == null) continue;
+            SyncEntityProperties(entity, activeRules);
         }
     }
 
     /// <summary>
-    /// 移除属性规则：从实体卸载对应Feature
-    /// 需要检查是否还有其他规则赋予同一属性
+    /// 同步单个实体的所有规则属性
     /// </summary>
-    private void RemovePropertyRule(EmptyEntityBase entity, string property)
+    private void SyncEntityProperties(EmptyEntityBase entity, HashSet<Rule> activeRules)
     {
-        if (!propertyFeatureMap.TryGetValue(property, out var featureType)) return;
+        string entityNoun = GetEntityRuleNoun(entity);
+        var positives = new HashSet<string>();
+        var negatives = new HashSet<string>();
 
-        string noun = GetEntityNoun(entity);
-        if (RuleEngine.Instance.HasProperty(noun, property)) return;
+        foreach (var rule in activeRules)
+        {
+            if (rule.Type == RuleType.Property)
+            {
+                if (!RuleEngine.SubjectMatchesNoun(rule.Subject, entityNoun)) continue;
+                if (rule.IsNegated)
+                    negatives.Add(rule.Complement);
+                else
+                    positives.Add(rule.Complement);
+            }
+            else if (rule.Type == RuleType.ConditionalProperty)
+            {
+                if (!RuleEngine.SubjectMatchesNoun(rule.Subject, entityNoun)) continue;
+                if (!EvaluateCondition(entity, rule.ConditionOp, rule.ConditionNoun)) continue;
 
-        entity.UnRegisterFeature(featureType);
-        entity.SelfTagManger.TagRemove($"RuleProp_{property}");
+                if (rule.IsNegated)
+                    negatives.Add(rule.Complement);
+                else
+                    positives.Add(rule.Complement);
+            }
+        }
+
+        positives.ExceptWith(negatives);
+
+        foreach (var kvp in propertyFeatureMap)
+        {
+            string propName = kvp.Key;
+            Type featureType = kvp.Value;
+            bool shouldHave = positives.Contains(propName);
+            bool currentlyHas = entity.GetFeature(featureType) != null;
+
+            if (shouldHave && !currentlyHas)
+            {
+                var feature = entity.RegisterFeature(featureType);
+                if (feature != null)
+                {
+                    entity.SelfTagManger.TagSet($"RuleProp_{propName}", "1");
+                }
+            }
+            else if (!shouldHave && currentlyHas)
+            {
+                entity.UnRegisterFeature(featureType);
+                entity.SelfTagManger.TagRemove($"RuleProp_{propName}");
+            }
+        }
+    }
+    #endregion
+
+    #region 条件规则求值
+    /// <summary>
+    /// 评估实体是否满足条件连接词（支持通过'+'连接的多名词AND条件，如 BABA ON GRASS AND ROCK）
+    /// 支持的条件：ON、NEAR、BESIDE、ABOVE、BELOW、FACING
+    /// </summary>
+    public static bool EvaluateCondition(EmptyEntityBase entity, string conditionOp, string conditionNoun)
+    {
+        if (entity == null || string.IsNullOrEmpty(conditionOp) || string.IsNullOrEmpty(conditionNoun))
+            return false;
+
+        var pos = GridManager.Instance.GetEntityPos(entity);
+        if (pos.x < 0) return false;
+
+        var requiredNouns = conditionNoun.Split('+');
+        foreach (var reqNoun in requiredNouns)
+        {
+            if (string.IsNullOrEmpty(reqNoun)) continue;
+            if (!EvaluateSingleCondition(entity, pos, conditionOp, reqNoun))
+                return false;
+        }
+        return true;
+    }
+
+    private static bool EvaluateSingleCondition(EmptyEntityBase entity, Vector2Int pos, string conditionOp, string targetNoun)
+    {
+        switch (conditionOp)
+        {
+            case "ON":
+                return HasNounAt(pos, targetNoun, entity);
+
+            case "NEAR":
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    for (int dy = -1; dy <= 1; dy++)
+                    {
+                        if (HasNounAt(new Vector2Int(pos.x + dx, pos.y + dy), targetNoun, entity))
+                            return true;
+                    }
+                }
+                return false;
+
+            case "BESIDE":
+                return HasNounAt(pos + Vector2Int.up, targetNoun, entity)
+                    || HasNounAt(pos + Vector2Int.down, targetNoun, entity)
+                    || HasNounAt(pos + Vector2Int.left, targetNoun, entity)
+                    || HasNounAt(pos + Vector2Int.right, targetNoun, entity);
+
+            case "ABOVE":
+                // 主语在条件名词上方 → 条件名词位于主语正下方 (y - 1)
+                return HasNounAt(pos + Vector2Int.down, targetNoun, entity);
+
+            case "BELOW":
+                // 主语在条件名词下方 → 条件名词位于主语正上方 (y + 1)
+                return HasNounAt(pos + Vector2Int.up, targetNoun, entity);
+
+            case "FACING":
+                return HasNounAt(pos + entity.FacingDirection.ToOffset(), targetNoun, entity);
+
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// 检查指定格子上是否存在指定名词的实体（排除自身）
+    /// </summary>
+    private static bool HasNounAt(Vector2Int checkPos, string targetNoun, EmptyEntityBase excludeSelf)
+    {
+        if (!GridManager.Instance.IsValidPos(checkPos)) return false;
+
+        var entities = GridManager.Instance.GetEntitiesAtPos(checkPos);
+        foreach (var other in entities)
+        {
+            if (other == null || other == excludeSelf) continue;
+            if (EntityMatchesNoun(other, targetNoun)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// 判断实体是否匹配指定规则名词（支持ALL和TEXT）
+    /// </summary>
+    public static bool EntityMatchesNoun(EmptyEntityBase entity, string noun)
+    {
+        if (entity == null || string.IsNullOrEmpty(noun)) return false;
+        bool isText = entity.GetFeature<TextBlockFeature>() != null;
+
+        if (noun == Rule.NOUN_TEXT) return isText;
+        if (noun == Rule.NOUN_ALL) return !isText;
+
+        string entityNoun = GetEntityNoun(entity);
+        return string.Equals(entityNoun, noun, StringComparison.OrdinalIgnoreCase);
     }
     #endregion
 
     #region 变换规则批量处理
     /// <summary>
-    /// 变换规则批量处理入口
-    /// 
-    /// 变换规则（NOUN IS NOUN）的特殊性：
-    /// - 同一名词可能同时有多条变换规则（如 FLAG IS WALL + FLAG IS BABA）
-    /// - 此时应在原位置同时生成WALL和BABA，然后销毁原始FLAG
-    /// - 因此不能逐条应用，需要批量收集所有变换目标后统一处理
-    /// 
-    /// 处理流程：
-    /// 1. 收集所有当前生效的变换规则，按名词分组
-    /// 2. 对每个有变换规则的名词，找到其所有实体
-    /// 3. 对每个实体：为每个变换目标在原位置新建实体，然后销毁原始实体
-    /// 4. 新建的实体需要应用当前生效的属性规则
+    /// 变换规则批量处理入口（同时支持无条件变换与条件变换）
+    /// 遵守以下语义：
+    /// 1. X IS X（或满足条件的 X [COND] Y IS X）锁定X自身，阻止任何其他变换
+    /// 2. X IS NOT Y 阻止 X 变换为 Y（包括来自 ALL IS Y 的变换）
+    /// 3. 同一实体有多个目标（如 ROCK IS FLAG + ROCK IS BABA）时，在原位置同时生成全部目标后销毁原实体
+    /// 4. 变换不触发 HAS 规则
     /// </summary>
-    private void ApplyTransformRulesBatch(RuleChangeInfo changeInfo)
+    private void ApplyTransformRulesBatch()
     {
-        var allRules = RuleEngine.Instance.GetActiveRules();
+        if (GridManager.Instance == null || RuleEngine.Instance == null) return;
 
-        // 收集所有当前生效的变换规则，按名词分组
-        var nounToTargets = new Dictionary<string, List<string>>();
-        foreach (var rule in allRules)
+        var allRules = RuleEngine.Instance.GetActiveRules();
+        bool hasAnyTransform = false;
+        foreach (var r in allRules)
         {
-            if (rule.Type != RuleType.Transform || rule.IsNegated) continue;
-            if (!nounToTargets.ContainsKey(rule.Subject))
-                nounToTargets[rule.Subject] = new List<string>();
-            nounToTargets[rule.Subject].Add(rule.Complement);
+            if ((r.Type == RuleType.Transform || r.Type == RuleType.ConditionalTransform) && !r.IsNegated)
+            {
+                hasAnyTransform = true;
+                break;
+            }
+        }
+        if (!hasAnyTransform) return;
+
+        // 收集所有待变换的实体及其目标列表（先快照收集，避免中途修改网格影响其他实体的条件判定）
+        var pendingTransforms = new List<(EmptyEntityBase entity, string originalNoun, List<string> targets)>();
+        var entities = new List<EmptyEntityBase>(GridManager.Instance.GetAllEntities());
+
+        foreach (var entity in entities)
+        {
+            if (entity == null) continue;
+            string entityNoun = GetEntityRuleNoun(entity);
+            var targets = ComputeEffectiveTransformTargets(entity, entityNoun, allRules);
+            if (targets.Count > 0)
+            {
+                pendingTransforms.Add((entity, entityNoun, targets));
+            }
         }
 
-        // 对每个有变换规则的名词，处理其所有实体
-        foreach (var kvp in nounToTargets)
-        {
-            string noun = kvp.Key;
-            var targets = kvp.Value;
+        if (pendingTransforms.Count == 0) return;
 
-            var entities = FindEntitiesByNoun(noun);
-            foreach (var entity in entities)
-            {
-                if (entity == null) continue;
-                ApplyTransformToEntity(entity, noun, targets);
-            }
+        bool textBlockChanged = false;
+        foreach (var item in pendingTransforms)
+        {
+            if (item.entity == null) continue;
+            if (item.entity.GetFeature<TextBlockFeature>() != null || item.entity.GetFeature<Feature_Word>() != null)
+                textBlockChanged = true;
+
+            ApplyTransformToEntity(item.entity, item.originalNoun, item.targets);
+        }
+
+        // 如果文字块或WORD实体因变换发生改变，重新扫描规则
+        if (textBlockChanged)
+        {
+            RuleEngine.Instance.RescanRules();
         }
     }
 
     /// <summary>
+    /// 计算单个实体的有效变换目标列表（考虑自身锁定、NOT否定与条件变换）
+    /// </summary>
+    private List<string> ComputeEffectiveTransformTargets(EmptyEntityBase entity, string entityNoun, HashSet<Rule> allRules)
+    {
+        var positives = new List<string>();
+        var negatives = new HashSet<string>();
+        bool selfLocked = false;
+
+        foreach (var rule in allRules)
+        {
+            bool isTransform = rule.Type == RuleType.Transform;
+            bool isCondTransform = rule.Type == RuleType.ConditionalTransform;
+            if (!isTransform && !isCondTransform) continue;
+
+            if (!RuleEngine.SubjectMatchesNoun(rule.Subject, entityNoun)) continue;
+            if (isCondTransform && !EvaluateCondition(entity, rule.ConditionOp, rule.ConditionNoun)) continue;
+
+            if (rule.IsNegated)
+            {
+                negatives.Add(rule.Complement);
+            }
+            else if (string.Equals(rule.Complement, entityNoun, StringComparison.OrdinalIgnoreCase))
+            {
+                // X IS X 锁定自身
+                selfLocked = true;
+            }
+            else if (!positives.Contains(rule.Complement))
+            {
+                positives.Add(rule.Complement);
+            }
+        }
+
+        if (selfLocked) return new List<string>();
+
+        positives.RemoveAll(t => negatives.Contains(t));
+        return positives;
+    }
+
+    /// <summary>
     /// 对单个实体应用所有变换目标
-    /// 在实体原位置为每个变换目标新建实体，然后销毁原始实体
+    /// 在实体原位置为每个变换目标新建实体，继承朝向，然后销毁原始实体（不触发HAS）
     /// </summary>
     private void ApplyTransformToEntity(EmptyEntityBase entity, string originalNoun, List<string> targetNouns)
     {
         var pos = GridManager.Instance.GetEntityPos(entity);
         if (pos.x < 0) return;
 
-        // 为每个变换目标在原位置新建实体
+        var savedFacing = entity.FacingDirection;
+        bool createdAny = false;
+
         foreach (var targetNoun in targetNouns)
         {
             var targetConfig = FindEntityRoleConfigByNoun(targetNoun);
@@ -311,14 +457,90 @@ public class RuleApplier : ManagerBase<RuleApplier>
             var newEntity = LevelManager.Instance.CreateEntity(targetConfig, pos);
             if (newEntity != null)
             {
+                createdAny = true;
+                newEntity.SetFacingDirection(savedFacing);
                 newEntity.SelfTagManger.TagSet("TransformFrom", originalNoun);
-
                 ReapplyAllRulesForEntity(newEntity);
             }
         }
 
-        // 销毁原始实体
-        LevelManager.Instance.DestroyEntity(entity);
+        if (createdAny)
+        {
+            // 变换销毁原始实体时不触发HAS规则
+            LevelManager.Instance.DestroyEntity(entity, triggerHas: false, playEffect: true);
+        }
+    }
+    #endregion
+
+    #region MAKE 生成规则处理
+    /// <summary>
+    /// 应用所有当前生效的 MAKE 规则（每回合调用一次）
+    /// 例如 BABA MAKE ROCK → 每个BABA所在格子生成一个ROCK（若该格已有同名实体则跳过防止无限堆叠卡顿）
+    /// </summary>
+    public bool ApplyMakeRules()
+    {
+        if (GridManager.Instance == null || RuleEngine.Instance == null) return false;
+
+        var activeRules = RuleEngine.Instance.GetActiveRules();
+        bool hasAnyMake = false;
+        foreach (var r in activeRules)
+        {
+            if (r.Type == RuleType.Make && !r.IsNegated)
+            {
+                hasAnyMake = true;
+                break;
+            }
+        }
+        if (!hasAnyMake) return false;
+
+        var spawns = new List<(Vector2Int pos, string targetNoun, MoveDirection facing)>();
+        var entities = new List<EmptyEntityBase>(GridManager.Instance.GetAllEntities());
+
+        foreach (var entity in entities)
+        {
+            if (entity == null) continue;
+            string entityNoun = GetEntityRuleNoun(entity);
+            var makeTargets = RuleEngine.Instance.GetMakeTargets(entityNoun);
+            if (makeTargets.Count == 0) continue;
+
+            var pos = GridManager.Instance.GetEntityPos(entity);
+            if (pos.x < 0) continue;
+
+            foreach (var targetNoun in makeTargets)
+            {
+                // 如果同格已经存在目标名词的实体，则不再重复叠放
+                if (HasEntityOfNounAt(pos, targetNoun)) continue;
+                spawns.Add((pos, targetNoun, entity.FacingDirection));
+            }
+        }
+
+        bool spawnedAny = false;
+        foreach (var spawn in spawns)
+        {
+            var targetConfig = FindEntityRoleConfigByNoun(spawn.targetNoun);
+            if (targetConfig == null) continue;
+
+            var created = LevelManager.Instance.CreateEntity(targetConfig, spawn.pos);
+            if (created != null)
+            {
+                created.SetFacingDirection(spawn.facing);
+                ReapplyAllRulesForEntity(created);
+                spawnedAny = true;
+            }
+        }
+
+        return spawnedAny;
+    }
+
+    private static bool HasEntityOfNounAt(Vector2Int pos, string noun)
+    {
+        var entities = GridManager.Instance.GetEntitiesAtPos(pos);
+        foreach (var e in entities)
+        {
+            if (e != null && string.Equals(GetEntityNoun(e), noun, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
     #endregion
 
@@ -328,64 +550,60 @@ public class RuleApplier : ManagerBase<RuleApplier>
     /// </summary>
     public static string GetEntityNoun(EmptyEntityBase entity)
     {
+        if (entity == null) return "未知";
         string noun = entity.SelfTagManger.TagGet("EntityType");
         return noun ?? (entity.SelfRoleConfig?.Category?.Count > 0 ? entity.SelfRoleConfig.Category[0] : "未知");
     }
 
     /// <summary>
-    /// 查找地图上所有指定名词类型的实体
-    /// 特殊处理：当noun为ALL时，返回所有非文字块实体
+    /// 获取用于规则匹配的名词：文字块实体返回TEXT，普通实体返回其名词类型
     /// </summary>
-    private List<EmptyEntityBase> FindEntitiesByNoun(string noun)
+    public static string GetEntityRuleNoun(EmptyEntityBase entity)
     {
-        var result = new List<EmptyEntityBase>();
-        foreach (var entity in GridManager.Instance.GetAllEntities())
-        {
-            if (entity == null) continue;
-
-            if (noun == Rule.NOUN_ALL)
-            {
-                // ALL匹配所有非文字块实体（文字块自身不参与ALL规则）
-                if (entity.GetFeature<TextBlockFeature>() == null)
-                    result.Add(entity);
-            }
-            else if (GetEntityNoun(entity) == noun)
-            {
-                result.Add(entity);
-            }
-        }
-        return result;
+        if (entity == null) return "未知";
+        if (entity.GetFeature<TextBlockFeature>() != null) return Rule.NOUN_TEXT;
+        return GetEntityNoun(entity);
     }
 
     /// <summary>
     /// 根据名词类型查找EntityRoleConfig
+    /// 优先查找非文字块实体配置（避免匹配到文字块自身）
     /// </summary>
     public static EntityRoleConfig FindEntityRoleConfigByNoun(string noun)
     {
-        if (!DataDict<EntityRoleConfig>.CategoryToData.TryGetValue(noun, out var list)) return null;
-        foreach (var item in list)
+        if (string.IsNullOrEmpty(noun)) return null;
+
+        if (DataDict<EntityRoleConfig>.CategoryToData.TryGetValue(noun, out var list))
         {
-            if (item is EntityRoleConfig config) return config;
+            foreach (var item in list)
+            {
+                if (item is EntityRoleConfig config && !TextBlockParseTools.IsTextBlock(config))
+                    return config;
+            }
+            foreach (var item in list)
+            {
+                if (item is EntityRoleConfig config) return config;
+            }
+        }
+
+        // 回退：忽略大小写按CoreName匹配非文字块
+        foreach (var config in DataDict<EntityRoleConfig>.DataList)
+        {
+            if (config == null || TextBlockParseTools.IsTextBlock(config)) continue;
+            if (string.Equals(config.CoreName, noun, StringComparison.OrdinalIgnoreCase))
+                return config;
         }
         return null;
     }
 
     /// <summary>
-    /// 为实体重新应用所有当前生效规则
-    /// 同时检查ALL规则：ALL IS X 也会应用到该实体
+    /// 为单个实体重新同步所有当前生效属性规则
     /// </summary>
     public static void ReapplyAllRulesForEntity(EmptyEntityBase entity)
     {
-        string noun = GetEntityNoun(entity);
+        if (entity == null || Instance == null || RuleEngine.Instance == null) return;
         var allRules = RuleEngine.Instance.GetActiveRules();
-        var self = Instance;
-        foreach (var rule in allRules)
-        {
-            if (rule.Subject == noun || rule.Subject == Rule.NOUN_ALL)
-            {
-                self.ApplyRuleToEntity(entity, rule);
-            }
-        }
+        Instance.SyncEntityProperties(entity, allRules);
     }
 
     /// <summary>
@@ -399,15 +617,12 @@ public class RuleApplier : ManagerBase<RuleApplier>
     /// <summary>
     /// 应用HAS规则：实体被销毁时，在其位置生成HAS补语指定的实体
     /// 例如 BABA HAS ROCK → BABA被销毁时在原位置生成ROCK
-    /// 
-    /// 此方法属于规则系统的职责，从LevelManager中迁移至此
-    /// LevelManager只负责实体的创建/销毁生命周期，HAS规则的业务逻辑应由规则系统驱动
     /// </summary>
-    /// <param name="entity">即将被销毁的实体</param>
-    /// <param name="levelManager">关卡管理器引用，用于创建补语实体</param>
     public static void ApplyHasRulesOnDestroy(EmptyEntityBase entity, LevelManager levelManager)
     {
-        string noun = GetEntityNoun(entity);
+        if (entity == null || levelManager == null || RuleEngine.Instance == null) return;
+
+        string noun = GetEntityRuleNoun(entity);
         var hasTargets = RuleEngine.Instance.GetHasTargets(noun);
         if (hasTargets == null || hasTargets.Count == 0) return;
 
@@ -422,6 +637,7 @@ public class RuleApplier : ManagerBase<RuleApplier>
             var newEntity = levelManager.CreateEntity(targetConfig, pos);
             if (newEntity != null)
             {
+                newEntity.SetFacingDirection(entity.FacingDirection);
                 ReapplyAllRulesForEntity(newEntity);
             }
         }
