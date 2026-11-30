@@ -166,8 +166,9 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
         currentLevel = config;
         isLevelActive = true;
 
-        // 关卡加载时清空撤回历史
-        UndoManager.Instance.ClearHistory();
+        // 关卡加载时清空撤回历史与步数
+        if (UndoManager.Instance != null) UndoManager.Instance.ClearHistory();
+        if (MoveSystem.Instance != null) MoveSystem.Instance.SetStepCount(0);
 
         GridManager.Instance.InitMap(config.MapWidth, config.MapHeight);
 
@@ -183,6 +184,39 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
 
         RuleEngine.Instance.ScanAndApplyAllRules();
 
+        GridManager.Instance.FitCameraToMap(Camera.main);
+
+        EventCenter.GlobalEventManager.Dispatch(MapEventType.LevelStart);
+    }
+
+    /// <summary>
+    /// 瞬间重置当前关卡，但保留撤回栈（重置前先拍快照，按Z即可撤回本次重置！）
+    /// </summary>
+    public void RestartCurrentLevelWithUndo()
+    {
+        if (currentLevel == null || isTransitioning) return;
+
+        var config = currentLevel;
+        if (UndoManager.Instance != null)
+        {
+            UndoManager.Instance.PushSnapshot();
+        }
+
+        ClearLevel();
+        currentLevel = config;
+        isLevelActive = true;
+
+        if (MoveSystem.Instance != null) MoveSystem.Instance.SetStepCount(0);
+
+        GridManager.Instance.InitMap(config.MapWidth, config.MapHeight);
+
+        foreach (var cellConfig in config.CellConfigs)
+        {
+            if (cellConfig == null) continue;
+            CreateEntitiesFromCell(cellConfig);
+        }
+
+        RuleEngine.Instance.ScanAndApplyAllRules();
         GridManager.Instance.FitCameraToMap(Camera.main);
 
         EventCenter.GlobalEventManager.Dispatch(MapEventType.LevelStart);

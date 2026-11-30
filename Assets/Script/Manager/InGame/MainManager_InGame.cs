@@ -71,69 +71,122 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         catch { }
     }
 
-    /// <summary>
-    /// R键按下的时间戳，用于长按检测
-    /// </summary>
-    private float rKeyPressTime = -1f;
-    /// <summary>R键长按触发阈值（秒）</summary>
-    private const float R_KEY_LONG_PRESS_THRESHOLD = 1f;
+    #region 键盘连发与输入控制
+    /// <summary>按住方向键/撤回键时的首次连发延迟（秒）</summary>
+    private const float KEY_REPEAT_INITIAL_DELAY = 0.22f;
+    /// <summary>按住方向键/撤回键时的连续触发间隔（秒）</summary>
+    private const float KEY_REPEAT_INTERVAL = 0.11f;
+
+    private MoveDirection? heldMoveDir;
+    private float nextMoveRepeatTime;
+    private float nextUndoRepeatTime;
+
+    /// <summary>外部UI（如暂停菜单）可设置此标记以暂时屏蔽玩法输入</summary>
+    public static bool IsInputBlockedByUI { get; set; }
 
     /// <summary>
     /// 处理玩家键盘输入，转发给MoveSystem
     /// 
     /// 按键绑定：
-    /// - WASD / 方向键：移动
-    /// - Z：撤回
-    /// - R长按1秒：重置关卡
+    /// - WASD / 方向键：移动（支持长按连发）
+    /// - Space：原地等待一回合（推进MOVE/SHIFT/FALL/MORE/MAKE）
+    /// - Z：撤回（支持长按连发，且可撤回R键重置）
+    /// - R：快速重置当前关卡（自动压入撤回栈，按Z可恢复）
     /// </summary>
     private void HandlePlayerInput()
     {
+        if (IsInputBlockedByUI) return;
         if (!LevelManager.Instance.IsLevelActive) return;
 
-        // Z键撤回
+        // Z键撤回（支持按住连续撤回）
         if (Input.GetKeyDown(KeyCode.Z))
         {
             UndoManager.Instance.Undo();
+            nextUndoRepeatTime = Time.unscaledTime + KEY_REPEAT_INITIAL_DELAY;
+            return;
+        }
+        if (Input.GetKey(KeyCode.Z))
+        {
+            if (Time.unscaledTime >= nextUndoRepeatTime)
+            {
+                UndoManager.Instance.Undo();
+                nextUndoRepeatTime = Time.unscaledTime + KEY_REPEAT_INTERVAL;
+            }
             return;
         }
 
-        // R键长按重置关卡
-        if (Input.GetKey(KeyCode.R))
+        // R键快速重置当前关卡（可按Z撤回）
+        if (Input.GetKeyDown(KeyCode.R))
         {
-            if (rKeyPressTime < 0f)
-            {
-                rKeyPressTime = Time.time;
-            }
-            else if (Time.time - rKeyPressTime >= R_KEY_LONG_PRESS_THRESHOLD)
-            {
-                // 长按超过1秒，重置关卡
-                rKeyPressTime = -1f;
-                LevelManager.Instance.LoadLevel(300001);
-                return;
-            }
-        }
-        if (Input.GetKeyUp(KeyCode.R))
-        {
-            rKeyPressTime = -1f;
+            LevelManager.Instance.RestartCurrentLevelWithUndo();
+            return;
         }
 
-        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow))
+        // Space键原地等待一回合
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            MoveSystem.Instance.HandlePlayerInput(MoveDirection.Up);
+            MoveSystem.Instance.HandleWaitTurn();
+            return;
         }
-        else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow))
+
+        // 方向输入：优先响应新按下的方向，其次处理长按连发
+        MoveDirection? pressedDown = GetDirectionKeyDown();
+        if (pressedDown.HasValue)
         {
-            MoveSystem.Instance.HandlePlayerInput(MoveDirection.Down);
+            heldMoveDir = pressedDown.Value;
+            nextMoveRepeatTime = Time.unscaledTime + KEY_REPEAT_INITIAL_DELAY;
+            MoveSystem.Instance.HandlePlayerInput(pressedDown.Value);
+            return;
         }
-        else if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
+
+        if (heldMoveDir.HasValue && IsDirectionKeyHeld(heldMoveDir.Value))
         {
-            MoveSystem.Instance.HandlePlayerInput(MoveDirection.Left);
+            if (Time.unscaledTime >= nextMoveRepeatTime)
+            {
+                nextMoveRepeatTime = Time.unscaledTime + KEY_REPEAT_INTERVAL;
+                MoveSystem.Instance.HandlePlayerInput(heldMoveDir.Value);
+            }
         }
-        else if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
+        else
         {
-            MoveSystem.Instance.HandlePlayerInput(MoveDirection.Right);
+            heldMoveDir = GetDirectionKeyHeld();
+            if (heldMoveDir.HasValue)
+            {
+                nextMoveRepeatTime = Time.unscaledTime + KEY_REPEAT_INITIAL_DELAY;
+            }
         }
     }
+
+    private static MoveDirection? GetDirectionKeyDown()
+    {
+        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)) return MoveDirection.Up;
+        if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow)) return MoveDirection.Down;
+        if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) return MoveDirection.Left;
+        if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) return MoveDirection.Right;
+        return null;
+    }
+
+    private static MoveDirection? GetDirectionKeyHeld()
+    {
+        if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) return MoveDirection.Up;
+        if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) return MoveDirection.Down;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) return MoveDirection.Left;
+        if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) return MoveDirection.Right;
+        return null;
+    }
+
+    private static bool IsDirectionKeyHeld(MoveDirection dir)
+    {
+        return dir switch
+        {
+            MoveDirection.Up => Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow),
+            MoveDirection.Down => Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow),
+            MoveDirection.Left => Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow),
+            MoveDirection.Right => Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow),
+            _ => false
+        };
+    }
+    #endregion
 
     #region 操作提示UI
     /// <summary>操作提示UI的Canvas</summary>
