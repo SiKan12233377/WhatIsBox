@@ -36,8 +36,42 @@
 |--------|----------|------|------|
 | 美术资产导入 | Tools/美术资产导入 | 外部 PNG 批量导入，自动创建动画/控制器/配置 | [快速上手](https://my.feishu.cn/wiki/WoJZwEpTximW6VkBdTQcuskon7b?from=from_copylink) |
 | 物品编辑器 | Tools/物品编辑器 | 树形编辑所有 EntityRoleConfig，按分类浏览与创建 | [快速上手](https://my.feishu.cn/wiki/HW6mwSjPmiynBnkiWpIcGuYWn3b?from=from_copylink) |
-| 关卡编辑器 | Tools/关卡/关卡编辑器 | 可视化网格编辑，实体放置/擦除，规则实时预览 | [使用文档](https://my.feishu.cn/wiki/Si9Vw61gOi1lkRkgoNBczdX0nfg?from=from_copylink) |
+| 关卡编辑器 | Tools/关卡/关卡编辑器 | 可视化网格编辑、拖拽绘制、BFS填充、撤回/重做、规则预览、关卡体检与一键试玩 | [使用文档](https://my.feishu.cn/wiki/Si9Vw61gOi1lkRkgoNBczdX0nfg?from=from_copylink) |
 | 关卡映射工具 | Tools/关卡/实体关卡映射编辑器 | LEVEL 特性映射 + 关卡前置条件配置 | [使用文档](https://my.feishu.cn/wiki/RRevwiwS9ieEijkqIaFcuvsJnsg?from=from_copylink) |
+| 第2章关卡生成器 | Tools/关卡/生成第2章进阶关卡(10-15) | 批量生成第2章选关枢纽(300020)与6个进阶机制谜题(300021~300026) | — |
+
+---
+
+## 操作说明
+
+| 按键 | 功能 |
+|------|------|
+| `WASD` / `方向键` | 移动（支持长按平滑连发） |
+| `Space` | 原地等待一回合（推进 `MOVE` / `SHIFT` / `FALL` / `MORE` / `MAKE`） |
+| `Z` | 无限撤回（支持长按连续撤回，且可撤回 `R` 键重置！） |
+| `R` | 快速重置当前关卡（自动压入撤回栈，防误触） |
+| `Tab` | 展开 / 折叠右上角「当前生效规则」彩色面板 |
+| `Esc` | 打开 / 关闭暂停与系统设置菜单（BGM/SFX 音量、网格开关、通关进度、快速回枢纽） |
+
+---
+
+## 关卡内容
+
+- **第1章（枢纽 `300001`）**：`level 1 ~ 9` + `EX-1`、`EX-2` + 感谢游玩关卡，并在右侧新增**月亮传送门（MOON）**直通第2章。
+- **第2章 - 进阶法则（枢纽 `300020`）**：6 个展示进阶规则体系的全新谜题（均通过自动化求解脚本实测通关）：
+  - `level - 10 否定的艺术`（`NOT` 否定覆盖 + `HOT/MELT`）
+  - `level - 11 牵引解锁`（`PULL` 死胡同牵引 + `OPEN/SHUT` 开锁）
+  - `level - 12 移形换影`（`TELE` 跨墙传送门 + `SWAP` 互换身位）
+  - `level - 13 凌波微步`（`FLOAT` 悬浮分层与 `SINK` 隔离）
+  - `level - 14 条件法则`（`ON` 条件规则动态求值）
+  - `level - 15 万物皆言`（`MAKE` 生成实体 + `WORD` 自身化身为文字）
+
+---
+
+## 自动化测试
+
+项目内置 Unity EditMode 自动化测试套件（`Assets/Tests/Editor/`），涵盖 24 项规则解析、核心机制模拟、全关卡配置完整性校验以及第2章全部 6 个新关卡的真实按键通关验证：
+- 在 Unity 中打开 `Window -> General -> Test Runner -> EditMode -> Run All` 即可一键运行。
 
 ---
 
@@ -219,7 +253,7 @@ YOU 实体碰触 WIN 实体 → 标记完成 → 存档 → 加载下一关
 
 #### Feature 系统
 
-> **注意**：Feature 中只有前几个（YOU、WIN、STOP、PUSH 等核心特性）经过实际游戏验证，其余均为自动生成的，用以检验编辑器工具链的完整体验。
+> **说明**：全套核心与进阶特性（`NOT`、`MAKE`、`WORD`、`TEXT`、`ON/NEAR/FACING/BESIDE/ABOVE/BELOW`、`PULL`、`SWAP`、`TELE`、`FLOAT` 分层、`CHILL`、`MORE`、`SHIFT`、`FALL`、`OPEN+SHUT`、`HOT+MELT`、`MOVE` 回合制）均已完成实装，并通过 Unity EditMode 自动化测试验证。
 
 | Feature | 显示名 | 功能 |
 |---------|--------|------|
