@@ -44,9 +44,20 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
 
     /// <summary>
     /// 尝试自动加载配置中指定的关卡
+    /// 在Unity编辑器中若通过关卡编辑器点击“试玩本关”，优先加载试玩关卡ID
     /// </summary>
     private void TryAutoLoadLevel()
     {
+#if UNITY_EDITOR
+        int playtestId = UnityEditor.EditorPrefs.GetInt("WhatIsBox_PlaytestLevelId", 0);
+        if (playtestId > 0)
+        {
+            UnityEditor.EditorPrefs.DeleteKey("WhatIsBox_PlaytestLevelId");
+            Debug.Log($"[MainManager_InGame] 检测到编辑器一键试玩请求，加载关卡 {playtestId}");
+            LevelManager.Instance.LoadLevel(playtestId);
+            return;
+        }
+#endif
         if (GameSetting.AutoLoadLevelId > 0)
         {
             LevelManager.Instance.LoadLevel(GameSetting.AutoLoadLevelId);

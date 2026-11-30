@@ -51,6 +51,9 @@ public class LevelEditorWindow : EditorWindow
     /// <summary>调色板滚动位置</summary>
     private Vector2 paletteScrollPos;
 
+    /// <summary>右侧面板滚动位置</summary>
+    private Vector2 rightPanelScrollPos;
+
     /// <summary>是否显示坐标</summary>
     private bool showCoordinates = true;
 
@@ -59,6 +62,16 @@ public class LevelEditorWindow : EditorWindow
 
     /// <summary>调色板搜索关键词</summary>
     private string paletteSearchText = "";
+
+    /// <summary>保留原关卡的前置条件列表与图标（修复保存时覆盖丢失前置关卡的Bug）</summary>
+    private List<int> editingPrerequisites = new List<int>();
+    private Sprite editingIcon;
+
+    /// <summary>编辑器内撤回/重做历史栈（最多保存50步）</summary>
+    private readonly Stack<List<List<List<int>>>> editorUndoStack = new Stack<List<List<List<int>>>>();
+    private readonly Stack<List<List<List<int>>>> editorRedoStack = new Stack<List<List<List<int>>>>();
+    private const int MAX_EDITOR_UNDO = 50;
+    private Vector2Int lastDragCell = new Vector2Int(-1, -1);
     #endregion
 
     #region 网格数据
@@ -243,14 +256,24 @@ public class LevelEditorWindow : EditorWindow
 
         EditorGUILayout.EndScrollView();
 
-        // 橡皮擦固定在滚动区域下方
+        // 工具模式按钮固定在滚动区域下方
         EditorGUILayout.Space(4);
-        EditorGUILayout.LabelField("橡皮擦", EditorStyles.boldLabel);
-        if (GUILayout.Button("选择橡皮擦", editMode == EditMode.Erase ? new GUIStyle("Button") : GUI.skin.button))
+        EditorGUILayout.LabelField("绘制工具", EditorStyles.boldLabel);
+        EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("放置", editMode == EditMode.Place ? EditorStyles.miniButtonLeft : GUI.skin.button))
+        {
+            editMode = EditMode.Place;
+        }
+        if (GUILayout.Button("填充", editMode == EditMode.FloodFill ? EditorStyles.miniButtonMid : GUI.skin.button))
+        {
+            editMode = EditMode.FloodFill;
+        }
+        if (GUILayout.Button("橡皮擦", editMode == EditMode.Erase ? EditorStyles.miniButtonRight : GUI.skin.button))
         {
             editMode = EditMode.Erase;
             brushEntityConfigId = -1;
         }
+        EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.EndVertical();
     }
@@ -424,14 +447,37 @@ public class LevelEditorWindow : EditorWindow
     }
 
     /// <summary>
-    /// 处理网格鼠标输入
-    /// 左键：放置画笔 | 中键：吸取格子实体为画笔 | 右键：擦除格子
+    /// 处理网格鼠标输入与快捷键
+    /// 左键点击/拖拽：放置画笔或区域填充 | 中键：吸取画笔 | 右键点击/拖拽：擦除 | Ctrl+Z/Y：编辑器撤回/重做
     /// </summary>
     private void HandleGridInput(Rect rect)
     {
         Event e = Event.current;
 
-        if (e.type != EventType.MouseDown) return;
+        // 编辑器快捷键 Ctrl+Z / Ctrl+Y
+        if (e.type == EventType.KeyDown && e.control)
+        {
+            if (e.keyCode == KeyCode.Z)
+            {
+                EditorUndo();
+                e.Use();
+                return;
+            }
+            if (e.keyCode == KeyCode.Y)
+            {
+                EditorRedo();
+                e.Use();
+                return;
+            }
+        }
+
+        if (e.type == EventType.MouseUp)
+        {
+            lastDragCell = new Vector2Int(-1, -1);
+            return;
+        }
+
+        if (e.type != EventType.MouseDown && e.type != EventType.MouseDrag) return;
 
         float startX = rect.x + 20;
         float startY = rect.y + 20;
@@ -447,27 +493,37 @@ public class LevelEditorWindow : EditorWindow
         if (gridX < 0 || gridX >= mapWidth || displayY < 0 || displayY >= mapHeight) return;
 
         int gridY = mapHeight - 1 - displayY;
+        var currentCell = new Vector2Int(gridX, gridY);
+
+        // 拖拽时避免在同一格重复触发
+        if (e.type == EventType.MouseDrag && currentCell == lastDragCell) return;
 
         bool changed = false;
 
         if (e.button == 0)
         {
-            // 左键：放置画笔
-            changed = ApplyBrush(gridX, gridY);
+            if (e.type == EventType.MouseDown) PushEditorUndoState();
+            if (editMode == EditMode.FloodFill)
+            {
+                if (e.type == EventType.MouseDown) changed = ApplyFloodFill(gridX, gridY);
+            }
+            else
+            {
+                changed = ApplyBrush(gridX, gridY);
+            }
         }
         else if (e.button == 1)
         {
-            // 右键：擦除格子最后一个实体
             var cell = gridData[gridY][gridX];
             if (cell.Count > 0)
             {
+                if (e.type == EventType.MouseDown) PushEditorUndoState();
                 cell.RemoveAt(cell.Count - 1);
                 changed = true;
             }
         }
-        else if (e.button == 2)
+        else if (e.button == 2 && e.type == EventType.MouseDown)
         {
-            // 中键：吸取格子中第一个实体为画笔
             var cell = gridData[gridY][gridX];
             if (cell.Count > 0)
             {
@@ -479,9 +535,100 @@ public class LevelEditorWindow : EditorWindow
 
         if (changed)
         {
+            lastDragCell = currentCell;
             e.Use();
             needsRepaint = true;
         }
+    }
+
+    /// <summary>
+    /// BFS区域填充：将连通的空格（或同内容格）统一填入当前画笔实体
+    /// </summary>
+    private bool ApplyFloodFill(int startX, int startY)
+    {
+        if (brushEntityConfigId <= 0) return false;
+        if (startY < 0 || startY >= gridData.Count || startX < 0 || startX >= gridData[startY].Count) return false;
+
+        var startCell = gridData[startY][startX];
+        if (startCell.Contains(brushEntityConfigId)) return false;
+
+        int targetTopId = startCell.Count > 0 ? startCell[startCell.Count - 1] : -1;
+        var visited = new HashSet<Vector2Int>();
+        var queue = new Queue<Vector2Int>();
+        queue.Enqueue(new Vector2Int(startX, startY));
+        visited.Add(new Vector2Int(startX, startY));
+
+        var dirs = new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        bool anyChanged = false;
+
+        while (queue.Count > 0)
+        {
+            var p = queue.Dequeue();
+            var cell = gridData[p.y][p.x];
+            if (!cell.Contains(brushEntityConfigId))
+            {
+                cell.Add(brushEntityConfigId);
+                anyChanged = true;
+            }
+
+            foreach (var d in dirs)
+            {
+                var n = p + d;
+                if (n.x < 0 || n.x >= mapWidth || n.y < 0 || n.y >= mapHeight) continue;
+                if (visited.Contains(n)) continue;
+                var nCell = gridData[n.y][n.x];
+                int nTop = nCell.Count > 0 ? nCell[nCell.Count - 1] : -1;
+                if (nTop != targetTopId) continue;
+
+                visited.Add(n);
+                queue.Enqueue(n);
+            }
+        }
+        return anyChanged;
+    }
+
+    private List<List<List<int>>> CloneGrid(List<List<List<int>>> source)
+    {
+        var copy = new List<List<List<int>>>(source.Count);
+        foreach (var row in source)
+        {
+            var newRow = new List<List<int>>(row.Count);
+            foreach (var cell in row) newRow.Add(new List<int>(cell));
+            copy.Add(newRow);
+        }
+        return copy;
+    }
+
+    private void PushEditorUndoState()
+    {
+        if (editorUndoStack.Count >= MAX_EDITOR_UNDO)
+        {
+            var arr = editorUndoStack.ToArray();
+            editorUndoStack.Clear();
+            for (int i = arr.Length - 2; i >= 0; i--) editorUndoStack.Push(arr[i]);
+        }
+        editorUndoStack.Push(CloneGrid(gridData));
+        editorRedoStack.Clear();
+    }
+
+    private void EditorUndo()
+    {
+        if (editorUndoStack.Count == 0) return;
+        editorRedoStack.Push(CloneGrid(gridData));
+        gridData = editorUndoStack.Pop();
+        mapHeight = gridData.Count;
+        mapWidth = mapHeight > 0 ? gridData[0].Count : mapWidth;
+        needsRepaint = true;
+    }
+
+    private void EditorRedo()
+    {
+        if (editorRedoStack.Count == 0) return;
+        editorUndoStack.Push(CloneGrid(gridData));
+        gridData = editorRedoStack.Pop();
+        mapHeight = gridData.Count;
+        mapWidth = mapHeight > 0 ? gridData[0].Count : mapWidth;
+        needsRepaint = true;
     }
 
     /// <summary>
@@ -514,13 +661,14 @@ public class LevelEditorWindow : EditorWindow
     }
     #endregion
 
-    #region 右侧面板 - 规则预览
+    #region 右侧面板 - 规则预览与关卡体检
     /// <summary>
-    /// 绘制右侧规则预览面板
+    /// 绘制右侧规则预览与关卡健康校验面板
     /// </summary>
     private void DrawRightPanel()
     {
-        EditorGUILayout.BeginVertical("box", GUILayout.Width(220));
+        EditorGUILayout.BeginVertical("box", GUILayout.Width(250));
+        rightPanelScrollPos = EditorGUILayout.BeginScrollView(rightPanelScrollPos);
 
         EditorGUILayout.LabelField("规则预览", EditorStyles.boldLabel);
 
@@ -534,10 +682,14 @@ public class LevelEditorWindow : EditorWindow
             foreach (var rule in rules)
             {
                 EditorGUILayout.BeginHorizontal("box");
-                EditorGUILayout.LabelField(rule.ToString(), EditorStyles.miniLabel);
+                EditorGUILayout.LabelField(rule.ToDisplayString(), EditorStyles.miniLabel);
                 EditorGUILayout.EndHorizontal();
             }
         }
+
+        EditorGUILayout.Space(8);
+        EditorGUILayout.LabelField("关卡体检", EditorStyles.boldLabel);
+        DrawValidationReport(rules);
 
         EditorGUILayout.Space(8);
         EditorGUILayout.LabelField("格子统计", EditorStyles.boldLabel);
@@ -554,10 +706,53 @@ public class LevelEditorWindow : EditorWindow
                 totalEntities += cell.Count;
             }
         }
+        EditorGUILayout.LabelField($"关卡ID: {(editingLevelId > 0 ? editingLevelId.ToString() : "未保存")}");
         EditorGUILayout.LabelField($"非空格子: {nonEmptyCells}/{mapWidth * mapHeight}");
         EditorGUILayout.LabelField($"实体总数: {totalEntities}");
+        EditorGUILayout.LabelField($"前置关卡数: {editingPrerequisites.Count}");
 
+        EditorGUILayout.EndScrollView();
         EditorGUILayout.EndVertical();
+    }
+
+    /// <summary>
+    /// 实时检测关卡潜在设计问题（缺少YOU/WIN、无效实体ID等）
+    /// </summary>
+    private void DrawValidationReport(List<Rule> rules)
+    {
+        bool hasYouRule = rules.Any(r => (r.Type == RuleType.Property || r.Type == RuleType.ConditionalProperty)
+            && !r.IsNegated && r.Complement == "YOU");
+        bool hasGoalRule = rules.Any(r => (r.Type == RuleType.Property || r.Type == RuleType.ConditionalProperty)
+            && !r.IsNegated && (r.Complement == "WIN" || r.Complement == "LEVEL" || r.Complement == "EXIT"));
+
+        int invalidIds = 0;
+        bool hasWinText = false;
+        for (int y = 0; y < gridData.Count; y++)
+        {
+            for (int x = 0; x < gridData[y].Count; x++)
+            {
+                foreach (var id in gridData[y][x])
+                {
+                    if (!DataDict<EntityRoleConfig>.IdToData.TryGetValue(id, out var cfg) || cfg == null)
+                    {
+                        invalidIds++;
+                        continue;
+                    }
+                    var info = TextBlockParseTools.ParseFromCategory(cfg);
+                    if (info != null && info.TextType == TextType.Property && (info.TextValue == "WIN" || info.TextValue == "LEVEL"))
+                        hasWinText = true;
+                }
+            }
+        }
+
+        if (invalidIds > 0)
+            EditorGUILayout.HelpBox($"发现 {invalidIds} 个失效的实体ID引用！", MessageType.Error);
+        if (!hasYouRule)
+            EditorGUILayout.HelpBox("初始规则中未检测到 YOU（玩家可能无法移动）", MessageType.Warning);
+        if (!hasGoalRule && !hasWinText)
+            EditorGUILayout.HelpBox("地图中未检测到 WIN / LEVEL 目标文字", MessageType.Warning);
+        if (invalidIds == 0 && hasYouRule && (hasGoalRule || hasWinText))
+            EditorGUILayout.HelpBox("基础结构体检通过 ✓", MessageType.Info);
     }
 
     /// <summary>
@@ -678,10 +873,32 @@ public class LevelEditorWindow : EditorWindow
             LoadLevelDialog();
         }
 
-        if (GUILayout.Button("清空地图", GUILayout.Width(70)))
+        if (GUILayout.Button("清空地图", GUILayout.Width(68)))
         {
+            PushEditorUndoState();
             ClearGrid();
         }
+
+        GUI.enabled = editorUndoStack.Count > 0;
+        if (GUILayout.Button("撤回", GUILayout.Width(48)))
+        {
+            EditorUndo();
+        }
+        GUI.enabled = editorRedoStack.Count > 0;
+        if (GUILayout.Button("重做", GUILayout.Width(48)))
+        {
+            EditorRedo();
+        }
+        GUI.enabled = true;
+
+        GUILayout.FlexibleSpace();
+        var prevBg = GUI.backgroundColor;
+        GUI.backgroundColor = new Color(0.35f, 0.85f, 0.55f);
+        if (GUILayout.Button("▶ 一键试玩本关", GUILayout.Width(110)))
+        {
+            PlaytestCurrentLevel();
+        }
+        GUI.backgroundColor = prevBg;
 
         EditorGUILayout.EndHorizontal();
         #endregion
@@ -772,14 +989,41 @@ public class LevelEditorWindow : EditorWindow
         levelDescription = "";
         mapWidth = 12;
         mapHeight = 10;
+        editingPrerequisites = new List<int>();
+        editingIcon = null;
+        editorUndoStack.Clear();
+        editorRedoStack.Clear();
         InitGrid();
         needsRepaint = true;
+    }
+
+    /// <summary>
+    /// 保存当前关卡并一键启动Play Mode直接进入本关试玩
+    /// </summary>
+    private void PlaytestCurrentLevel()
+    {
+        SaveLevel();
+        if (editingLevelId <= 0) return;
+
+        EditorPrefs.SetInt("WhatIsBox_PlaytestLevelId", editingLevelId);
+        if (EditorApplication.isPlaying)
+        {
+            if (LevelManager.Instance != null)
+            {
+                LevelManager.Instance.LoadLevel(editingLevelId);
+            }
+        }
+        else
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/awake.unity");
+            EditorApplication.isPlaying = true;
+        }
     }
     #endregion
 
     #region 保存/加载
     /// <summary>
-    /// 保存当前编辑的关卡到SO
+    /// 保存当前编辑的关卡到SO（完整保留原关卡的前置条件列表与图标）
     /// </summary>
     private void SaveLevel()
     {
@@ -791,10 +1035,12 @@ public class LevelEditorWindow : EditorWindow
         var levelConfig = new LevelConfig
         {
             ID = editingLevelId,
+            Icon = editingIcon,
             LevelName = levelName,
             LoreInfo = levelDescription,
             MapWidth = mapWidth,
             MapHeight = mapHeight,
+            PrerequisiteLevelIds = new List<int>(editingPrerequisites),
         };
 
         int cellIdCounter = 0;
@@ -887,10 +1133,16 @@ public class LevelEditorWindow : EditorWindow
         }
 
         editingLevelId = levelConfig.ID;
+        editingIcon = levelConfig.Icon;
+        editingPrerequisites = levelConfig.PrerequisiteLevelIds != null
+            ? new List<int>(levelConfig.PrerequisiteLevelIds)
+            : new List<int>();
         levelName = levelConfig.LevelName;
         levelDescription = levelConfig.LoreInfo;
         mapWidth = levelConfig.MapWidth;
         mapHeight = levelConfig.MapHeight;
+        editorUndoStack.Clear();
+        editorRedoStack.Clear();
         InitGrid();
 
         foreach (var cellConfig in levelConfig.CellConfigs)
@@ -1003,10 +1255,11 @@ public class LevelEditorWindow : EditorWindow
     private string GetBrushName()
     {
         if (editMode == EditMode.Erase) return "橡皮擦";
+        string modeSuffix = editMode == EditMode.FloodFill ? " [区域填充]" : "";
         if (brushEntityConfigId <= 0) return "未选择";
 
         var config = DataDict<EntityRoleConfig>.IdToData.TryGetValue(brushEntityConfigId, out var c) ? c as EntityRoleConfig : null;
-        return config != null ? $"{config.CoreName} (ID:{config.ID})" : $"未知(ID:{brushEntityConfigId})";
+        return config != null ? $"{config.CoreName} (ID:{config.ID}){modeSuffix}" : $"未知(ID:{brushEntityConfigId}){modeSuffix}";
     }
     #endregion
 
@@ -1020,6 +1273,8 @@ public class LevelEditorWindow : EditorWindow
         Place,
         /// <summary>擦除实体</summary>
         Erase,
+        /// <summary>区域填充</summary>
+        FloodFill,
     }
     #endregion
 }
