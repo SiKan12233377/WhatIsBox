@@ -23,11 +23,10 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         base.Awake();
         MainManagerCore.LevelLoadEndEventHandler += OnSceneEntered;
         Camera.onPostRender += OnCameraPostRender;
-        EventCenter.GlobalEventManager.AddListener(MapEventType.LevelWin, OnLevelWin);
         EventCenter.GlobalEventManager.AddListener(MapEventType.LevelStart, OnLevelStart);
         SfxManager.EnsureInstance(transform);
         RuleVisualController.EnsureInstance(transform);
-        CreateHintUI();
+        InGameHUDManager.EnsureInstance(transform);
         lastScreenWidth = Screen.width;
         lastScreenHeight = Screen.height;
     }
@@ -35,7 +34,6 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     {
         MainManagerCore.LevelLoadEndEventHandler -= OnSceneEntered;
         Camera.onPostRender -= OnCameraPostRender;
-        EventCenter.GlobalEventManager.RemoveListener(MapEventType.LevelWin, OnLevelWin);
         EventCenter.GlobalEventManager.RemoveListener(MapEventType.LevelStart, OnLevelStart);
     }
     private void OnSceneEntered()
@@ -204,38 +202,7 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
     }
     #endregion
 
-    #region 操作提示UI
-    /// <summary>操作提示UI的Canvas</summary>
-    private GameObject hintCanvasGo;
-
-    /// <summary>
-    /// 创建左下角常驻操作提示UI
-    /// </summary>
-    private void CreateHintUI()
-    {
-        hintCanvasGo = new GameObject("HintCanvas");
-        var canvas = hintCanvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        hintCanvasGo.AddComponent<UnityEngine.UI.CanvasScaler>();
-
-        var textObj = new GameObject("HintText");
-        textObj.transform.SetParent(hintCanvasGo.transform, false);
-        var textComp = textObj.AddComponent<UnityEngine.UI.Text>();
-        textComp.text = "WASD/方向键 移动\nZ 撤回\nR 长按重置";
-        textComp.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        textComp.fontSize = 18;
-        textComp.color = new Color(1f, 1f, 1f, 0.5f);
-        textComp.alignment = TextAnchor.LowerLeft;
-        var textRect = textComp.GetComponent<RectTransform>();
-        textRect.anchorMin = new Vector2(0, 0);
-        textRect.anchorMax = new Vector2(0, 0);
-        textRect.pivot = new Vector2(0, 0);
-        textRect.sizeDelta = new Vector2(200, 70);
-        textRect.anchoredPosition = new Vector2(10, 10);
-    }
-    #endregion
-
-    #region 全屏遮罩UI（关卡开始/通关共用）
+    #region 全屏遮罩UI（关卡开场标题）
     /// <summary>当前全屏遮罩UI的Canvas</summary>
     private GameObject overlayCanvasGo;
 
@@ -357,44 +324,6 @@ public class MainManager_InGame : ManagerBase<MainManager_InGame>
         }
 
         if (go != null) Destroy(go);
-    }
-    #endregion
-
-    #region 通关UI
-    /// <summary>
-    /// 关卡胜利回调：弹出通关UI，3秒后跳转到300001关卡
-    /// </summary>
-    private void OnLevelWin()
-    {
-        if (overlayCanvasGo != null) Destroy(overlayCanvasGo);
-
-        overlayCanvasGo = CreateOverlayUI("通关！", 60);
-        StartCoroutine(WinFlowCoroutine());
-    }
-
-    /// <summary>
-    /// 胜利流程：0.5s后过场动画开始
-    /// 通关UI由过场动画的黑圆自然遮盖，无需手动销毁
-    /// 新关卡的LevelStart事件会创建新的overlay并淡出
-    /// </summary>
-    private IEnumerator WinFlowCoroutine()
-    {
-        yield return new WaitForSeconds(0.5f);
-        LevelManager.Instance.LoadLevel(300001);
-    }
-
-    /// <summary>
-    /// 延迟加载关卡
-    /// </summary>
-    private IEnumerator DelayedLoadLevel(int levelId, float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        if (overlayCanvasGo != null)
-        {
-            Destroy(overlayCanvasGo);
-            overlayCanvasGo = null;
-        }
-        LevelManager.Instance.LoadLevel(levelId);
     }
     #endregion
 }

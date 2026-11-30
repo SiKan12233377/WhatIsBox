@@ -166,6 +166,12 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
         currentLevel = config;
         isLevelActive = true;
 
+        int id = (int)config.GetId();
+        if (id == HUB_CHAPTER1_ID || id == HUB_CHAPTER2_ID)
+        {
+            LastHubLevelId = id;
+        }
+
         // 关卡加载时清空撤回历史与步数
         if (UndoManager.Instance != null) UndoManager.Instance.ClearHistory();
         if (MoveSystem.Instance != null) MoveSystem.Instance.SetStepCount(0);
@@ -382,13 +388,75 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
     }
     #endregion
 
-    #region 关卡解锁
+    #region 关卡解锁与最佳记录
+    /// <summary>最近一次通关所使用的步数</summary>
+    public int LastWinSteps { get; private set; }
+    /// <summary>最近一次通关是否刷新了个人最佳步数记录</summary>
+    public bool LastWinWasNewRecord { get; private set; }
+    /// <summary>主选关枢纽ID（第1章）</summary>
+    public const int HUB_CHAPTER1_ID = 300001;
+    /// <summary>主菜单关卡ID</summary>
+    public const int MAIN_MENU_LEVEL_ID = 300011;
+    /// <summary>第2章进阶枢纽ID</summary>
+    public const int HUB_CHAPTER2_ID = 300020;
+    /// <summary>最近访问过的选关枢纽ID，通关后优先返回对应章节枢纽</summary>
+    public int LastHubLevelId { get; private set; } = HUB_CHAPTER1_ID;
+
     /// <summary>
     /// 检查关卡是否已完成
     /// </summary>
     public static bool IsLevelCompleted(int levelId)
     {
+        if (Instance == null || Instance.saveData == null) return false;
         return Instance.saveData.CompletedLevelIds.Contains(levelId);
+    }
+
+    /// <summary>
+    /// 获取已完成关卡总数
+    /// </summary>
+    public static int GetCompletedLevelCount()
+    {
+        if (Instance == null || Instance.saveData == null) return 0;
+        return Instance.saveData.CompletedLevelIds.Count;
+    }
+
+    /// <summary>
+    /// 获取指定关卡的历史最佳步数，未通关过返回-1
+    /// </summary>
+    public static int GetBestSteps(int levelId)
+    {
+        if (Instance == null || Instance.saveData?.BestRecords == null) return -1;
+        foreach (var rec in Instance.saveData.BestRecords)
+        {
+            if (rec.LevelId == levelId) return rec.BestSteps;
+        }
+        return -1;
+    }
+
+    /// <summary>
+    /// 更新指定关卡的最佳步数记录，返回是否刷新了新纪录
+    /// </summary>
+    public static bool RecordBestSteps(int levelId, int steps)
+    {
+        if (Instance == null || Instance.saveData == null || steps <= 0) return false;
+        if (Instance.saveData.BestRecords == null)
+            Instance.saveData.BestRecords = new List<LevelBestRecord>();
+
+        for (int i = 0; i < Instance.saveData.BestRecords.Count; i++)
+        {
+            if (Instance.saveData.BestRecords[i].LevelId == levelId)
+            {
+                if (steps < Instance.saveData.BestRecords[i].BestSteps)
+                {
+                    Instance.saveData.BestRecords[i] = new LevelBestRecord { LevelId = levelId, BestSteps = steps };
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        Instance.saveData.BestRecords.Add(new LevelBestRecord { LevelId = levelId, BestSteps = steps });
+        return true;
     }
 
     /// <summary>
@@ -412,6 +480,7 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
     /// </summary>
     public static void MarkLevelCompleted(int levelId)
     {
+        if (Instance == null || Instance.saveData == null) return;
         if (!Instance.saveData.CompletedLevelIds.Contains(levelId))
         {
             Instance.saveData.CompletedLevelIds.Add(levelId);
@@ -422,20 +491,24 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
 
     #region 关卡胜利
     /// <summary>
-    /// 触发关卡胜利
+    /// 触发关卡胜利，记录步数与最佳成绩并派发LevelWin事件
     /// </summary>
     public void TriggerWin()
     {
         if (!isLevelActive) return;
         isLevelActive = false;
 
-        // 标记当前关卡为已完成并持久化
+        LastWinSteps = MoveSystem.Instance != null ? MoveSystem.Instance.CurrentStepCount : 0;
+        LastWinWasNewRecord = false;
+
         if (currentLevel != null)
         {
-            MarkLevelCompleted((int)currentLevel.GetId());
+            int levelId = (int)currentLevel.GetId();
+            LastWinWasNewRecord = RecordBestSteps(levelId, LastWinSteps);
+            MarkLevelCompleted(levelId);
         }
 
-        Debug.Log("[LevelManager] 关卡胜利！");
+        Debug.Log($"[LevelManager] 关卡胜利！步数={LastWinSteps}, 新纪录={LastWinWasNewRecord}");
         EventCenter.GlobalEventManager.Dispatch(MapEventType.LevelWin);
     }
     #endregion
@@ -471,13 +544,25 @@ public class LevelManager : ManagerBase_Save<LevelManager, LevelManagerSaveData>
 }
 
 /// <summary>
-/// LevelManager的存档数据，记录已完成关卡ID列表
+/// 单个关卡的历史最佳步数记录
+/// </summary>
+[System.Serializable]
+public struct LevelBestRecord
+{
+    public int LevelId;
+    public int BestSteps;
+}
+
+/// <summary>
+/// LevelManager的存档数据，记录已完成关卡ID列表与每关最佳步数
 /// </summary>
 [System.Serializable]
 public class LevelManagerSaveData : ISaveDataSerialization
 {
     /// <summary>已完成的关卡ID列表</summary>
     public List<int> CompletedLevelIds = new List<int>();
+    /// <summary>每个关卡的最少通关步数记录</summary>
+    public List<LevelBestRecord> BestRecords = new List<LevelBestRecord>();
 
     public override string GetUrl(long id) => "";
     public override long GetId() => 0;
