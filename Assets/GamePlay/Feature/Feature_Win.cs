@@ -33,6 +33,7 @@ public class Feature_Win : EntityRulePropertyFeature
     /// </summary>
     private static void AddSparkleEffect(EmptyEntityBase entity)
     {
+        if (!Application.isPlaying) return;
         if (entity == null || entity.GetComponent<SparkleEffect>() != null) return;
         entity.gameObject.AddComponent<SparkleEffect>();
     }
@@ -44,7 +45,11 @@ public class Feature_Win : EntityRulePropertyFeature
     {
         if (entity == null) return;
         var sparkle = entity.GetComponent<SparkleEffect>();
-        if (sparkle != null) Object.Destroy(sparkle);
+        if (sparkle != null)
+        {
+            if (Application.isPlaying) Object.Destroy(sparkle);
+            else Object.DestroyImmediate(sparkle);
+        }
     }
     #endregion
 }

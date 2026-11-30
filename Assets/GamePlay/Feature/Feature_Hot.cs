@@ -27,7 +27,11 @@ public class Feature_Hot : EntityRulePropertyFeature
             if (SelfEntity.GetFeature<Feature_Win>() == null && SelfEntity.GetFeature<Feature_Tele>() == null)
             {
                 var sp = SelfEntity.GetComponent<SparkleEffect>();
-                if (sp != null) Object.Destroy(sp);
+                if (sp != null)
+                {
+                    if (Application.isPlaying) Object.Destroy(sp);
+                    else Object.DestroyImmediate(sp);
+                }
             }
         }
         base.DeInitialize();

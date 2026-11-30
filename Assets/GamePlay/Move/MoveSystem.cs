@@ -467,20 +467,20 @@ public class MoveSystem : ManagerBase<MoveSystem>
         // 2. SHIFT 传送带（推动位于自身格上的其他实体）
         if (ProcessShiftEntities(ref textBlockMoved)) anyChanged = true;
 
-        // 3. FALL / FALLUP / FALLLEFT / FALLRIGHT 四向坠落
-        if (ProcessFallEntities(ref textBlockMoved)) anyChanged = true;
-
-        // 4. TELE 同类瞬移传送门
+        // 3. TELE 同类瞬移传送门
         if (ProcessTeleEntities(ref textBlockMoved)) anyChanged = true;
 
-        // 5. MORE 四周蔓延复制
+        // 4. MORE 四周蔓延复制
         if (ProcessMoreEntities(ref textBlockMoved)) anyChanged = true;
 
-        // 6. MAKE 生成目标实体
+        // 5. MAKE 生成目标实体
         if (RuleApplier.Instance != null && RuleApplier.Instance.ApplyMakeRules())
         {
             anyChanged = true;
         }
+
+        // 6. FALL / FALLUP / FALLLEFT / FALLRIGHT 四向坠落（放在MAKE/MORE之后，让新生成实体立刻受重力下落）
+        if (ProcessFallEntities(ref textBlockMoved)) anyChanged = true;
 
         return anyChanged;
     }

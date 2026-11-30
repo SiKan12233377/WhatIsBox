@@ -413,6 +413,7 @@ public class MainManager_InGameCore : ManagerBaseCore<MainManager_InGameCore>
     public void timeRunStatic(bool type)
     {
         timeRun = type;
+        if (MainManager_InGame.Instance == null) return;
         if (updateCoroutine != null)
         {
             MainManager_InGame.Instance.StopCoroutine(updateCoroutine);

@@ -295,9 +295,13 @@ public class SaveManager : ManagerBaseCore<SaveManager>
     /// 存储所有的全局数据,具体应该由各TagManager自行解算字符串
     /// </summary>
     /// <param name="isPlayerSave"></param>
+    /// <summary>单元测试模式开关：为true时禁止写盘，避免测试污染玩家存档</summary>
+    public static bool SuppressSaveToDisk { get; set; }
+
     [Button("存储存档")]
     public void SaveGlobalData()
     {
+        if (SuppressSaveToDisk) return;
         //=========================存储数据组织
         TagManger saveTag = new TagManger();
         saveTag.TagSet("GlobaTag", GlobalTag.getJson());
